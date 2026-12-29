@@ -17,42 +17,45 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="polices/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/atlas.css">
+<link rel="stylesheet" href="css/corps.css">
+<link rel="stylesheet" href="css/cine.css">
 <script>try{var P=JSON.parse(localStorage.getItem("atlas.reglages")||"{}");if(P.mode)document.documentElement.dataset.mode=P.mode}catch(e){}</script>
 </head>
 <body>
-<!-- Le logo : un seul symbole, repris partout par <use href="#logo"/>. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 100 100"><circle cx="60" cy="25" r="21.5" fill="var(--rouge,#ff2a1c)"/><circle cx="23.5" cy="40" r="8.2" fill="currentColor"/><path d="M36.4 47.6C45 43 55.4 46.4 61.4 53.6L74 68.4L93.4 85A6.6 6.6 0 0 1 84.6 95L62.4 82.6L34.6 81.8L34.4 91.6A6 6 0 0 1 22.4 91.8L21.4 77.4A7.4 7.4 0 0 1 28.4 69.8L45.4 68.6Z" fill="currentColor"/></symbol></svg>
 <a class="saut" href="#exos">Aller aux exercices</a>
-<button type="button" id="b-guide" aria-haspopup="dialog">Guide</button>
 <main id="page" tabindex="-1"></main>
+<i id="rideau" aria-hidden="true"></i>
 <div id="voile" hidden></div>
 <section id="feuille" role="dialog" aria-modal="false" aria-label="Fiche" hidden></section>
 <div id="dk-voile" hidden></div>
-<!-- La barre est un seul élément plein écran, découpé en pilule ; le sommaire et la recherche sont la même pilule, plus grande. -->
+<!-- La barre du bas : ‹ page ›, guide, sommaire. Le sommaire et la recherche se découvrent derrière elle. -->
 <nav id="dock" aria-label="Navigation">
   <div id="menu" role="group" aria-label="Sommaire" hidden></div>
   <div id="recherche" role="dialog" aria-modal="true" aria-label="Recherche" hidden></div>
   <div class="dk-b" data-x="menu">
-    <a class="dk-logo" href="#accueil" aria-label="Atlas, accueil"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#logo"/></svg></a>
-    <button type="button" id="dk-av" class="dk-f" aria-label="Page précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg></button>
-    <div id="dk-page" role="button" tabindex="0" aria-label="Ouvrir le sommaire, ou glisser pour changer de page"><span id="dk-nom"></span><span id="dk-gr" aria-hidden="true"></span><span id="dk-sous"></span></div>
-    <button type="button" id="dk-ap" class="dk-f" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button>
-    <button type="button" id="dk-loupe" class="dk-i" aria-label="Chercher" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.200"/><path d="M15.700 15.700 20 20"/></svg></button>
-    <button type="button" id="dk-menu" class="dk-i" aria-label="Ouvrir le sommaire" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    <div class="dk-g"></div>
+    <div class="dk-m">
+      <button type="button" id="dk-av" class="dk-f" aria-label="Page précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg></button>
+      <div id="dk-page" role="button" tabindex="0" aria-label="Ouvrir le sommaire, ou glisser pour changer de page"><span id="dk-nom"></span><span id="dk-gr" aria-hidden="true"></span><span id="dk-sous"></span></div>
+      <button type="button" id="dk-ap" class="dk-f" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button>
+      <button type="button" id="dk-loupe" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.200"/><path d="M15.700 15.700 20 20"/></svg>Chercher</button>
+    </div>
+    <div class="dk-d">
+      <button type="button" id="dk-guide" class="dk-i" aria-label="Guide de cette page" aria-haspopup="dialog" aria-expanded="false"><b aria-hidden="true">?</b><span aria-hidden="true">Guide</span></button>
+      <button type="button" id="dk-menu" class="dk-i" aria-label="Ouvrir le sommaire" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    </div>
   </div>
 </nav>
 <div id="guide-calque" hidden></div>
 <p id="annonce" class="cache" role="status" aria-live="polite"></p>
 <noscript>Atlas a besoin de JavaScript. Ouvrir cette page dans Safari, Chrome ou Firefox.</noscript>
+<script src="js/charge.js"></script>
 <script src="js/donnees.js"></script>
 <script src="js/exos.js"></script>
 <script src="js/douleurs.js"></script>
 <script src="js/planches.js"></script>
-<script src="js/reperes.js"></script>
-<script src="js/reperes-f.js"></script>
 <script src="js/carte.js"></script>
 <script src="js/carte-f.js"></script>
-<script src="js/blocs.js"></script>
 <script src="js/schema.js"></script>
 <script src="js/moteur.js"></script>
 <script src="js/rendus.js"></script>
@@ -61,10 +64,13 @@
 <script src="js/gestes.js"></script>
 <script src="js/fusion.js"></script>
 <script src="js/vue.js"></script>
+<script src="js/curseurs.js"></script>
 <script src="js/outils.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/graphes.js"></script>
+<script src="js/ouvrier.js"></script>
 <script src="js/scene.js"></script>
+<script src="js/cine.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/accueil.js"></script>
 <script src="js/page-exos.js"></script>

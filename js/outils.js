@@ -14,7 +14,7 @@ U.delien = function(id){ return id.replace(/-/g, "_"); };
 U.tel = function(){ return window.innerWidth < 860; };
 
 /* ---------- Réglages, gardés dans le navigateur ---------- */
-var CLE = "atlas.reglages", def = {mode: "nuit", corps: "h", sport: "muscu", calme: false, favoris: null, vu: false};
+var CLE = "atlas.reglages", def = {mode: "nuit", corps: "h", sport: "muscu", calme: false, tete: "crane", favoris: null, vu: false};
 function lire(){ try { return JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e){ return {}; } }
 U.P = Object.assign({}, def, lire());
 U.garder = function(k, v){ U.P[k] = v; try { localStorage.setItem(CLE, JSON.stringify(U.P)); } catch (e){} };
@@ -32,7 +32,7 @@ U.estFav = function(id){ return U.favoris().indexOf(id) >= 0; };
 U.basculerFav = function(id){ var f = U.favoris().slice(), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); else f.push(id); U.garder("favoris", f); };
 /* Groupes parlants, du plus gros au plus fin. */
 U.GR = [
-  {id: "pecs", n: "Pectoraux", s: [["Milieu et bas", ["pec_stern", "pec_abd"]], ["Haut", ["pec_clav"]]]},
+  {id: "pecs", n: "Pectoraux", s: [["Haut", ["pec_clav"]], ["Milieu", ["pec_stern"]], ["Bas", ["pec_abd"]]]},
   {id: "dos", n: "Dos", s: [["Grand dorsal", ["grand_dorsal", "grand_rond"]], ["Milieu du dos", ["trap_moyen", "rhomboides"]], ["Trapèzes", ["trap_sup", "trap_inf"]], ["Lombaires", ["erecteurs", "multifides"]]]},
   {id: "epaules", n: "Épaules", s: [["Avant", ["delt_ant"]], ["Côté", ["delt_moy"]], ["Arrière", ["delt_post"]], ["Coiffe", ["sus_epineux", "sous_epineux", "petit_rond", "sous_scapulaire"]]]},
   {id: "biceps", n: "Biceps", s: [["Biceps", ["biceps_long", "biceps_court"]], ["Brachial", ["brachial"]]]},
@@ -107,17 +107,29 @@ U.Carte = function(host, o){
   return {el: el, allumer: function(e){ etat = e || {}; dessiner(); }, vue: function(v, co){ vue = v; if (co) c = co; charger(); }, laVue: function(){ return vue; }};
 };
 
+/* ---------- Ce qui s'ouvre par-dessus la page, et le bouton retour ----------
+   Fiche, sommaire, recherche, guide, choix : à l'ouverture, une seule entrée d'historique est posée, quel que soit leur nombre. Le retour du navigateur ferme alors
+   ce qui est au-dessus au lieu de quitter la page ; fermer à la main retire l'entrée. Naviguer depuis une couche passe par A.vers (atlas.js), qui réutilise l'entrée. */
+var CO = [], posee = false, sauter = 0;
+function poser(){ if (posee) return; try { history.pushState({couche: 1}, "", location.href); posee = true; } catch (e){} }
+U.ouvreCouche = function(id, fermer){ CO = CO.filter(function(c){ return c.id !== id; }); CO.push({id: id, f: fermer}); poser(); };
+U.fermeCouche = function(id){ var n = CO.length; CO = CO.filter(function(c){ return c.id !== id; }); if (n === CO.length) return; setTimeout(function(){ if (posee && !CO.length){ posee = false; sauter++; history.back(); } }, 0); };
+/* Rend vrai si le retour a servi à fermer (ou à retirer une entrée) : la page ne bouge pas. */
+U.retourCouche = function(){ if (sauter){ sauter--; return true; } if (!posee) return false; posee = false; var c = CO.pop(); if (!c) return false; c.f(); if (CO.length) setTimeout(poser, 0); return true; };
+U.couche = function(v){ if (v === false) posee = false; return posee; };
+U.reposer = function(){ if (CO.length) poser(); };
+
 /* ---------- Feuille : panneau à droite sur ordinateur, tiroir en bas sur téléphone ---------- */
 var F = U.$("#feuille"), V = U.$("#voile"), avantFocus = null, surFin = null;
 U.feuille = function(html, o){
   o = o || {}; avantFocus = avantFocus || document.activeElement; surFin = o.fin || null;
-  F.innerHTML = '<div class="f-poignee" aria-hidden="true"><i></i></div><button type="button" class="f-x" aria-label="Fermer">' + P.x + '</button><div class="f-corps">' + html + "</div>";
-  F.className = o.cls || ""; F.hidden = false; V.hidden = !!o.sansVoile; void F.offsetWidth; F.classList.add("ouverte"); V.classList.add("ouverte"); F.setAttribute("aria-label", o.titre || "Fiche"); F.scrollTop = 0;
+  F.innerHTML = '<div class="f-poignee" aria-hidden="true"><i></i></div><button type="button" class="f-x" >Fermer</button><div class="f-corps">' + html + "</div>";
+  U.ouvreCouche("feuille", U.fermer); F.className = o.cls || ""; F.hidden = false; V.hidden = !!o.sansVoile; void F.offsetWidth; F.classList.add("ouverte"); V.classList.add("ouverte"); F.setAttribute("aria-label", o.titre || "Fiche"); F.scrollTop = 0;
   if (!o.sansFocus){ F.tabIndex = -1; F.focus({preventScroll: true}); } return U.$(".f-corps", F);
 };
 U.feuilleOuverte = function(){ return !F.hidden && F.classList.contains("ouverte"); };
 U.fermer = function(){
-  if (F.hidden) return; F.classList.remove("ouverte"); V.classList.remove("ouverte"); var f = surFin; surFin = null; if (f) f();
+  if (F.hidden) return; U.fermeCouche("feuille"); F.classList.remove("ouverte"); V.classList.remove("ouverte"); var f = surFin; surFin = null; if (f) f();
   setTimeout(function(){ if (!F.classList.contains("ouverte")){ F.hidden = true; V.hidden = true; F.innerHTML = ""; } }, U.calme() ? 0 : 340);
   if (avantFocus && avantFocus.focus && document.contains(avantFocus)) avantFocus.focus({preventScroll: true}); avantFocus = null;
 };
@@ -139,12 +151,12 @@ U.ficheMuscle = function(id, o){
   var r = U.exosPour([id]), g = U.groupeDe[id], pains = A.DOULEURS.filter(function(d){ return d.muscles.indexOf(id) >= 0 && d.types[0] !== "courbature"; }).slice(0, 4);
   var c = U.feuille('<p class="sur">' + esc(m.grp) + '</p><h2>' + esc(m.fr) + '</h2><p class="latin">' + esc(m.la) + '</p>' +
     '<div class="fm-corps"></div><p class="gros">' + esc(m.util) + "</p>" +
-    (r.un.length ? '<h3>Il travaille en premier</h3><div class="bande">' + r.un.slice(0, 8).map(function(x){ return A.tuileExo(x.e); }).join("") + "</div>" : "") +
-    (r.aussi.length ? '<h3>Il aide</h3><div class="bande">' + r.aussi.slice(0, 8).map(function(x){ return A.tuileExo(x.e); }).join("") + "</div>" : "") +
-    '<h3>Ce qu\'il fait</h3><ul class="actions">' + m.act.map(function(a){ return "<li><b>" + esc(a[1]) + "</b> " + esc(a[0]) + "</li>"; }).join("") + "</ul>" +
+    (r.un.length ? '<h3>En premier dans</h3><div class="bande">' + r.un.slice(0, 8).map(function(x){ return A.tuileExo(x.e); }).join("") + "</div>" : "") +
+    (r.aussi.length ? '<h3>En renfort dans</h3><div class="bande">' + r.aussi.slice(0, 8).map(function(x){ return A.tuileExo(x.e); }).join("") + "</div>" : "") +
+    '<h3>Son travail</h3><ul class="actions">' + m.act.map(function(a){ return "<li><b>" + esc(a[1]) + "</b> " + esc(a[0]) + "</li>"; }).join("") + "</ul>" +
     '<dl class="attaches"><div data-x="origine"><dt>Origine</dt><dd>' + esc(m.o) + '</dd></div><div data-x="insertion"><dt>Insertion</dt><dd>' + esc(m.i) + '</dd></div>' + (m.et ? '<div data-x="etirement"><dt>Étiré quand</dt><dd>' + esc(m.et) + "</dd></div>" : "") + '<div data-x="nerf"><dt>Nerf</dt><dd>' + esc(m.n) + "</dd></div></dl>" +
     (m.hyp ? '<details class="plis"><summary>Le faire grossir</summary><p>' + esc(m.hyp) + "</p></details>" : "") + (m.endu ? '<details class="plis"><summary>En endurance</summary><p>' + esc(m.endu) + "</p></details>" : "") +
-    (pains.length ? '<h3>S\'il fait mal</h3><div class="lns">' + pains.map(function(d){ return '<a href="#douleur-' + U.lien(d.id) + '">' + esc(d.nom) + "</a>"; }).join("") + "</div>" : ""), {titre: m.fr, sansVoile: o.sansVoile, fin: o.fin, cls: o.cls});
+    (pains.length ? '<h3>En cas de douleur</h3><div class="lns">' + pains.map(function(d){ return '<a href="#douleur-' + U.lien(d.id) + '">' + esc(d.nom) + "</a>"; }).join("") + "</div>" : ""), {titre: m.fr, sansVoile: o.sansVoile, fin: o.fin, cls: o.cls});
   var h = U.$(".fm-corps", c), e = {}; e[id] = 1;
   if (!PROF[id]) ["face", "dos"].forEach(function(v){ U.Carte(h, {vue: v}).allumer(e); });
   /* Un muscle profond n'apparaît pas en surface : on passe à la couche du dessous. */

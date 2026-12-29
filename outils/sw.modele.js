@@ -3,7 +3,8 @@
 const V = "@V@", APP = "atlas-" + V, IMG = "atlas-img-" + "@VI@", SON = "atlas-son-1";
 const SITE = @SITE@;
 const abs = p => new URL(p, self.registration.scope).href;
-self.addEventListener("install", e => { e.waitUntil(caches.open(APP).then(c => c.addAll(SITE.map(p => new Request(abs(p), {cache: "reload"})))).then(() => self.skipWaiting())); });
+/* « no-cache » : chaque fichier est revérifié auprès du serveur (304 s'il n'a pas changé), jamais retéléchargé pour rien, jamais périmé. */
+self.addEventListener("install", e => { e.waitUntil(caches.open(APP).then(c => c.addAll(SITE.map(p => new Request(abs(p), {cache: "no-cache"})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(atlas|anatomie)-/.test(k) && ![APP, IMG, SON].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 async function garder(nom, req){
   const u = new URL(req.url); u.search = ""; u.hash = "";

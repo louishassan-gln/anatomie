@@ -1,64 +1,73 @@
-/* Corps : la vue 3D (mêmes gestes qu'avant) et les planches par région. */
+/* Corps 3D et Planche 2D : le même corps, les mêmes coupes, les mêmes règles. La planche est à plat (de face, de profil, de dos), avec les noms autour. */
 (function(){
 "use strict";
-var A = window.ATLAS, U = A.U, esc = U.esc, I = U.I, etat = {c: 1, r: "", vue: "face", cote: "R", lbl: false, grp: true};
+var A = window.ATLAS, U = A.U, esc = U.esc;
+var VUES = [["face", "de face"], ["profil", "de profil"], ["dos", "de dos"]];
+function nom(id){ var m = U.M[id]; return m ? {fr: m.fr, la: m.la} : A.D.os[id] ? {fr: A.D.os[id]} : null; }
+/* L'en-tête : d'où l'on regarde, puis la région en grand. Tout se choisit en touchant le mot. */
+function entete(ph, V, o){
+  function dire(e){ var r = A.Vue3D.REG.filter(function(x){ return x.id === e.r; })[0], t = e.r ? r.n : o.tout, v = VUES.filter(function(x){ return x[0] === e.vue; })[0], f = U.couper(t, Math.min(innerWidth - 48, U.tel() ? 400 : 560) - 40, 1, U.tel() ? 42 : 60).f;
+    ph.innerHTML = '<p class="eti">' + (e.r ? '<button type="button" class="c-tout" data-k="tout" data-x="retour">' + esc(o.tout) + "</button>" : "") + '<span data-x="vues">Vu <button type="button" class="dep" data-k="v" aria-haspopup="listbox">' + v[1] + "</button></span></p>" + '<h1 class="c-t"><button type="button" class="dep" data-k="r" data-x="region" aria-haspopup="listbox" style="font-size:' + f.toFixed(1) + 'px">' + esc(t) + "</button></h1>"; }
+  ph.addEventListener("click", function(ev){ var b = ev.target.closest("button"), v = V(); if (!b || !v) return; var e = v.etat;
+    if (b.dataset.k === "tout") v.region(""); else if (b.dataset.k === "r") U.deplier(b, A.Vue3D.REG.map(function(r){ return {t: r.id ? r.n : o.tout, v: r.id, actif: r.id === e.r}; }), function(c){ v.region(c.v); }); else U.deplier(b, VUES.map(function(x){ return {t: "Vu " + x[1], v: x[0], actif: x[0] === e.vue}; }), function(c){ v.vue(c.v); }); });
+  return dire;
+}
+function fiche(V, mort){ return function(id){ if (!U.M[id]) return; var deja = U.feuilleOuverte(); U.ficheMuscle(id, {sansVoile: true, cls: "sur3d", fin: function(){ if (!mort() && V()) V().lacher(); }}); if (!deja) setTimeout(function(){ if (!mort() && V()) V().recadrer(); }, 60); }; }
+function base(V, mort, o){ return Object.assign({esc: esc, nom: nom, jour: U.jour(), feminin: U.femme(), reduit: U.calme(), urls: A.Scene.urls3d, ficheOuverte: function(){ return U.feuilleOuverte(); }, fermer: function(){ U.fermer(); }, fiche: fiche(V, mort)}, o); }
+
+/* Téléphone : la figure prend le milieu (46 % de la largeur quand une région est cadrée), les noms les deux bords, à 12 px de l'écran.
+   Une figure basse et large va plus près des bords : ses noms se rangent au-dessus et au-dessous.
+   Fiche ouverte : la figure se range au-dessus, sans noms si la place manque. */
+function telephone(W, H, fiche, noms, st, bas){ var bas_et_large = st.vue !== "profil" && /^(tete_cou|epaule_bras)$/.test(st.r) || !st.plat && st.r === "avantbras_main" && st.vue !== "face", c = !noms ? 20 : bas_et_large ? W * .19 : st.r ? W * .27 : W * .215; return fiche ? {l: noms ? c : 20, r: noms ? c : 20, t: 100, b: H * .52 + 10, nl: 12, nr: 12, nt: 98, nb: H * .52 + 6} : {l: c, r: c, t: 108, b: bas, nl: 12, nr: 12, nt: 104, nb: bas - 4}; }
+
+/* ---------- Corps 3D ---------- */
+var etat3 = {c: 1, r: "", vue: "face", cote: "R", lbl: false, grp: true};
 A.PageCorps = function(h, arg){
-  var V, mort = false; h.innerHTML = '<div class="p-corps"><h1 class="cache">Corps 3D</h1><div class="hote3d"></div><div class="ph3 phrase" data-x="region"></div></div>'; document.body.classList.add("plein-ecran");
-  var ho = U.$(".hote3d", h), ph = U.$(".ph3", h), VUES = [["face", "de face"], ["profil", "de profil"], ["dos", "de dos"]];
-  function dire(){ var r = A.Vue3D.REG.filter(function(x){ return x.id === etat.r; })[0], v = VUES.filter(function(x){ return x[0] === etat.vue; })[0]; var t = r ? r.n : "Corps entier", m = U.couper(t, (U.tel() ? innerWidth - 48 : 520) - 34, 1, U.tel() ? 60 : 84); ph.innerHTML = '<span class="eti"><span>Vu <button type="button" class="dep" data-k="v" data-x="vues" aria-haspopup="listbox">' + (v ? v[1] : "de face") + '</button></span><span class="nx">Couche ' + (etat.c || 1) + '/7</span></span><span class="gd"><button type="button" class="dep" data-k="r" aria-haspopup="listbox" style="font-size:' + m.f.toFixed(1) + 'px">' + esc(t) + "</button></span>"; }
-  ph.addEventListener("click", function(e){ var b = e.target.closest(".dep"); if (!b) return; if (b.dataset.k === "r") U.deplier(b, A.Vue3D.REG.map(function(r, i){ return {t: r.n, v: i, actif: r.id === etat.r}; }), function(c){ U.$('.regions [data-i="' + c.v + '"]', ho).click(); }); else U.deplier(b, VUES.map(function(v){ return {t: v[1], v: v[0], actif: v[0] === etat.vue}; }), function(c){ U.$('.c3-vue [data-vue="' + c.v + '"]', ho).click(); }); });
-  V = A.Vue3D.monter(ho, {T: function(x){ return x; }, esc: esc, nom: function(id){ var m = U.M[id]; return m ? {fr: m.fr, la: m.la} : A.D.os[id] ? {fr: A.D.os[id]} : null; }, etat: Object.assign({}, etat, {rendu: "detail"}), jour: U.jour(), legHaut: 132, legBas: U.tel() ? 150 : 110, feminin: U.femme(), transparent: true, reduit: U.calme(), urls: A.Scene.urls3d,
-    groupe: function(id){ var g = A.Rendus.groupeDe[id]; return g ? [A.Rendus.groupes[g]] : null; }, surEtat: function(e){ Object.assign(etat, {c: e.c, r: e.r, vue: e.vue, cote: e.cote, lbl: e.lbl, grp: e.grp}); dire(); },
-    marges: function(W, H){ var o = U.feuilleOuverte(); return U.tel() ? (o ? {l: 20, r: 20, t: 40, b: H * .52 + 10} : {l: 70, r: 18, t: 126, b: 156}) : {l: 200, r: o ? 460 : 200, t: 110, b: 110}; },
-    ficheOuverte: function(){ return U.feuilleOuverte(); }, fermer: function(){ U.fermer(); },
-    fiche: function(id){ if (!U.M[id]) return; var deja = U.feuilleOuverte(); U.ficheMuscle(id, {sansVoile: true, cls: "sur3d", fin: function(){ if (!mort) V.lacher(); }}); if (!deja) setTimeout(function(){ if (!mort) V.recadrer(); }, 60); },
-    pret: function(){ if (arg && U.M[arg]){ V.choisirId(arg); setTimeout(function(){ if (!mort) U.ficheMuscle(arg, {sansVoile: true, cls: "sur3d", fin: function(){ if (!mort) V.lacher(); }}); V.recadrer(); }, 900); } },
-    erreur: function(){ ho.insertAdjacentHTML("beforeend", '<p class="vide">La 3D ne s\'affiche pas ici. Les <a href="#planches">planches</a> montrent les mêmes muscles.</p>'); }
-  });
-  dire(); A.vueCorps = V;
+  var V, mort = false, dire; h.innerHTML = '<div class="p-corps"><div class="hote3d"></div><div class="c-tete"></div></div>'; document.body.classList.add("plein-ecran");
+  dire = entete(U.$(".c-tete", h), function(){ return V; }, {tout: "Corps entier"}); dire(etat3);
+  V = A.Vue3D.monter(U.$(".hote3d", h), base(function(){ return V; }, function(){ return mort; }, {etat: Object.assign({}, etat3),
+    surEtat: function(e){ Object.assign(etat3, {c: e.c, r: e.r, vue: e.vue, cote: e.cote, lbl: e.lbl, grp: e.grp}); dire(e); },
+    marges: function(W, H, st){ var o = U.feuilleOuverte(), n = st.lbl; return U.tel() ? telephone(W, H, o, n, st, st.sel != null ? 236 : 192) : {l: n ? 350 : 200, r: o ? n ? 620 : 480 : n ? 200 : 200, t: 128, b: 132, nl: 210, nr: o ? 470 : 30, nt: 118, nb: 120}; },
+    pret: function(){ if (arg && U.M[arg]){ V.choisirId(arg); setTimeout(function(){ if (mort) return; U.ficheMuscle(arg, {sansVoile: true, cls: "sur3d", fin: function(){ if (!mort) V.lacher(); }}); V.recadrer(); }, 900); } },
+    erreur: function(){ U.$(".hote3d", h).insertAdjacentHTML("beforeend", '<p class="c-vide">La 3D ne s\'affiche pas ici. La <a href="#planche">planche 2D</a> montre les mêmes muscles.</p>'); }
+  }));
+  A.vueCorps = V;
   return {detruire: function(){ mort = true; document.body.classList.remove("plein-ecran"); V.detruire(); A.vueCorps = null; }};
 };
 
-/* ---------- Planches ---------- */
-var pm = {i: 0, c: 1, g: true, m: "lire"};
-var RAP = 2 / 3;
-A.PagePlanches = function(h, arg){
-  var P = A.PLANCHES, R = U.femme() && A.REPERESF || A.REPERES, jeu = null; if (arg){ var k = P.map(function(p){ return p.id; }).indexOf(arg); if (k >= 0) pm.i = k; }
-  h.innerHTML = '<div class="p p-planches"><h1 class="cache">Planches</h1><div class="pl-t phrase"><span class="eti"><span></span><span class="nx"></span></span><span class="gd"><button type="button" class="dep" data-l aria-haspopup="listbox"></button></span></div><div class="pl-rail" tabindex="0" aria-label="Planches" data-x="planche">' + P.map(function(p, i){ return '<section class="pl" data-i="' + i + '" aria-label="' + esc(p.n) + '"><div class="pl-im"></div></section>'; }).join("") + '</div>' +
-    '<div class="pl-outils"><div class="ong" role="group" aria-label="Lecture" data-x="modes">' + [["lire", "Lire"], ["cacher", "Cacher"], ["trouver", "Trouver"]].map(function(m){ return '<button type="button" data-mode="' + m[0] + '">' + m[1] + "</button>"; }).join("") + '</div><div class="ong dr" data-x="couches"><button type="button" data-t="c">Dessous</button><button type="button" data-t="g">Couleurs</button></div></div><p class="pl-dit" role="status"></p></div>';
-  var rail = U.$(".pl-rail", h), S = U.$$(".pl", h), dit = U.$(".pl-dit", h), faits = {};
-  function nom(k){ if (k[0] === "_") return k.slice(1); if (k.slice(0, 2) === "o:") return A.D.os[k.slice(2)] || ""; return U.M[k] ? U.M[k].fr : ""; }
-  function court(n){ return n.replace(/ \(.*?\)| du carpe/g, "").replace(/ brachial, chef /, ", ").replace(/, portion /, " ").replace(/^Ext\w+ /, function(x){ return x; }).replace("Pectoral majeur claviculaire", "Pectoral, haut").replace("Pectoral majeur sternocostale", "Pectoral, milieu").replace("Pectoral majeur abdominale", "Pectoral, bas").replace("Droit de l'abdomen", "Grand droit").replace(/ de la main$| du doigt$/, ""); }
-  function monter(i){
-    var s = S[i]; if (!s) return; var p = P[i], im = U.$(".pl-im", s), c = pm.c, cle = c + (pm.g ? "g" : "") + pm.m + im.clientWidth; if (faits[i] === cle) return; faits[i] = cle;
-    var W = im.clientWidth, H = im.clientHeight; if (!W) return; var rep = (R[p.id] || {})[c] || {}, tel = W < 560, max = tel ? 9 : 16, iw = Math.min(W * (tel ? .6 : .62), H * RAP), ih = iw / RAP; if (ih > H){ ih = H; iw = ih * RAP; } var x0 = (W - iw) / 2, y0 = (H - ih) / 2;
-    var L = Object.keys(rep).map(function(k){ return {k: k, n: p.bl && c === 1 && U.M[k] ? A.Schema.nom(k) || court(nom(k)) : court(nom(k)), x: x0 + rep[k][0] * iw, y: y0 + rep[k][1] * ih, a: rep[k][2] * (k[0] === "_" ? .35 : k[0] === "o" ? .22 : 1)}; }).filter(function(l){ return l.n; }).sort(function(a, b){ return b.a - a.a; }).filter(function(l, j, T){ return !T.slice(0, j).some(function(q){ return q.n === l.n; }); }).slice(0, max), cx = W / 2;
-    L.sort(function(a, b){ return a.x - b.x; }); var m = Math.ceil(L.length / 2); L.forEach(function(l, j){ l.g = j < m; });
-    [true, false].forEach(function(g){ var col = L.filter(function(l){ return l.g === g; }).sort(function(a, b){ return a.y - b.y; }), pas = tel ? 40 : 34, haut = 26, bas = H - 26, n = col.length; col.forEach(function(l, j){ l.ly = Math.max(l.y, j ? col[j - 1].ly + pas : haut); }); if (n && col[n - 1].ly > bas){ col[n - 1].ly = bas; for (var j = n - 2; j >= 0; j--) col[j].ly = Math.min(col[j].ly, col[j + 1].ly - pas); } });
-    var lg = tel ? W * .235 : 190; var X = function(l){ return l.g ? Math.max(6 + lg, tel ? 0 : x0 - 14) : Math.min(W - 6 - lg, tel ? W : x0 + iw + 14); };
-    im.innerHTML = '<img src="img/planches/' + p.id + U.suf() + "-" + c + (pm.g ? "g" : "") + '.webp" alt="' + esc(p.n) + '" style="left:' + x0 + "px;top:" + y0 + "px;width:" + iw + "px;height:" + ih + 'px" decoding="async"><svg width="' + W + '" height="' + H + '" aria-hidden="true">' + L.map(function(l, j){ var xe = X(l); return '<g style="--i:' + j + '" data-k="' + esc(l.k) + '"><path pathLength="1" d="M' + l.x.toFixed(1) + " " + l.y.toFixed(1) + "L" + (l.g ? xe + 12 : xe - 12).toFixed(1) + " " + l.ly.toFixed(1) + "H" + (l.g ? xe + 3 : xe - 3).toFixed(1) + '"/><circle cx="' + l.x.toFixed(1) + '" cy="' + l.y.toFixed(1) + '" r="3"/></g>'; }).join("") + "</svg>" + L.map(function(l, j){ var xe = X(l); return '<button type="button" class="nom ' + (l.g ? "g" : "d") + '" data-k="' + esc(l.k) + '" style="--i:' + j + ";top:" + l.ly.toFixed(1) + "px;" + (l.g ? "right:" + (W - xe).toFixed(1) : "left:" + xe.toFixed(1)) + "px;max-width:" + lg + 'px"><span>' + esc(l.n) + "</span></button>"; }).join("") + (pm.m === "trouver" ? L.map(function(l){ return '<button type="button" class="cible" data-k="' + esc(l.k) + '" style="left:' + l.x.toFixed(1) + "px;top:" + l.y.toFixed(1) + 'px" aria-label="Ici ?"></button>'; }).join("") : "");
-    /* Un mot ne se coupe jamais : on réduit le corps du nom trop long. */
-    U.$$(".nom span", im).forEach(function(b){ var f = 11.5; while (b.scrollWidth > lg + 1 && f > 8.5){ f -= .5; b.style.fontSize = f + "px"; } });
-    s.dataset.mode = pm.m; if (i === pm.i && pm.m === "trouver") poser(L);
-  }
-  function poser(L){ jeu = {l: L.slice().sort(function(){ return Math.random() - .5; }), i: 0, ok: 0}; demander(); }
-  function demander(){ if (jeu.i >= jeu.l.length){ dit.innerHTML = "Terminé : <b>" + jeu.ok + " sur " + jeu.l.length + "</b>."; return; } dit.innerHTML = "Où est : <b>" + esc(jeu.l[jeu.i].n) + "</b> ?"; }
-  function ui(){ U.$$("[data-mode]", U.$(".pl-outils", h)).forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.mode === pm.m ? "true" : "false"); }); U.$('[data-t="c"]', h).setAttribute("aria-pressed", pm.c === 2 ? "true" : "false"); U.$('[data-t="g"]', h).setAttribute("aria-pressed", pm.g ? "true" : "false"); if (pm.m === "lire") dit.textContent = ""; else if (pm.m === "cacher") dit.textContent = "Toucher un point pour dévoiler le nom."; }
-  function tout(){ titre(); ui(); monter(pm.i); monter(pm.i + 1); monter(pm.i - 1); }
-  function aller(i, net){ i = Math.max(0, Math.min(P.length - 1, i)); rail.scrollTo({left: i * rail.clientWidth, behavior: net || U.calme() ? "auto" : "smooth"}); }
-  var tS = 0; rail.addEventListener("scroll", function(){ clearTimeout(tS); tS = setTimeout(function(){ if (!rail.clientWidth) return; var i = Math.round(rail.scrollLeft / rail.clientWidth); if (i !== pm.i){ pm.i = i; faits[i] = null; try { history.replaceState(null, "", "#planche-" + U.lien(P[i].id)); A.icih("planche-" + U.lien(P[i].id)); } catch (e){} tout(); } }, 70); }, {passive: true});
-  var bl = U.$("[data-l]", h); bl.addEventListener("click", function(){ U.deplier(bl, P.map(function(p, i){ return {t: p.n, v: i, actif: i === pm.i}; }), function(c){ aller(c.v); }); });
-  function titre(){ var t = P[pm.i].n; bl.textContent = t; bl.style.fontSize = U.couper(t, (U.tel() ? innerWidth - 48 : 700) - 34, 1, U.tel() ? 60 : 84).f.toFixed(1) + "px"; U.$(".pl-t .eti span", h).textContent = P[pm.i].d.replace(/\.$/, ""); U.$(".pl-t .nx", h).textContent = pm.i + 1 + "/" + P.length; A.dock("planches", A.sensDock, {t: P[pm.i].n, s: pm.i + 1 + "/" + P.length, pas: function(d){ A.sensDock = d; aller((pm.i + d + P.length) % P.length); }}); A.sensDock = 0; }
-  rail.addEventListener("keydown", function(e){ if (e.key === "ArrowRight"){ aller(pm.i + 1); e.preventDefault(); } if (e.key === "ArrowLeft"){ aller(pm.i - 1); e.preventDefault(); } });
-
-  [U.$(".pl-outils", h)].forEach(function(o){ o.addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; if (b.dataset.mode) pm.m = b.dataset.mode; else if (b.dataset.t === "c") pm.c = pm.c === 1 ? 2 : 1; else pm.g = !pm.g; faits = {}; tout(); }); });
-  rail.addEventListener("click", function(e){
-    var b = e.target.closest("button"); if (!b) return; var k = b.dataset.k;
-    if (pm.m === "trouver"){ if (!jeu || !b.classList.contains("cible") || jeu.i >= jeu.l.length) return; var q = jeu.l[jeu.i], bon = q.k === k, s = S[pm.i]; if (bon) jeu.ok++; var nb = U.$$(".nom", s).filter(function(x){ return x.dataset.k === q.k; })[0]; if (nb) nb.classList.add("vu", bon ? "juste" : "faux"); jeu.i++; demander(); return; }
-    if (pm.m === "cacher" && !b.classList.contains("vu")){ b.classList.add("vu"); return; }
-    if (U.M[k]) U.ficheMuscle(k);
-  });
-  requestAnimationFrame(function(){ aller(pm.i, true); tout(); }); var rz = function(){ faits = {}; aller(pm.i, true); tout(); }; window.addEventListener("resize", rz);
-  return {aller: function(id){ var i = P.map(function(p){ return p.id; }).indexOf(id); if (i >= 0) aller(i); }, detruire: function(){ window.removeEventListener("resize", rz); }};
+/* ---------- Planche 2D ---------- */
+var etat2 = {c: 1, r: "", vue: "face", cote: "R", lbl: true, grp: true}, mode = "lire", MODES = [["lire", "Lire"], ["cacher", "Cacher"], ["trouver", "Trouver"]];
+/* Une région (« buste ») ou une ancienne planche (« torse_dos ») → région et vue. */
+function cible(id){ if (!id) return null; if (id === "torse" || id === "dos") return {r: "buste", v: id === "dos" ? "dos" : "face"}; if (A.Vue3D.REG.some(function(r){ return r.id === id; })) return {r: id}; var p = A.PLANCHES.filter(function(p){ return p.id === id; })[0]; return p ? {r: p.r, v: p.v} : null; }
+A.PagePlanche = function(h, arg){
+  var V, mort = false, jeu = null, dire, c = cible(arg), hote; if (c){ etat2.r = c.r; etat2.cote = "R"; if (c.v) etat2.vue = c.v; } else etat2.r = "";
+  h.innerHTML = '<div class="p-corps p-planche"><div class="hote3d"></div><div class="c-tete"></div></div>'; document.body.classList.add("plein-ecran"); hote = U.$(".hote3d", h);
+  dire = entete(U.$(".c-tete", h), function(){ return V; }, {tout: "Vue d'ensemble"}); dire(etat2);
+  function adresse(r){ var a = "planche" + (r ? "-" + U.lien(r) : ""); if (A.ici && A.ici() !== a){ try { history.replaceState(null, "", "#" + a); } catch (e){} if (A.icih) A.icih(a); } }
+  V = A.Vue3D.monter(hote, base(function(){ return V; }, function(){ return mort; }, {plat: true, etat: Object.assign({plat: 1}, etat2),
+    surEtat: function(e){ var ch = etat2.r !== e.r || etat2.vue !== e.vue || etat2.c !== e.c; Object.assign(etat2, {c: e.c, r: e.r, vue: e.vue, cote: e.cote, grp: e.grp}); if (ch) jeu = null; dire(e); if (!mort) adresse(e.r); },
+    marges: function(W, H, st){ var o = U.feuilleOuverte(); if (U.tel()) return telephone(W, H, o, mode !== "trouver", st, st.sel != null || mode !== "lire" ? 206 : 162); return st.r ? {l: 250, r: o ? 480 : 250, t: 128, b: 138, nl: 40, nr: o ? 470 : 40, nt: 118, nb: 130} : {l: 24, r: o ? 470 : 24, t: 128, b: 136, nt: 118, nb: 128}; },
+    quiz: function(e, api){
+      if (mode === "lire") return false; var n = e && (e.bl && e.a ? A.Schema.nom(e.a) : e.g === "main" ? "Main" : e.g === "pied" ? "Pied" : e.fr); if (!n) return false; var b = nomme(n);
+      if (mode === "cacher"){ if (b && !b.classList.contains("vu")){ b.classList.add("vu"); return true; } return false; }
+      if (!jeu || jeu.i >= jeu.l.length) return true; var q = jeu.l[jeu.i], bon = memeNom(n, q); if (bon) jeu.ok++; var bq = nomme(q); if (bq){ bq.classList.add("vu", bon ? "juste" : "faux"); trait(q, bon ? "juste" : "faux"); } jeu.i++; demander(); return true; },
+    surNom: function(b){ if (mode === "cacher" && !b.classList.contains("vu")){ b.classList.add("vu"); return true; } return mode === "trouver"; },
+    surNoms: function(L){ if (mode !== "trouver") return; if (jeu && jeu.l.length){ jeu.l.slice(0, jeu.i).forEach(function(n){ var b = nomme(n); if (b) b.classList.add("vu"); }); return; } jeu = {l: L.map(function(x){ return x.nom; }).sort(function(){ return Math.random() - .5; }).slice(0, 12), i: 0, ok: 0}; demander(); },
+    erreur: function(){ repli(hote); }
+  }));
+  function memeNom(a, b){ return a === b; }
+  function nomme(n){ return U.$$(".c3-noms button", h).filter(function(b){ return b.dataset.n === n; })[0]; }
+  function trait(n, c){ U.$$(".c3-fil g", h).forEach(function(g){ if (g.getAttribute("data-n") === n) g.classList.add("vu", c); }); }
+  var bas = U.$(".c3-bas", h), dit = U.el('<p class="c-dit" role="status" hidden></p>'), mo = U.el('<div class="mots c-modes" role="group" aria-label="Lecture" data-x="modes">' + MODES.map(function(m){ return '<button type="button" data-mode="' + m[0] + '">' + m[1] + "</button>"; }).join("") + "</div>");
+  bas.insertBefore(dit, bas.firstChild); bas.appendChild(mo);
+  function demander(){ dit.hidden = false; dit.innerHTML = jeu.i >= jeu.l.length ? "<b>" + jeu.ok + " sur " + jeu.l.length + '</b> <button type="button" class="ll" data-encore>Recommencer</button>' : '<small>' + (jeu.i + 1) + "/" + jeu.l.length + "</small> Où est : <b>" + esc(jeu.l[jeu.i]) + "</b> ?"; }
+  function ui(){ hote.dataset.mode = mode; U.$$("[data-mode]", mo).forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false"); }); dit.hidden = mode === "lire"; if (mode === "cacher") dit.innerHTML = "Toucher un muscle ou un trait pour dévoiler son nom."; if (mode === "trouver") dit.innerHTML = "…"; }
+  mo.addEventListener("click", function(e){ var b = e.target.closest("[data-mode]"); if (!b || b.dataset.mode === mode) return; mode = b.dataset.mode; jeu = null; ui(); V.message(null); V.recadrer(); });
+  dit.addEventListener("click", function(e){ if (e.target.closest("[data-encore]")){ jeu = null; V.retracer(); } });
+  ui(); A.vueCorps = V; adresse(etat2.r);
+  return {aller: function(id){ var c = cible(id); if (c){ if (c.v) V.vue(c.v); V.region(c.r, "R"); } else V.region(""); }, detruire: function(){ mort = true; document.body.classList.remove("plein-ecran"); V.detruire(); A.vueCorps = null; }};
 };
+/* Sans WebGL 2 : les mêmes régions, en images. */
+function repli(ho){ ho.classList.add("c-repli"); ho.innerHTML = '<div class="c-images">' + A.Vue3D.REG.map(function(r){ var n = r.id ? r.n : "Vue d'ensemble"; return '<h2>' + esc(n) + "</h2>" + VUES.map(function(v){ return '<figure><img src="img/planches/' + (r.id || "ensemble") + "-" + v[0] + U.suf() + '.webp" alt="' + esc(n + ", " + v[1]) + '" width="800" height="1000" loading="lazy" decoding="async"></figure>'; }).join(""); }).join("") + "</div>"; }
+A.PagePlanches = A.PagePlanche;
 })();

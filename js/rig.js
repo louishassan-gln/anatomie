@@ -38,11 +38,13 @@ function Rig(meta){
     function seg(n, par, ql){ q[n] = ql; if (!par){ W[n] = ql; return; } W[n] = qM(W[par], ql); X[n] = add(X[par], qV(W[par], sub(P(n), P(par)))); }
     function segMonde(n, par, qw){ X[n] = add(X[par], qV(W[par], sub(P(n), P(par)))); W[n] = qw; q[n] = qM(qInv(W[par]), qw); }
     var rr = s.rr || [0, 0, 0];
-    seg("bassin", null, qM(qAx([0, 1, 0], rr[2] || 0), qM(qAx([1, 0, 0], rr[0] || 0), qAx([0, 0, 1], rr[1] || 0)))); X.bassin = (s.p || P("bassin")).slice();
+    seg("bassin", null, qM(qAx([0, 1, 0], rr[2] || 0), qM(qAx([1, 0, 0], rr[0] || 0), qM(qAx([0, 0, 1], rr[1] || 0), qAx([0, 1, 0], s.ro || 0))))); X.bassin = (s.p || P("bassin")).slice();
     function dos(n, par, v){ v = v || [0, 0, 0]; if (typeof v === "number") v = [v, 0, 0]; seg(n, par, qM(qAx([0, 0, 1], -(v[1] || 0)), qM(qAx([1, 0, 0], v[0] || 0), qAx([0, 1, 0], v[2] || 0)))); }
     dos("lombaire", "bassin", s.lo); dos("thorax", "lombaire", s.th); dos("cou", "thorax", s.co); dos("tete", "cou", s.te);
     var main = {};
     if (s.loc){ s = Object.assign({}, s); ["R", "L"].forEach(function(c){ ["m", "e"].forEach(function(k){ if (s[k + c]) s[k + c] = add(X.thorax, qV(W.thorax, sub(s[k + c], P("thorax")))); }); ["c", "g"].forEach(function(k){ if (s[k + c]) s[k + c] = qV(W.thorax, s[k + c]); }); }); }
+    /* Une seule main posée sur le buste (tR, tL) : elle suit la cage thoracique. */
+    ["R", "L"].forEach(function(c){ if (!s["t" + c]) return; s = Object.assign({}, s); s["m" + c] = add(X.thorax, qV(W.thorax, sub(s["m" + c], P("thorax")))); ["c", "g"].forEach(function(k){ if (s[k + c]) s[k + c] = qV(W.thorax, s[k + c]); }); });
     ["R", "L"].forEach(function(c){
       var sg = c === "R" ? -1 : 1, g = s["m" + c], sc = s["s" + c] || [0, 0];
       var up = nrm(qV(W.thorax, [0, 1, 0])), CE = "ceinture" + c, BR = "bras" + c, AV = "avantbras" + c, MA = "main" + c;
@@ -64,6 +66,8 @@ function Rig(meta){
         for (var it = 0; it < 2; it++){
           seg(CE, "thorax", qM(qAx([0, 0, 1], sg * (el + sc[0])), qAx([0, 1, 0], sg * sc[1])));
           var S = add(X[CE], qV(W[CE], sub(P(BR), P(CE)))), off = [0, 0, 0];
+          if (s.td){ var dx = g[0] - S[0], dz = g[2] - S[2]; g = [g[0], S[1] - Math.sqrt(Math.max(.01, s.td * s.td - dx * dx - dz * dz)), g[2]]; } /* bras pendants : la charge suit les épaules */
+          if (s["y" + c]) g = add(S, s["y" + c]); /* main donnée depuis l'épaule : le bras décrit un arc */
           for (k = 0; k < 5; k++){
             var Wr = sub(g, off), d = sub(Wr, S), l = clamp(len(d), Math.abs(L1 - L2) + .02, (L1 + L2) * .9985), u = nrm(d);
             var a = (L1 * L1 - L2 * L2 + l * l) / (2 * l), h = Math.sqrt(Math.max(1e-6, L1 * L1 - a * a)), pp = nrm(sub(pole, [u[0] * dot(pole, u), u[1] * dot(pole, u), u[2] * dot(pole, u)]));
@@ -111,11 +115,24 @@ function etendre(g){
   [a, b].forEach(function(p){
     if (g.sym === false) return;
     ["m", "c", "g", "p", "k", "e"].forEach(function(k){ if (p[k + "R"] && !(k + "L" in (p === a ? g.A : Object.assign({}, g.A, g.B)))) p[k + "L"] = [-p[k + "R"][0], p[k + "R"][1], p[k + "R"][2]]; });
-    if (p.aR && !p.aL) p.aL = [p.aR[0], -(p.aR[1] || 0)]; if (p.sR && !p.sL) p.sL = p.sR.slice(); ["v", "o", "j", "n"].forEach(function(k){ if (p[k + "R"] != null && p[k + "L"] == null) p[k + "L"] = p[k + "R"]; }); if (p.hR && !p.hL) p.hL = p.hR.slice(); if (p.wR != null && p.wL == null) p.wL = p.wR;
+    if (p.aR && !p.aL) p.aL = [p.aR[0], -(p.aR[1] || 0)]; if (p.sR && !p.sL) p.sL = p.sR.slice(); ["v", "o", "j", "n", "t"].forEach(function(k){ if (p[k + "R"] != null && p[k + "L"] == null) p[k + "L"] = p[k + "R"]; }); if (p.hR && !p.hL) p.hL = p.hR.slice(); if (p.wR != null && p.wL == null) p.wL = p.wR;
   });
   return {a: a, b: b};
 }
-function melanger(e, t){ var o = {}; Object.keys(e.b).forEach(function(k){ var x = e.a[k], y = e.b[k]; if (x == null) x = y; if (typeof x === "number" && typeof y !== "number") x = [x, 0, 0]; o[k] = lerp(x, y, t); }); return o; }
+function melanger(e, t, f){ var o = {}; Object.keys(e.b).forEach(function(k){ var x = e.a[k], y = e.b[k]; if (x == null) x = y; if (typeof x === "number" && typeof y !== "number") x = [x, 0, 0]; o[k] = lerp(x, y, f ? f(k) : t); }); return o; }
+/* Interpolation d'une direction : l'angle avance régulièrement, la longueur aussi. */
+function polaire(a, b, t){ var la = len(a), lb = len(b), u = nrm(a), w = nrm(b), an = Math.acos(clamp(dot(u, w), -1, 1)), l = la + (lb - la) * t, s = Math.sin(an); if (s < .01) return lerp(a, b, t); var k = Math.sin((1 - t) * an) / s, m = Math.sin(t * an) / s; return [(u[0] * k + w[0] * m) * l, (u[1] * k + w[1] * m) * l, (u[2] * k + w[2] * m) * l]; }
+
+/* ---------- Tempo : une répétition, comme en salle ----------
+   Effort franc, courte tenue muscle contracté, retour deux fois plus lent, courte pause à l'étirement. */
+var TP = [1.2, .45, 2.45, .5], CYCLE = 4.6;
+function mj(x){ x = clamp(x, 0, 1); return x * x * x * (10 - 15 * x + 6 * x * x); } /* départ et arrêt sans à-coup */
+function rep(s){ var c = ((s % CYCLE) + CYCLE) % CYCLE; if (c < TP[0]) return mj(Math.pow(c / TP[0], .88)); c -= TP[0]; if (c < TP[1]) return 1; c -= TP[1]; if (c < TP[2]) return 1 - mj(Math.pow(c / TP[2], .94)); return 0; }
+function pas(G){ return G.cycle === 1 ? 1.15 : G.cycle; }
+function tempo(G, s){ if (G.cycle) return .5 - .5 * Math.cos(s * 2 * Math.PI / pas(G)); if (G.tenue === 1) return .5 - .5 * Math.cos(s * 2 * Math.PI / 4); return rep(s); }
+function phase(G, s){ if (G.cycle || G.tenue === 1) return ""; var c = s % CYCLE; return c < TP[0] ? "Effort" : c < TP[0] + TP[1] ? "Tenir" : c < TP[0] + TP[1] + TP[2] ? "Freiner" : "Étirer"; }
+/* Souffle : l'air sort pendant l'effort, rentre pendant le retour. 0 poumons vides, 1 pleins. */
+function souffle(G, s){ if (G.cycle) return .5; if (G.tenue === 1) return .5 - .5 * Math.cos(s * 2 * Math.PI / 4); var c = s % CYCLE, f = TP[0] + TP[1]; return c < f ? 1 - mj(c / f) : mj((c - f) / (CYCLE - f)); }
 
 /* ---------- Volumes ---------- */
 function Atelier(){
@@ -247,17 +264,39 @@ function preparer(G, meta){
     ["R", "L"].forEach(function(c){ var sg = c === "R" ? -1 : 1, pv = [sg * G.arc.p[0], G.arc.p[1], G.arc.p[2]], k = G.arc.x ? 0 : 1, a0 = sub(e.a["m" + c], pv), v = sub(s["m" + c], pv); a0[k] = 0; v[k] = 0; v = nrm(v); var r = len(a0), h = [pv[0] + v[0] * r, pv[1] + v[1] * r, pv[2] + v[2] * r]; h[k] = e.a["m" + c][k]; s["m" + c] = h; });
     return s;
   }
-  var acc = at.fin(); acc.maj(rig.resoudre(arcs(melanger(e, 0))).pts, 0);
+  /* Bras qui tourne autour de l'épaule (polaire) : les deux positions de main sont relues depuis l'épaule. */
+  var Y = null; if (G.polaire){ var ya = rig.resoudre(e.a).pts, yb = rig.resoudre(e.b).pts; Y = {}; ["R", "L"].forEach(function(c){ if (e.a["m" + c] && !(c === "L" && G.uni)) Y[c] = [sub(ya[c].g, ya[c].epaule), sub(yb[c].g, yb[c].epaule)]; }); }
+  function posture(t, f){
+    var s = G.foulee ? G.foulee(t, B) : melanger(e, t, f), tm = f ? f("m") : t;
+    if (Y) Object.keys(Y).forEach(function(c){ s["y" + c] = polaire(Y[c][0], Y[c][1], tm); });
+    if (G.courbe) Object.keys(G.courbe).forEach(function(k){ s[k] = add(s[k], G.courbe[k], 4 * tm * (1 - tm)); });
+    return arcs(s);
+  }
+  /* Vivant : quand le lecteur donne l'heure (en secondes), le buste et l'omoplate partent un peu avant la main, le poignet et la tête un peu après ;
+     la cage thoracique respire et le poids du corps passe doucement d'un pied à l'autre. Sans l'heure (curseur, image), la position est exacte. */
+  var AV = {rr: .05, lo: .05, th: .05, sR: .07, sL: .07, wR: -.05, wL: -.05, te: -.06, co: -.03, oR: -.03, oL: -.03}, debout = !!(e.a.pR && e.a.p && e.a.p[1] > .8 && !e.a.hR && G.cam && !G.fixe);
+  function vivant(t, h){
+    var s = posture(t, G.dec === 0 || G.tenue ? null : function(k){ var d = AV[k]; return d ? tempo(G, h + d) : t; });
+    if (G.cycle) return s;
+    var a = souffle(G, h) - .5, v = function(x){ return x == null ? [0, 0, 0] : typeof x === "number" ? [x, 0, 0] : x; }, m = function(k, w){ w[1] = w[1] || 0; w[2] = w[2] || 0; s[k] = [0, 1, 2].map(function(i){ return (v(s[k])[i] || 0) + w[i]; }); };
+    m("th", [-2.2 * a, 0, 0]); m("lo", [.7 * a, 0, 0]); m("co", [1.3 * a, .5 * Math.sin(h * 1.07), .7 * Math.sin(h * .83 + 1)]);
+    ["R", "L"].forEach(function(c){ var z = s["s" + c] || [0, 0]; s["s" + c] = [z[0] + 1.8 * a, z[1] || 0]; });
+    if (debout && s.p) s.p = add(s.p, [.0032 * Math.sin(h * 1.31), .0012 * Math.sin(h * 2.1), .0026 * Math.sin(h * .97 + .6)]);
+    return s;
+  }
+  var B = {rig: rig, mj: mj, polaire: polaire, lerp: lerp};
+  var acc = at.fin(); var z0 = rig.resoudre(posture(0)); z0.pts.phi = 0; acc.maj(z0.pts, 0);
   /* Les pièces fixes sont remises en place à chaque pose : une transition peut donc déplacer toute la machine sans l'user. */
   var fixe = acc.m.slice();
-  return {acc: acc, a: function(t){ var r = rig.resoudre(arcs(melanger(e, t))); acc.m.set(fixe); acc.maj(r.pts, t); return r; }};
+  /* a(t) : position exacte, t de 0 (étiré) à 1 (contracté). a(t, h) : la même, vivante, à l'heure h (secondes). */
+  return {acc: acc, mg: G.mg, a: function(t, h){ var u = h == null, k = t; if (G.foulee) k = u ? t / 2 : (h / pas(G)) % 1; var r = rig.resoudre(u || G.foulee ? posture(k) : vivant(t, h)); r.pts.phi = k; acc.m.set(fixe); acc.maj(r.pts, k); return r; }};
 }
 /* Boîte qui contient tout le geste : sert au cadrage. */
 function boite(g){
   var a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
   function p(v, m){ for (var i = 0; i < 3; i++){ a[i] = Math.min(a[i], v[i] - m); b[i] = Math.max(b[i], v[i] + m); } }
-  [0, .5, 1].forEach(function(t){ var r = g.a(t).pts; ["R", "L"].forEach(function(c){ p(r[c].g, .09); p(r[c].coude, .06); p(r[c].epaule, .08); var j = r["p" + c]; if (j){ p(j.genou, .06); p(j.pointe, .03); p(j.cheville, .05); } }); p([r.X.tete[0], r.X.tete[1] + .1, r.X.tete[2]], .13); p(r.X.bassin, .14); });
+  [0, .5, 1].forEach(function(t){ var r = g.a(t).pts; ["R", "L"].forEach(function(c){ p(r[c].g, g.mg || .09); p(r[c].coude, .06); p(r[c].epaule, .08); var j = r["p" + c]; if (j){ p(j.genou, .06); p(j.pointe, .03); p(j.cheville, .05); } }); p([r.X.tete[0], r.X.tete[1] + .1, r.X.tete[2]], .13); p(r.X.bassin, .14); });
   g.a(0); return [a, b];
 }
-A.Rig = {boite: boite, preparer: preparer, Rig: Rig, melanger: melanger, etendre: etendre};
+A.Rig = {tempo: tempo, phase: phase, souffle: souffle, CYCLE: CYCLE, boite: boite, preparer: preparer, Rig: Rig, melanger: melanger, etendre: etendre};
 })();

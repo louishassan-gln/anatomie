@@ -12,27 +12,19 @@ U.large = function(t, g, e){ cx.font = (g || 700) + " 100px Montserrat, system-u
 
 /* ---------- Liste : elle grandit depuis le mot touché, et y rentre ---------- */
 var ouvert = null;
-function fermer(rendre){ if (!ouvert) return; var o = ouvert; ouvert = null; o.b.classList.remove("ouvert"); o.b.inert = true; setTimeout(function(){ o.b.remove(); }, U.calme() ? 0 : 200); o.a.setAttribute("aria-expanded", "false"); if (rendre && o.a.isConnected) o.a.focus({preventScroll: true}); }
+function fermer(rendre){ if (!ouvert) return; var o = ouvert; ouvert = null; U.fermeCouche("choix"); o.b.classList.remove("ouvert"); o.b.inert = true; setTimeout(function(){ o.b.remove(); }, U.calme() ? 0 : 200); o.a.setAttribute("aria-expanded", "false"); if (rendre && o.a.isConnected) o.a.focus({preventScroll: true}); }
 U.fermerListe = fermer;
+/* La page s'éteint, les choix sortent du mot touché : l'actif est plein, les autres sont gris. Le corps des mots dépend de leur nombre. */
 U.deplier = function(anc, choix, prendre){
   if (ouvert && ouvert.a === anc) return fermer(true); fermer();
-  var b = U.el('<div class="deroulant" role="listbox" tabindex="-1">' + choix.map(function(c, i){ return '<button type="button" role="option" data-i="' + i + '" aria-selected="' + !!c.actif + '" style="--k:' + Math.min(i, 8) + '"><span>' + esc(c.t) + "</span>" + (c.s != null ? "<small>" + esc(c.s) + "</small>" : "") + "</button>"; }).join("") + "</div>");
-  document.body.appendChild(b); var r = anc.getBoundingClientRect(), H = b.offsetHeight, bas = innerHeight - r.bottom - 24, haut = bas < Math.min(H, 280) && r.top > bas, x = Math.max(12, Math.min(r.left - 20, innerWidth - b.offsetWidth - 12));
-  b.style.maxHeight = Math.min(H, haut ? r.top - 24 : bas) + "px"; b.style.left = x + "px"; b.style[haut ? "bottom" : "top"] = (haut ? innerHeight - r.top : r.bottom) + 8 + "px"; b.style.transformOrigin = Math.max(24, r.left - x + 20) + "px " + (haut ? "100%" : "0");
-  anc.setAttribute("aria-expanded", "true"); ouvert = {b: b, a: anc, y: r.top}; void b.offsetWidth; b.classList.add("ouvert"); var on = U.$('[aria-selected="true"]', b) || b.firstChild; if (on){ b.scrollTop = on.offsetTop - 70; on.focus({preventScroll: true}); }
-  b.addEventListener("click", function(e){ var x = e.target.closest("button"); if (!x) return; var c = choix[+x.dataset.i]; fermer(true); prendre(c); });
-  b.addEventListener("keydown", function(e){ var L = U.$$("button", b), i = L.indexOf(document.activeElement); if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); L[(i + (e.key === "ArrowDown" ? 1 : L.length - 1)) % L.length].focus(); } else if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); fermer(true); } });
+  var b = U.el('<div class="deroulant" role="dialog" aria-label="Choisir"><div class="dr-l" role="listbox">' + choix.map(function(c, i){ return '<button type="button" role="option" data-i="' + i + '" aria-selected="' + !!c.actif + '" style="--k:' + Math.min(i, 14) + '"><span>' + esc(c.t) + "</span>" + (c.s != null ? "<small>" + esc(c.s) + "</small>" : "") + '</button>'; }).join("") + '</div><button type="button" class="dr-x">Fermer</button></div>'), l = b.firstChild;
+  document.body.appendChild(b); var tel = U.tel(), r = anc.getBoundingClientRect(), n = choix.length, M = tel ? 24 : 48, H = innerHeight, W = innerWidth, large = Math.max.apply(null, choix.map(function(c){ return U.large(c.t, 800, -.055); })), x = tel ? M : Math.max(M, Math.min(r.left, W - 460)), f = Math.max(tel ? 22 : 24, Math.min(tel ? 44 : 60, (W - x - 90) / large, (H - 150) / n / 1.36));
+  l.style.setProperty("--f", f.toFixed(1) + "px"); l.style.left = x + "px"; l.style.maxHeight = H - (tel ? 90 : 40) + "px"; var h = l.offsetHeight; l.style.top = Math.max(0, Math.min(r.top - 24, H - h - (tel ? 84 : 30))) + "px";
+  anc.setAttribute("aria-expanded", "true"); ouvert = {b: b, a: anc}; U.ouvreCouche("choix", function(){ fermer(true); }); void b.offsetWidth; b.classList.add("ouvert"); var on = U.$('[aria-selected="true"]', b) || l.firstChild; if (on){ l.scrollTop = on.offsetTop - h / 2; on.focus({preventScroll: true}); }
+  b.addEventListener("click", function(e){ var x = e.target.closest("[data-i]"); if (!x) return fermer(true); var c = choix[+x.dataset.i]; fermer(true); prendre(c); });
+  b.addEventListener("keydown", function(e){ var L = U.$$("[data-i]", b), i = L.indexOf(document.activeElement); if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); L[(i + (e.key === "ArrowDown" ? 1 : L.length - 1)) % L.length].focus(); } else if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); fermer(true); } });
 };
-document.addEventListener("pointerdown", function(e){ if (ouvert && !ouvert.b.contains(e.target) && !ouvert.a.contains(e.target)) fermer(); }, true);
-window.addEventListener("scroll", function(e){ if (ouvert && !ouvert.b.contains(e.target) && Math.abs(ouvert.a.getBoundingClientRect().top - ouvert.y) > 40) fermer(); }, true); window.addEventListener("hashchange", function(){ fermer(); });
-
-/* ---------- Réglette : une capsule qui se remplit ; on la tient n'importe où ---------- */
-U.Regle = function(h, o){
-  var v = o.val, L = o.noms || [], a = L[0], z = L.length > 1 ? L[L.length - 1] : null, el = U.el('<div class="regle ' + (o.c || "") + '"' + (o.x ? ' data-x="' + o.x + '"' : "") + '><i class="rg-f"></i><b class="rg-k"></b><span class="rg-a">' + esc(a ? a[1] : "") + '</span><span class="rg-z">' + esc(z ? z[1] : "") + '</span><input type="range" min="' + o.min + '" max="' + o.max + '" step="' + o.pas + '" value="' + v + '" aria-label="' + esc(o.nom) + '"></div>'), inp = U.$("input", el);
-  function dit(){ el.style.setProperty("--k", ((v - o.min) / (o.max - o.min)).toFixed(4)); if (o.dire) inp.setAttribute("aria-valuetext", o.dire(v)); }
-  inp.addEventListener("input", function(){ v = +inp.value; dit(); if (o.sur) o.sur(v, true); });
-  h.appendChild(el); dit(); return {el: el, val: function(x){ if (x == null) return v; v = x; inp.value = x; dit(); }};
-};
+window.addEventListener("hashchange", function(){ fermer(); });
 
 /* ---------- Chiffre : sa hauteur est sa valeur ----------
    La capitale de Montserrat fait sept dixièmes du corps : on étire le caractère jusqu'à la hauteur voulue. */
@@ -45,18 +37,24 @@ U.nb = function(x){ return String(Math.round(x * 10) / 10).replace(".", ","); };
 U.ajuster = function(r){ U.$$("[data-aj]", r || document).forEach(function(e){
   var m = e.dataset.aj.split(","), pa = e.parentNode, cs = getComputedStyle(pa), w = pa.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (!pa.clientWidth) return;
   e.style.fontSize = "100px"; e.style.whiteSpace = "nowrap"; var d = document.createRange(); d.selectNodeContents(e); var s = d.getBoundingClientRect().width || 1, f = 100 * w / s * .985; e.style.fontSize = Math.max(+m[0], Math.min(+m[1], f)).toFixed(1) + "px"; if (f < +m[0]) e.style.whiteSpace = ""; }); };
-/* ---------- Affiche : un texte en capitales, découpé en une à quatre lignes pour remplir au mieux la largeur (et la hauteur permise) ----------
+/* ---------- Affiche : un titre découpé en une à quatre lignes pour remplir au mieux la largeur (et la hauteur permise) ----------
    U.affiche("Descends les coudes.", {n: 3, max: 96, haut: 200}) ; un « | » impose la coupe. La taille est posée par U.ajuster. */
-var memo = {}; function larg(t){ t = t.toUpperCase(); return memo[t] || (memo[t] = U.large(t, 900, -.046)); }
+var memo = {}; function larg(t){ return memo[t] || (memo[t] = U.large(t, 850, -.055)); }
 U.affiche = function(t, o){ o = o || {}; return "<" + (o.b || "h2") + ' class="aff ' + (o.c || "") + '" data-aff="' + esc(t) + '" data-o="' + [o.n || 3, o.max || 120, o.haut || 0, o.min || 26].join() + '"' + (o.a || "") + ">" + esc(t.replace(/\|/g, " ")) + "</" + (o.b || "h2") + ">"; };
-/* Une ligne d'affiche ; un accent sur la capitale demande un peu d'air au-dessus. */
-U.ligne = function(l, i){ return '<span aria-hidden="true"' + (i && /[ÀÂÉÈÊËÎÏÔÛÙ]/i.test(l) ? ' class="ac"' : "") + ' style="--i:' + i + '"><b>' + esc(l) + "</b></span>"; };
+U.ligne = function(l, i){ return '<span aria-hidden="true" style="--i:' + i + '"><b>' + esc(l) + "</b></span>"; };
 U.couper = function(t, w, n, max, haut){
   var P = [], m = null; if (t.indexOf("|") >= 0) P = [t.split("|")]; else { var M = t.split(" "); (function f(i, l){ if (i >= M.length){ P.push(l); return; } if (l.length === n) return; for (var j = i + 1; j <= M.length; j++) f(j, l.concat(M.slice(i, j).join(" "))); })(0, []); }
-  P.forEach(function(l){ var f = Math.min(max, w / Math.max.apply(null, l.map(larg)), haut ? haut / (l.length * .86) : 999), e = f - l.length * .6; if (!m || e > m.e) m = {l: l, f: f, e: e}; }); return m;
+  P.forEach(function(l){ var f = Math.min(max, w / Math.max.apply(null, l.map(larg)), haut ? haut / (l.length * .96) : 999), e = f - l.length * .6; if (!m || e > m.e) m = {l: l, f: f, e: e}; }); return m;
 };
 function affiches(r){ U.$$("[data-aff]", r || document).forEach(function(e){ var w = e.clientWidth; if (!w) return; var o = e.dataset.o.split(",").map(Number), m = U.couper(e.dataset.aff, w * .99, o[0], o[1], o[2]), f = Math.max(o[3], m.f); e.style.fontSize = f.toFixed(1) + "px"; e.setAttribute("aria-label", e.dataset.aff.replace(/\|/g, " ")); e.innerHTML = m.l.map(U.ligne).join(""); }); }
 var aj0 = U.ajuster; U.ajuster = function(r){ aj0(r); affiches(r); };
 window.addEventListener("resize", function(){ clearTimeout(U._aj); U._aj = setTimeout(function(){ U.ajuster(); }, 80); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ memo = {}; U.ajuster(); });
+/* ---------- Révéler : ce qui porte .rv attend d'entrer à l'écran ---------- */
+var io = window.IntersectionObserver ? new IntersectionObserver(function(l){ l.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("vu"); io.unobserve(e.target); } }); }, {rootMargin: "0px 0px -12% 0px"}) : null;
+U.reveler = function(r){ U.$$(".rv:not(.vu)", r).forEach(function(e){ if (io && !U.calme()) io.observe(e); else e.classList.add("vu"); }); };
+/* Le client ne veut ni faisceau ni brume derrière les pages : le fond reste nu, la lumière n'est que sur le corps. */
+U.lumiere = function(){ return null; };
+/* Le bloc type de l'app : un grand nombre, un filet, une indication au point rouge, une phrase. */
+U.vn = function(t, c){ return '<span class="vn ' + (c || "") + '"><b>' + esc(t) + "</b></span>"; };
 })();

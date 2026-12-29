@@ -333,7 +333,10 @@ for i, P_ in enumerate(PA_):
 PECG = lambda: (.42 + .58 * rampe(y, 1.398, 1.300)) * (.45 + .55 * rampe(-x, .180, .148)) * (.40 + .60 * rampe(-x, .004, .040))
 DELG = lambda: .35 + .65 * rampe(y, 1.420, 1.350)
 PECB = [(.0110, 1.2530, c), (.060, 1.2440), (.1230, 1.2490, c), (.150, 1.2830), (.185, 1.335, c)]
-mu('pec', [('F', [(.0080, 1.369, c), (.0080, 1.262)] + PECB + [(.21, 1.345, c), (.178, 1.345, c)])], 'T', .0300, .034, [], [('l', 'F', [(.215, 1.347), (.170, 1.328), (.125, 1.300), (.055, 1.268), (.01, 1.258)])], a='pec_stern', fam='pec', gonfle=PECG)
+# Bas du pectoral (chef abdominal), puis milieu (chef sternal) : la limite s'ouvre en éventail depuis l'humérus.
+PECM = [(.21, 1.3445), (.178, 1.3350), (.142, 1.3130), (.100, 1.2960), (.055, 1.2870), (.0080, 1.2850)]
+mu('pec_b', [('F', [(.0080, 1.30, c), (.0080, 1.262)] + PECB + [(.21, 1.345, c), (.178, 1.345, c), (.10, 1.31)])], 'T', .0300, .034, [], [], a='pec_abd', fam='pec', gonfle=PECG)
+mu('pec', [('F', [(.0080, 1.369, c)] + [PECM[-1] + (c,)] + PECM[-2:0:-1] + [PECM[0] + (c,), (.178, 1.345, c)])], 'T', .0300, .034, [], [('l', 'F', [(.215, 1.348), (.160, 1.338), (.100, 1.3275), (.01, 1.3240)])], a='pec_stern', fam='pec', gonfle=PECG)
 mu('pec_h', [('F', [(.0080, 1.369, c), (.0085, 1.394), (.0180, 1.4040, c), (.080, 1.4225), (.142, 1.4430, c), (.157, 1.4400, c), (.170, 1.385), (.21, 1.355, c), (.178, 1.345, c)])], 'T', .0300, .034, [], [('l', 'F', [(.215, 1.357), (.170, 1.372), (.120, 1.396), (.055, 1.415)])], a='pec_clav', fam='pec', gonfle=PECG)
 mu('scm', [('F', [(.0012, 1.4120, c), (.0215, 1.4180, c), (.0330, 1.462), (.060, 1.530), (.085, 1.600, c), (.047, 1.610, c), (.036, 1.545), (.0125, 1.450)]), ('D', [(.0455, 1.62, c), (.050, 1.565), (.080, 1.535, c), (.10, 1.62, c)])], 'T', 0.0050, .011, [(1.440, 1.415)], [], a='scm')
 # --- Jambe ---
@@ -396,11 +399,11 @@ for m in MU:
 ETI = DEB + MU + FIN; SS = np.stack([np.full(len(V), -.05)] + [e['s'] for e in ETI[1:]], 1).astype(np.float32); U = np.empty_like(SS); haut = np.full(len(V), -.05, np.float32)
 for i in range(len(ETI) - 1, 0, -1): U[:, i] = np.minimum(SS[:, i], -haut); haut = np.maximum(haut, SS[:, i])
 U[:, 0] = -haut - .0009
-for _ in range(3): U = W1 @ U
+for _ in range(10): U = W1 @ U
 def miettes(L, mini):
     m = L[cW.row] == L[cW.col]; k, comp = csgraph.connected_components(sp.csr_matrix((np.ones(m.sum()), (cW.row[m], cW.col[m])), W1.shape), False); return np.bincount(comp)[comp] < mini
 for _ in range(3):
-    L = U.argmax(1); mm = miettes(L, 160) & ~((L == 0) & (x > -.022) & (y > 1.03) & (y < 1.20) & (z > 0))
+    L = U.argmax(1); mm = (miettes(L, 160) | miettes(L, 600) & (L == 0)) & ~((L == 0) & (x > -.022) & (y > 1.03) & (y < 1.20) & (z > 0))
     if not mm.any(): break
     I = np.zeros_like(U); I[np.arange(len(L)), L] = 1; I[mm] = 0
     for k in range(30): I = W1 @ I
@@ -421,11 +424,11 @@ for i, e in enumerate(ETI):
     if e['mil']: k = k * (.30 + .70 * bosse(-x[m] / e['mil']))
     h[m] = k - (0. if e.get('fam') == 'pec' else .0009) * np.exp(-(ds_[m] / .0055) ** 2) * (dg[m] > .008)
 h[(L == 0) & (x > -.022) & (y > 1.03) & (y < 1.20) & (z > 0)] = .0085
-for _ in range(3): h = W1 @ h
-ip = np.isin(L, [NOMS.index('pec'), NOMS.index('pec_h')]).astype(float)
+for _ in range(9): h = W1 @ h
+ip = np.isin(L, [NOMS.index('pec'), NOMS.index('pec_h'), NOMS.index('pec_b')]).astype(float)
 for _ in range(6): ip = W1 @ ip
 D_ = Nn + np.c_[ip * 0, -.42 * ip * rampe(y, 1.330, 1.262), ip * .25]; V = V + D_ * h[:, None]; V[:, 0] = np.minimum(V[:, 0], 0); V[milieu, 0] = 0
-for _ in range(2): V = taubin(V, 1)
+V = taubin(V, 7)
 Nn = normales(V, F_); dit('volumes', V.min(0).round(3), V.max(0).round(3))
 
 # ---------- Méplats : les lignes de plan dessinées ----------
@@ -460,7 +463,7 @@ for i, g_ in PL.items():
     for j, w in enumerate(vus): S_[np.where(m)[0], j] = np.minimum.reduce([(k[m] if w >> n_ & 1 else -k[m]) for n_, k in enumerate(g_)])
 for nm, SM in (('main', SM), ('pied', cl_pied())): m = L == NOMS.index(nm); S_[m] = -.05; S_[m, :len(SM)] = np.stack(SM, 1)[m]
 mm = L[cW.row] == L[cW.col]; WL = sp.csr_matrix((cW.data[mm], (cW.row[mm], cW.col[mm])), W1.shape); WL = (sp.diags(1 / np.maximum(np.asarray(WL.sum(1)).ravel(), 1e-9)) @ WL).tocsr().astype(np.float32)
-for _ in range(2): S_ = WL @ S_
+for _ in range(8): S_ = WL @ S_
 SP = S_.argmax(1); PLANS = np.array([i in PL or e['g'] in ('main', 'pied') for i, e in enumerate(ETI)]); PM = np.where(PLANS, KM, 1); SP = np.where(PLANS[L], SP, 0); MN = np.zeros((len(ETI), KM, 3)); MC_ = np.zeros((len(ETI), KM, 3))
 for l in range(len(ETI)):
     for k in range(KM):
@@ -469,7 +472,7 @@ for l in range(len(ETI)):
 APLAT = .42; plats = PLANS & ~np.isin(NOMS, ['os', 'main', 'tete', 'pied']); dpl = -MN[L, SP] * (np.clip(((V - MC_[L, SP]) * MN[L, SP]).sum(1), -.006, .006) * APLAT * plats[L])[:, None]
 for _ in range(8): dpl = W1 @ dpl
 V = V + dpl; V[:, 0] = np.minimum(V[:, 0], 0); V[milieu, 0] = 0; Nn = normales(V, F_)
-for _ in range(12): Nn = W1 @ Nn
+for _ in range(34): Nn = W1 @ Nn
 Nh = Nn.copy()
 for _ in range(24): Nh = W1 @ Nh
 ite = np.isin(np.array([e['g'] for e in ETI]), ['tete', 'cheveux'])[L]; wo = (1 - rampe(np.abs(z + .02), .0, .05) * 0) * np.where((x < -.054) & (np.abs(y - 1.598) < .034) & (np.abs(z + .016) < .030), .0, .8); Ne = np.c_[.80 * x / .080 ** 2, .22 * (y - 1.612) / .125 ** 2, (z + .050) / .110 ** 2]; Ne /= np.linalg.norm(Ne, axis=1, keepdims=True); wo = np.where(wo > 0, .97, .45) * np.where(L[ite] == NOMS.index('tete'), 1., .6) if len(wo) == ite.sum() else np.where(wo > 0, .97, .45) * np.where(ite & (L != NOMS.index('tete')), .6, 1.); Nn[ite] = Nn[ite] * (1 - wo[ite, None]) + Ne[ite] * wo[ite, None]; ibl = np.isin(np.array([e['g'] for e in ETI]), ['os', 'bassin', 'cou'])[L] | np.isin(L, [NOMS.index('adduc')]); Nb = Nn.copy()
@@ -477,9 +480,9 @@ for _ in range(30): Nb = W1 @ Nb
 Nc = Nb.copy()
 for _ in range(50): Nc = W1 @ Nc
 Nc /= np.maximum(np.linalg.norm(Nc, axis=1, keepdims=True), 1e-9)
-Nn[ibl] = Nn[ibl] * .25 + Nb[ibl] * .75; ipc = np.isin(L, [NOMS.index(k) for k in ('pec', 'pec_h', 'dorsal', 'lomb', 'fessier', 'ep_av', 'ep_co', 'ep_ar')]); Nn[ipc] = Nn[ipc] * .15 + Nc[ipc] * .85; en = (rampe(-x, .060, .035) * rampe(y, .800, .825) * rampe(y, .935, .905) * (z > -.02))[:, None]; Nn = Nn * (1 - en) + np.array([0, .62, .78]) * en
+Nn[ibl] = Nn[ibl] * .25 + Nb[ibl] * .75; ipc = np.isin(L, [NOMS.index(k) for k in ('pec', 'pec_h', 'pec_b', 'dorsal', 'lomb', 'fessier', 'ep_av', 'ep_co', 'ep_ar')]); Nn[ipc] = Nn[ipc] * .15 + Nc[ipc] * .85; en = (rampe(-x, .060, .035) * rampe(y, .800, .825) * rampe(y, .935, .905) * (z > -.02))[:, None]; Nn = Nn * (1 - en) + np.array([0, .62, .78]) * en
 Nn[milieu, 0] = 0; nul = np.linalg.norm(Nn, axis=1) < 1e-6; Nn[nul] = [0, -1, 0]; Nn /= np.linalg.norm(Nn, axis=1, keepdims=True)
-PLATS = np.where(np.isin(NOMS, ['fessier', 'lomb', 'dorsal', 'pec', 'pec_h']), .15, np.where(np.isin(NOMS, ['os', 'main']), .25, np.where(np.array(NOMS) == 'pied', .88, np.where(np.array(NOMS) == 'tete', .0, .72)))) * PLANS     # part du ton donnée au plan
+PLATS = np.where(np.isin(NOMS, ['fessier', 'lomb', 'dorsal', 'pec', 'pec_h', 'pec_b']), .15, np.where(np.isin(NOMS, ['os', 'main']), .25, np.where(np.array(NOMS) == 'pied', .88, np.where(np.array(NOMS) == 'tete', .0, .72)))) * PLANS     # part du ton donnée au plan
 TDV = np.zeros(len(V))
 for i, e in enumerate(ETI):
     for f in e.get('fondu', ()):
@@ -509,7 +512,7 @@ for _ in range(420): Z = Z + (np.asarray(WS @ Z) / som - Z) * ds
 Wb[np.ix_(zi, co)] = Z; dit('poids')
 
 # ---------- Allègement, découpe le long des frontières ----------
-CIBLE = int(os.environ.get('FACES', 21000)); X2, F2 = fs.simplify(V.astype(np.float32), F_.astype(np.int32), target_count=CIBLE, agg=2); X2 = np.asarray(X2, float); F2 = np.asarray(F2, np.int64)
+CIBLE = int(os.environ.get('FACES', 66000)); X2, F2 = fs.simplify(V.astype(np.float32), F_.astype(np.int32), target_count=CIBLE, agg=2); X2 = np.asarray(X2, float); F2 = np.asarray(F2, np.int64)
 a = np.linalg.norm(np.cross(X2[F2[:, 1]] - X2[F2[:, 0]], X2[F2[:, 2]] - X2[F2[:, 0]]), axis=1); X2, F2, _ = compact(X2, F2[a > 1e-12])
 PN = lambda X, N: np.c_[X, N * .030]; NX2 = normales(X2, F2); kd, ki = cKDTree(PN(V, Nn)).query(PN(X2, NX2), k=4); w = 1 / (kd + 1e-5) ** 2; w /= w.sum(1, keepdims=True); mel = lambda Z: (Z[ki] * w[..., None]).sum(1)
 U2, S2, N2, B2, T2 = mel(U), mel(S_), mel(Nn), mel(Wb), mel(TDV[:, None])[:, 0]; X2[X2[:, 0] > -.0006, 0] = 0; N2[X2[:, 0] == 0, 0] = 0; dit('allégé', len(X2), len(F2))
@@ -531,11 +534,23 @@ for f in F2:
 cl = L * KM + SP; a_, d_ = cW.row, cW.col; m = (cl[a_] != cl[d_]) & (a_ < d_); a_, d_ = a_[m], d_[m]; g = L[a_] != L[d_]; ua, ud = np.where(g, U[a_, L[a_]] - U[a_, L[d_]], S_[a_, SP[a_]] - S_[a_, SP[d_]]), np.where(g, U[d_, L[a_]] - U[d_, L[d_]], S_[d_, SP[a_]] - S_[d_, SP[d_]]); t = np.clip(ua / (ua - ud + 1e-9), 0, 1)[:, None]
 FB_ = V[a_] * (1 - t) + V[d_] * t; FN = Nn[a_] * (1 - t) + Nn[d_] * t; pp = np.array(pp); kb, ib_ = cKDTree(PN(FB_, FN)).query(PN(pp, np.array(pn)), k=8); pr = FB_[ib_].mean(1); ok = kb[:, 0] < .0065; ok &= pp[:, 0] < -.0015; pp[ok] = pr[ok]; dit('courbes', ok.mean().round(3))
 ar = np.array(AR) - len(X2); dgr = np.bincount(ar.ravel(), minlength=len(pp)); libre = (dgr == 2) & (pp[:, 0] < -.0015)      # lignes de coupe : lissées le long d'elles-mêmes
-for lam in (.5, .5, -.35, .5, .5, -.35, .5):
+for lam in (.5, .5, -.42) * int(4 * (CIBLE / 21000) ** 1.1) + (.5,):
     sm_ = np.zeros_like(pp)
     for k in range(3): sm_[:, k] = np.bincount(ar[:, 0], pp[ar[:, 1], k], len(pp)) + np.bincount(ar[:, 1], pp[ar[:, 0], k], len(pp))
     pp[libre] += lam * (sm_[libre] / 2 - pp[libre])
+nu_ = libre & (pp[:, 1] > 1.425) & (pp[:, 1] < 1.575)       # le cou, vu en biais, demande plus de lissage
+for lam in (.5, .5, -.30) * 26:
+    sm_ = np.zeros_like(pp)
+    for k in range(3): sm_[:, k] = np.bincount(ar[:, 0], pp[ar[:, 1], k], len(pp)) + np.bincount(ar[:, 1], pp[ar[:, 0], k], len(pp))
+    pp[nu_] += lam * (sm_[nu_] / 2 - pp[nu_])
 X2 = np.concatenate([X2, pp]); N2 = np.concatenate([N2, pn]); N2 /= np.linalg.norm(N2, axis=1, keepdims=True); B2 = np.concatenate([B2, pb]); T2 = np.concatenate([T2, pt]); dit('découpé', len(X2))
+# Les sommets voisins des lignes de coupe se répartissent régulièrement : aucun bord en dents de scie quand un muscle bombe vers l'œil.
+FF_ = np.array([t for l_ in FO for t in l_], np.int64); W3 = adj(FF_, len(X2)); W3.data[:] = 1; W3 = (sp.diags(1 / np.maximum(np.asarray(W3.sum(1)).ravel(), 1)) @ W3).tocsr(); fixe = np.zeros(len(X2), bool); fixe[len(X2) - len(pp):][dgr > 0] = True; mil3 = X2[:, 0] == 0; detail_ = ((X2[:, 1] > 1.50) & (X2[:, 2] > .02)) | (X2[:, 1] < .09) | ((X2[:, 1] < .90) & (X2[:, 0] < -.2))
+for lam in (.6, .5, -.45) * 5:
+    d3 = (W3 @ X2 - X2) * lam; d3[fixe] = 0; d3[detail_] *= .25; d3[mil3, 0] = 0; X2 = X2 + d3
+for _ in range(10): N2 = np.where(detail_[:, None], N2, W3 @ N2)
+for _ in range(6): T2 = W3 @ T2
+N2[mil3, 0] = 0; N2 /= np.maximum(np.linalg.norm(N2, axis=1, keepdims=True), 1e-9)
 b0 = B2.argmax(1); r = np.arange(len(B2)); w0 = B2[r, b0].copy(); B3 = B2.copy(); B3[r, b0] = 0; b1 = B3.argmax(1); w1 = B3[r, b1]; b1 = np.where(w1 > 1e-4, b1, b0); w0 = w0 / (w0 + w1)
 
 # ---------- Écriture ----------

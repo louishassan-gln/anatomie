@@ -29,20 +29,9 @@ with sync_playwright() as p:
         if c == 1: D['cel'] = pg.evaluate("()=>{var r={};D.meta.els.forEach(e=>{if(e.a&&e.g){r[e.g]=r[e.g]||[];if(r[e.g].indexOf(e.a)<0)r[e.g].push(e.a)}});return r}")
         D.update({'W': W, 'H': H, 'ids': mus}); open(f, 'w').write('(window.ATLAS=window.ATLAS||{}).CARTE' + ('F' if fem else '') + '=' + json.dumps(D) + ';\n')
     else:
-        os.makedirs(R + '/img/planches', exist_ok=True); L = {}
-        f = f'{R}/js/reperes{suf}.js'
-        fini = pg.evaluate('ATLAS.PLANCHES.map(p=>[p.id,p.c2,!!p.bl])')
-        # La surface vient du corps dessiné (« fus »), le dessous et les mains de l'anatomie complète.
-        for fus in (1, 0):
-            pg.goto(f'http://127.0.0.1:{s.server_port}/outils/rendu.html?planches' + ('&fus' if fus else '') + ('&f' if fem else '')); pg.evaluate('window.pret')
-            for i, c2, bl in fini:
-                if ids and i not in ids: continue
-                for c in (1, c2):
-                    if (c == 1 and bl) != bool(fus): continue
-                    for grp in (0, 1):
-                        r = pg.evaluate(f"planche('{i}',{{c:{c},grp:{grp},w:1240,h:1860,k:.7}})")
-                        ecrire(f"{R}/img/planches/{i}{suf}-{1 if c == 1 else 2}{'g' if grp else ''}.webp", r['u'])
-                        if not grp: L.setdefault(i, {})[1 if c == 1 else 2] = r['l']
-                    print(i, c, flush=True)
-        if not ids: open(f, 'w').write('(window.ATLAS=window.ATLAS||{}).REPERES' + ('F' if fem else '') + '=' + json.dumps(L, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        # Images de repli de la page « Planche 2D » : 7 régions et l'ensemble, trois vues.
+        os.makedirs(R + '/img/planches', exist_ok=True); pg.goto(f'http://127.0.0.1:{s.server_port}/outils/rendu.html?planches&fus' + ('&f' if fem else '')); pg.evaluate('window.pret')
+        for r in ids or pg.evaluate('ATLAS.Vue3D.REG.map(r=>r.id||"ensemble")'):
+            for v in ('face', 'profil', 'dos'):
+                ecrire(f'{R}/img/planches/{r}-{v}{suf}.webp', pg.evaluate(f"planche('{'' if r == 'ensemble' else r}','{v}',{{w:800,h:1000}})")); print(r, v, flush=True)
     b.close()

@@ -6,13 +6,13 @@ var A = window.ATLAS = window.ATLAS || {};
 /* nom : [muscles], libellé de région */
 var G = [
   ["tete", [], "Tête"], ["cou", ["splenius", "elevateur_scapula"], "Cou"], ["scm", ["scm"], "Sterno-cléido-mastoïdien"], ["os", [], ""], ["trap_h", ["trap_sup"], "Haut du trapèze"], ["trap_m", ["trap_moyen", "rhomboides"], "Milieu du dos"], ["trap_b", ["trap_inf"], "Bas du trapèze"],
-  ["pec_h", ["pec_clav"], "Haut du pectoral"], ["pec", ["pec_stern", "pec_abd", "petit_pectoral"], "Pectoral"], ["abdos", ["droit_abdomen"], "Abdos"], ["oblique", ["oblique_externe", "oblique_interne", "transverse"], "Obliques"],
+  ["pec_h", ["pec_clav"], "Haut du pectoral"], ["pec", ["pec_stern", "petit_pectoral"], "Milieu du pectoral"], ["abdos", ["droit_abdomen"], "Abdos"], ["oblique", ["oblique_externe", "oblique_interne", "transverse"], "Obliques"],
   ["dorsal", ["grand_dorsal"], "Grand dorsal"], ["coiffe", ["sous_epineux", "petit_rond", "sus_epineux", "sous_scapulaire"], "Coiffe"], ["dentele", ["dentele_anterieur"], "Dentelé"], ["grand_rond", ["grand_rond"], "Grand rond"], ["lomb", ["erecteurs", "multifides", "carre_lombes"], "Lombaires"],
   ["ep_av", ["delt_ant"], "Épaule avant"], ["ep_co", ["delt_moy"], "Épaule côté"], ["ep_ar", ["delt_post"], "Épaule arrière"], ["biceps", ["biceps_long", "biceps_court", "coracobrachial"], "Biceps"], ["brachial", ["brachial"], "Brachial"], ["tri_l", ["triceps_long"], "Triceps, chef long"], ["tri", ["triceps_lat", "ancone"], "Triceps"], ["tri_m", ["triceps_med"], "Triceps"],
   ["brachio", ["brachio_radial"], "Brachio-radial"], ["flech", ["rond_pronateur", "flechisseur_radial_carpe", "flechisseur_ulnaire_carpe", "flechisseurs_doigts"], "Avant-bras, dedans"], ["ext", ["extenseurs_radiaux_carpe", "extenseur_doigts", "extenseur_ulnaire_carpe", "supinateur"], "Avant-bras, dehors"], ["main", [], "Main"],
   ["fessier", ["grand_fessier"], "Fessier"], ["moyen_f", ["moyen_fessier", "petit_fessier"], "Moyen fessier"], ["tfl", ["tfl"], "Tenseur du fascia lata"], ["bassin", ["ilio_psoas", "piriforme", "pelvi_trochanteriens"], "Bassin"], ["adduc", ["long_adducteur", "court_adducteur", "grand_adducteur", "gracile", "pectine"], "Adducteurs"], ["sartorius", ["sartorius"], "Sartorius"],
   ["q_c", ["droit_femoral"], "Quadriceps"], ["q_l", ["vaste_lateral", "vaste_intermediaire"], "Quadriceps"], ["q_m", ["vaste_medial"], "Quadriceps"], ["isch_l", ["bf_long", "bf_court"], "Ischio-jambiers"], ["isch_m", ["semi_tendineux", "semi_membraneux"], "Ischio-jambiers"],
-  ["mol_l", ["gastro_lat"], "Mollet"], ["mol_m", ["gastro_med"], "Mollet"], ["sol", ["soleaire", "tibial_posterieur", "poplite"], "Soléaire"], ["fib", ["fibulaire_long", "fibulaire_court"], "Fibulaires"], ["tibia", ["tibial_anterieur"], "Tibial antérieur"], ["pied", [], "Pied"], ["trap_f", [], "Haut du trapèze"], ["rhomb", [], "Rhomboïdes"], ["cheveux", [], "Cheveux"]
+  ["mol_l", ["gastro_lat"], "Mollet"], ["mol_m", ["gastro_med"], "Mollet"], ["sol", ["soleaire", "tibial_posterieur", "poplite"], "Soléaire"], ["fib", ["fibulaire_long", "fibulaire_court"], "Fibulaires"], ["tibia", ["tibial_anterieur"], "Tibial antérieur"], ["pied", [], "Pied"], ["trap_f", [], "Haut du trapèze"], ["rhomb", [], "Rhomboïdes"], ["cheveux", [], "Cheveux"], ["coupe", [], ""], ["pec_b", ["pec_abd"], "Bas du pectoral"]
 ], DE = {}, IDX = {};
 G.forEach(function(g, i){ IDX[g[0]] = i + 1; g[1].forEach(function(a){ DE[a] = g[0]; }); });
 function cellule(e, seg){
@@ -46,8 +46,8 @@ function preparer(D){
 }
 /* Couleurs : rouge plein pour le n°1, rouge clair pour ceux qui aident, blanc pour le reste. */
 var PAL = {
-  nuit: {chev: ["#dcc9ba", "#b7a092"], corps: ["#f8f1ec", "#d3c4bc"], P: ["#ff2a1c", "#d3160b"], S: ["#ff9e90", "#ee8273"], T: ["#f8f1ec", "#d3c4bc"], ink: "#150a09", fer: [["#c6bfc2", "#968e93"], ["#837d8a", "#5e5866"], ["#f0ebe7", "#bdb4b0"], ["#dcd3ce", "#aea39e"], ["#979097", "#6d676e"], ["#cdc5c5", "#9f9698"], ["#241b1c", "#241b1c"], ["#efe7e1", "#c6bab3"]]},
-  jour: {chev: ["#e6d8cc", "#c4b0a2"], corps: ["#ffffff", "#ddd5d6"], P: ["#ee2013", "#c6130a"], S: ["#ffa698", "#f08a7b"], T: ["#ffffff", "#ddd5d6"], ink: "#1c0f0e", fer: [["#d5cfd2", "#aca5a9"], ["#8c8691", "#69636e"], ["#f6f3f1", "#cbc4c1"], ["#ebe4e0", "#c0b6b1"], ["#9d969d", "#787279"], ["#e4dedd", "#b9b1b2"], ["#efe9e6", "#efe9e6"], ["#ffffff", "#ddd5d1"]]}
+  nuit: {coupe: ["#dfa9ae", "#cf959b"], chev: ["#dcc9ba", "#b7a092"], corps: ["#f8f1ec", "#c3b1a8"], P: ["#ff2a1c", "#bd1108"], S: ["#ff9e90", "#e27263"], T: ["#f8f1ec", "#c3b1a8"], ink: "#150a09", fer: [["#c6bfc2", "#968e93"], ["#8e8896", "#686271"], ["#f0ebe7", "#bdb4b0"], ["#dcd3ce", "#aea39e"], ["#979097", "#6d676e"], ["#cdc5c5", "#9f9698"], ["#241b1c", "#241b1c"], ["#efe7e1", "#c6bab3"]]},
+  jour: {coupe: ["#e6b4b8", "#d69ea4"], chev: ["#e6d8cc", "#c4b0a2"], corps: ["#ffffff", "#cfc4c3"], P: ["#ee2013", "#b30f07"], S: ["#ffa698", "#e67b6b"], T: ["#ffffff", "#cfc4c3"], ink: "#1c0f0e", fer: [["#d5cfd2", "#aca5a9"], ["#8c8691", "#69636e"], ["#f6f3f1", "#cbc4c1"], ["#ebe4e0", "#c0b6b1"], ["#9d969d", "#787279"], ["#e4dedd", "#b9b1b2"], ["#efe9e6", "#efe9e6"], ["#ffffff", "#ddd5d1"]]}
 };
 /* Le corps à facettes, déjà dans la page : pas de téléchargement. */
 var BL = null;

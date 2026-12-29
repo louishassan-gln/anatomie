@@ -3,7 +3,7 @@
 "use strict";
 var A = window.ATLAS, U = A.U, C = A.C3D, S = A.Scene = {}, cv = null, eng = null, promesse = null, sexe = "", hote = null, D = null, sansGL = false;
 S.urls3d = S.urls = location.protocol === "file:" ? ["3d/corps3d.js"] : ["3d/corps3d.bin", "3d/corps3d.js"];
-S.donnees = function(){ try { return Promise.resolve(A.blocs()); } catch (e){ return Promise.reject(e); } };
+S.donnees = function(){ return A.Atelier ? A.Atelier.corps() : Promise.resolve(A.corpsPret ? A.corpsPret() : 0).then(function(){ return U.femme() ? A.blocsF() : A.blocs(); }); };
 S.meta = function(){ return D && D.meta; };
 S.possible = function(){ if (sansGL) return false; try { return !!window.WebGL2RenderingContext; } catch (e){ return false; } };
 /* Installe la scène dans un hôte et rend le moteur, remis à zéro. */
@@ -14,29 +14,30 @@ S.prendre = function(h){
   if (eng && sexe !== sx){ eng.detruire(); eng = null; if (cv) cv.remove(); cv = null; promesse = null; }
   if (!promesse){
     sexe = sx; cv = document.createElement("canvas"); cv.className = "scene-cv"; cv.setAttribute("aria-hidden", "true");
-    promesse = S.donnees().then(function(d){ D = d; if (sx === "f" && A.blocsF) D = A.blocsF(); h.appendChild(cv); eng = C.creer(cv, D, {transparent: true, dprMax: U.tel() ? 3 : 2, ombre: 256}); eng.pause(true); return eng; })
-      .catch(function(e){ promesse = null; if (/webgl|shader|programme/i.test(e.message)) sansGL = true; throw e; });
+    var c0 = cv; promesse = Promise.all([S.donnees(), C.prechauffer(c0, {transparent: true})]).then(function(r){ if (cv !== c0) throw new Error("ailleurs"); D = r[0]; h.appendChild(cv); eng = C.creer(cv, D, {transparent: true, dprMax: 3, ombre: 256}); eng.pause(true); return eng; })
+      .catch(function(e){ if (cv === c0) promesse = null; if (/webgl|shader|programme/i.test(e.message)) sansGL = true; throw e; });
   }
   return promesse.then(function(e){ if (hote !== h) throw new Error("ailleurs"); h.appendChild(cv); S.zero(); e.reveil(); return e; });
 };
 S.zero = function(){
-  if (!eng) return; var s = eng.etat; eng.accessoires(null); eng.fantome(null); eng.selection(null); eng.teinte(null); eng.teinteLumiere(null, 0); eng.eclairage(null); eng.limites(null); eng.filtre(null, 0); eng.couche(1, 0); eng.style("schema"); eng.palette({jour: U.jour()}); s.halo = U.jour() ? 0 : 1;
+  if (!eng) return; var s = eng.etat; eng.accessoires(null); eng.fantome(null); eng.selection(null); eng.teinte(null); eng.teinteLumiere(null, 0); eng.cine(null); eng.eclairage(null); eng.limites(null); eng.filtre(null, 0); eng.couche(1, 0); eng.style("schema"); eng.palette({jour: U.jour()});
   s.marge = {l: 0, r: 0, t: 0, b: 0}; s.camA = null; s.gr.fill(1); eng.zone(null, 0, 0);
 };
 /* Rend la scène : le moteur dort, sa mémoire d'image est libérée. */
 S.lacher = function(h){ if (h && hote !== h) return; hote = null; if (eng) eng.veille(); if (cv && cv.parentNode) cv.remove(); };
 S.reinit = function(){ if (eng){ eng.detruire(); eng = null; } promesse = null; if (cv){ cv.remove(); cv = null; } hote = null; };
+/* Le même corps, avec toute l'anatomie dessous (accueil, scène « jusqu'à l'os ») : un second moteur, dans le même hôte, préparé en silence. */
+S.profond = function(h){
+  if (!S.possible()) return Promise.reject(new Error("webgl2")); var c = document.createElement("canvas"), o = {transparent: true, dprMax: 3, style: "cine", exclure: A.Vue3D.exclure}; c.className = "scene-cv"; c.setAttribute("aria-hidden", "true"); c.style.visibility = "hidden";
+  function souffle(){ return new Promise(function(ok){ (window.requestIdleCallback || function(f){ setTimeout(f, 40); })(ok, {timeout: 300}); }); }
+  return A.Atelier.profond().then(function(d){ if (hote !== h) throw new Error("ailleurs"); h.appendChild(c); return C.prechauffer(c, o).then(souffle).then(function(){ if (hote !== h) throw new Error("ailleurs"); var e = C.creer(c, d, o); e.detail({jour: U.jour()}); e.pause(true); e.rendreMaintenant(); return souffle().then(function(){ return {e: e, cv: c}; }); }); }).catch(function(x){ c.remove(); throw x; });
+};
 var prets = {};
 S.geste = function(id){ var k = id + sexe; if (!prets[k]){ var p = A.Rig.preparer(A.GESTES[id], D.meta); p.bb = A.GESTES[id].bb || A.Rig.boite(p); prets[k] = p; } return prets[k]; };
 function adou(t){ t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 S.adou = adou;
 /* Tempo d'une répétition : effort franc, courte tenue, retour lent. */
-S.tempo = function(G, s){
-  if (G.cycle){ return .5 - .5 * Math.cos(s * 2 * Math.PI / 1.15); }
-  if (G.tenue === 1) return .5 - .5 * Math.cos(s * 2 * Math.PI / 4);
-  var c = s % 3.9; if (c < 1.15) return adou(c / 1.15); if (c < 1.5) return 1; if (c < 3.6) return 1 - adou((c - 1.5) / 2.1); return 0;
-};
-S.phase = function(G, s){ if (G.cycle || G.tenue === 1) return ""; var c = s % 3.9; return c < 1.15 ? "Effort" : c < 1.5 ? "Tenir" : c < 3.6 ? "Freiner" : "Étirer"; };
+S.tempo = A.Rig.tempo; S.phase = A.Rig.phase;
 
 /* ---------- Lecteur d'un exercice ---------- */
 S.Lecteur = function(h, id, o){
@@ -93,7 +94,7 @@ S.Lecteur = function(h, id, o){
     cote = 1; h.querySelector(".lec-noms").classList.add("la");
   }
   function cadrer(d){ var w = h.clientWidth, hh = h.clientHeight; e.marges({l: 0, r: 0, t: o.haut || 0, b: o.bas || 0}); e.cadrer(g.bb, (G.cam[0] + yaw) * Math.PI / 180, G.cam[1] * Math.PI / 180, d || 0, w / hh > 1.35 ? 1.02 : 1.0); }
-  function poser(){ var r = g.a(t), q = r.q, tr = r.t;
+  function poser(){ var r = g.a(t, joue ? s : null), q = r.q, tr = r.t;
     if (morph){ var k = adou(morph.k); q = {}; Object.keys(r.q).forEach(function(n){ var a = morph.q[n] || [0, 0, 0, 1]; q[n] = slerp(a, r.q[n], k); }); tr = [0, 1, 2].map(function(i){ return morph.t[i] + (r.t[i] - morph.t[i]) * k; }); for (var i = 0; i < 32; i++) g.acc.m[i * 16 + 13] -= (1 - k) * 2.4; }
     e.poseDirecte(q, tr); aPlacer = true; }
   var aPlacer = false;
@@ -114,7 +115,7 @@ S.Lecteur = function(h, id, o){
   var fin = function(){ if (x0 != null && e){ cote = null; setTimeout(placerNoms, 80); } x0 = null; }; h.addEventListener("pointerup", fin); h.addEventListener("pointercancel", fin); h.addEventListener("dblclick", function(){ yaw = 0; if (e) cadrer(.7); });
   var RO = window.ResizeObserver ? new ResizeObserver(function(){ if (e && !mort) cadrer(0); cote = null; setTimeout(placerNoms, 60); }) : null; if (RO) RO.observe(h);
   return {
-    jouer: function(v){ joue = v == null ? !joue : v; dernier = 0; post.classList.toggle("joue", joue); if (joue){ var c = s % 3.9; s -= c; lancer(); } return joue; },
+    jouer: function(v){ joue = v == null ? !joue : v; dernier = 0; post.classList.toggle("joue", joue); if (joue){ var c = s % A.Rig.CYCLE; s -= c; lancer(); } return joue; },
     vitesse: function(v){ vit = v; },
     a: function(v){ joue = false; t = v; post.classList.remove("joue"); et.textContent = v < .08 ? "Étiré" : v > .92 ? "Contracté" : ""; dernier = 0; if (e){ poser(); placerNoms(); e.redessiner(); lancer(); } else post.style.backgroundPositionX = Math.round(v * 7) / 7 * 100 + "%"; },
     seul: function(ids){ focus = ids; if (e){ teinte(); noms(); placerNoms(); e.redessiner(); } },

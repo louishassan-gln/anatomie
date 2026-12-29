@@ -1,0 +1,41 @@
+/* Atlas · © LH. Accueil (g-) et finitions de scène (cine-, ci-). */
+.cine-avant,.cine-avant>*{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.cine-avant,.cine-grain{z-index:3; overflow:hidden} .cine-grain{position:absolute; inset:0; pointer-events:none; mix-blend-mode:overlay; opacity:calc(var(--gr,1)*.34)}
+.ci-vig{background:radial-gradient(120% 92% at 50% 42%,transparent 46%,rgba(0,0,0,.72)); opacity:var(--vi,1)}
+.ci-sol{background:linear-gradient(transparent 46%,rgba(0,0,0,.62) 70%,#000 96%); opacity:var(--so,0)}
+.ci-gr{inset:-100px!important; width:auto!important; height:auto!important; background-size:192px; position:absolute; animation:ci-grain .7s steps(1) infinite} .cine-grain.fixe .ci-gr{animation:none}
+@keyframes ci-grain{0%{transform:translate(0,0)} 14%{transform:translate(-37px,22px)} 28%{transform:translate(41px,-31px)} 42%{transform:translate(-19px,-46px)} 57%{transform:translate(29px,38px)} 71%{transform:translate(-48px,9px)} 85%{transform:translate(13px,-22px)}}
+[data-mode=jour] .ci-vig{background:none} [data-mode=jour] .ci-sol{background:linear-gradient(transparent 40%,color-mix(in srgb,var(--plan) 78%,transparent) 62%,var(--plan) 92%)} [data-mode=jour] .cine-grain{opacity:calc(var(--gr,1)*.08); mix-blend-mode:multiply}
+
+/* ---------- Le film ---------- */
+body[data-page=accueil] #page{padding-bottom:0}
+.g-film{height:calc(var(--n)*125svh)} .g-plateau{--at:0; position:sticky; top:0; height:100svh; overflow:hidden; background:var(--plan); isolation:isolate}
+.g-acteur{position:absolute; inset:0; z-index:1} .g-acteur .scene-cv{position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity .45s} .g-acteur.vivant .scene-cv{opacity:1}
+/* Image d'attente : le contre-jour d'abord, puis la lampe balaie le corps. */
+.g-poster{position:absolute; max-width:none; visibility:hidden} .g-poster.la{visibility:visible; -webkit-mask:linear-gradient(112deg,#000 40%,rgba(0,0,0,.16) 62%) 0 0/260% 100%; mask:linear-gradient(112deg,#000 40%,rgba(0,0,0,.16) 62%) 0 0/260% 100%; animation:g-allume 1.7s cubic-bezier(.3,.1,.2,1) both} @keyframes g-allume{0%{filter:brightness(0); -webkit-mask-position:100% 0; mask-position:100% 0} 25%{filter:brightness(.5)} 100%{filter:none; -webkit-mask-position:0 0; mask-position:0 0}} .calme .g-poster.la{animation:none}
+/* Le nom, seule couleur de la première image : la lumière le traverse de gauche à droite. */
+.g-atlas{position:absolute; z-index:4; left:0; right:0; top:50%; margin:0; height:0; text-align:center; pointer-events:none; color:#f4200f} [data-mode=jour] .g-atlas{color:#d3200f}
+.g-atlas b{position:absolute; left:50%; top:0; font-size:min(27.6vw,58svh); font-weight:900; letter-spacing:-.03em; line-height:.74; padding:0 .03em 0 0; transform:translate(-50%,-50%) scale(calc(1.10 - var(--at)*.10)); -webkit-mask:linear-gradient(100deg,#000 calc(var(--at)*150% - 50%),transparent calc(var(--at)*150%)); mask:linear-gradient(100deg,#000 calc(var(--at)*150% - 50%),transparent calc(var(--at)*150%))}
+.g-sc{--r:0; --d:0; position:absolute; z-index:5; left:var(--m); right:var(--m); bottom:calc(var(--dk) + 18px); visibility:hidden; pointer-events:none} .g-sc.la{visibility:visible} .g-sc.la a{pointer-events:auto}
+/* Chaque ligne sort de l'ombre quand la lumière passe, puis y rentre. */
+.g-l{--x:clamp(0%,calc(var(--r)*230% - var(--i)*22%),150%); display:block; -webkit-mask:linear-gradient(100deg,#000 calc(var(--x) - 45%),transparent var(--x)); mask:linear-gradient(100deg,#000 calc(var(--x) - 45%),transparent var(--x))}
+.sort .g-l{-webkit-mask:linear-gradient(100deg,transparent calc(100% - var(--x)),#000 calc(145% - var(--x))); mask:linear-gradient(100deg,transparent calc(100% - var(--x)),#000 calc(145% - var(--x)))}
+.g-nb{display:flex; align-items:flex-end; gap:12px; color:var(--rouge); margin-bottom:12px} .g-methode .g-nb b{font-size:min(27vw,15svh)} .g-nb b{font-size:min(36vw,19svh); font-weight:900; letter-spacing:-.085em; line-height:.78; margin-left:-.06em; padding:.03em .08em .02em 0; white-space:nowrap} .g-nb span{font-size:15px; font-weight:750; letter-spacing:-.02em; line-height:1; color:var(--encre); padding-right:.2em}
+.g-rge .g-nb{color:var(--encre)}
+.g-t{font-size:min(14.2vw,64px); font-weight:850; letter-spacing:-.062em; line-height:.96} .g-t .g-l{padding:0 .06em .12em 0; margin-bottom:-.1em}
+.g-s{margin-top:12px; color:var(--gris); font-size:16px; font-weight:550; letter-spacing:-.015em; max-width:34ch}
+.g-mot{position:relative; display:inline-flex; align-items:center; min-height:48px; font-size:27px; font-weight:800; letter-spacing:-.05em; color:var(--encre)} .g-mot::after{content:""; width:.62em; height:.62em; margin-left:.22em; background:var(--rouge); -webkit-mask:var(--chev) center/contain no-repeat; mask:var(--chev) center/contain no-repeat; rotate:-90deg; transition:translate .4s var(--doux)}
+.g-rge .g-mot::after{background:currentColor}
+.g-sous{font-size:min(8.4vw,38px); font-weight:850; letter-spacing:-.058em; line-height:1} .g-pied{display:flex; justify-content:space-between; align-items:center; margin-top:10px} .g-def{display:flex; align-items:center; gap:9px; font-size:15px; font-weight:650; color:var(--gris); opacity:var(--r)} .g-def::after{content:""; width:1.5px; height:30px; background:linear-gradient(var(--encre),transparent); transform-origin:top; animation:g-def 2.4s cubic-bezier(.6,0,.2,1) infinite} @keyframes g-def{0%{transform:scaleY(0)} 55%{transform:scaleY(1); opacity:1} 100%{transform:scaleY(1); opacity:0}}
+.g-ouverture .g-mot{opacity:var(--r)}
+.g-nav{display:flex; flex-direction:column} .g-nav a{font-size:min(13.2vw,7.2svh); font-weight:850; letter-spacing:-.062em; line-height:1; padding:.10em .08em .14em 0; transition:color .3s} .g-nav a:not(:first-child){color:var(--pale-g,#6d6765)} [data-mode=jour] .g-nav a:not(:first-child){--pale-g:#8b8481}
+@media(hover:hover){.g-mot:hover::after{translate:.18em 0} .g-nav:hover a{color:var(--pale-g,#6d6765)} .g-nav a:hover{color:var(--rouge)!important}}
+.calme .g-def::after{animation:none} .sans3d .g-atlas b{-webkit-mask:none; mask:none}
+@media(min-width:860px){
+  .g-film{height:calc(var(--n)*135svh)} .g-atlas{top:59%} .g-atlas b{font-size:min(25vw,54svh)}
+  .g-sc{left:max(48px,5.4vw); right:auto; width:min(44vw,700px); bottom:auto; top:50%; transform:translateY(-50%)} .g-nb b{font-size:min(17vw,34svh)} .g-nb{gap:16px; margin-bottom:22px} .g-nb span{font-size:19px} .g-t{font-size:min(6.6vw,104px)} .g-s{font-size:19px; margin-top:20px} .g-a{margin-top:16px} .g-mot{font-size:34px}
+  .g-ouverture{top:auto; bottom:calc(var(--dk) + 12px); transform:none; width:auto; right:max(48px,5.4vw); display:flex; align-items:flex-end; justify-content:space-between} .g-ouverture .g-sous{font-size:min(3.4vw,52px)} .g-pied{gap:44px; margin:0}
+  .g-nav a{font-size:min(7vw,11.4svh)} .ci-sol{background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 46%)}
+  [data-mode=jour] .ci-sol{background:none}
+}
+@media(max-height:700px) and (max-width:859px){.g-nb b{font-size:min(28vw,15svh)} .g-t{font-size:min(12vw,46px)} .g-s{font-size:14px; margin-top:6px} .g-mot{font-size:23px; min-height:44px}}
