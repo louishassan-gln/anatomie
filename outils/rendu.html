@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf8><title>Rendu des images</title><body style="margin:0;background:#000"><canvas id=c style="width:600px;height:600px"></canvas>
+<script src="../js/blocs.js"></script><script src="../js/schema.js"></script><script src="../js/moteur.js"></script><script src="../js/rendus.js"></script><script src="../js/femme.js"></script><script src="../js/fusion.js"></script><script src="../js/rig.js"></script><script src="../js/gestes.js"></script><script src="../js/exos.js"></script><script src="../js/planches.js"></script><script>
+var C=ATLAS.C3D,eng,D,F=/[?&]f\b/.test(location.search);
+/* « blocs » : le corps dessiné (gestes, carte de surface) ; sinon l'anatomie complète (planches, carte du dessous). */
+var BL=/blocs/.test(location.search);
+window.pret=BL?Promise.resolve().then(function(){D=F?ATLAS.blocsF():ATLAS.blocs();eng=C.creer(document.getElementById('c'),D,{capture:true,transparent:true});eng.pause(true);eng.etat.halo=1;return D.meta.seg.length;}):C.charger('../3d/corps3d.bin').then(function(d){if(F)d=ATLAS.feminiser(d);D=ATLAS.Schema.preparer(C.doigts(d));if(/fus/.test(location.search))D=ATLAS.fusion(D,F?ATLAS.blocsF():ATLAS.blocs());eng=C.creer(document.getElementById('c'),D,{capture:true,ombre:1024,transparent:true,exclure:function(e){return /nasal cartilage|alar cartilage/i.test(e.n||'')}});eng.pause(true);return D.meta.seg.length;});
+var pre={};
+function g(id){return pre[id]||(pre[id]=ATLAS.Rig.preparer(Object.assign({},ATLAS.GESTES[id],{sol:0}),D.meta));}
+function sprite(id,n,S,q){var G=ATLAS.GESTES[id],x=ATLAS.EXOS[id],p=g(id),bb=G.bb||ATLAS.Rig.boite(p),cv=document.createElement('canvas');cv.width=S*n;cv.height=S;var cx=cv.getContext('2d'),P=Promise.resolve();
+ eng.filtre(null,0);eng.etat.couche=1;eng.filtre(function(){return true},0);
+ for(var i=0;i<n;i++)(function(i){P=P.then(function(){var t=i/(n-1);t=t*t*(3-2*t);var r=p.a(t);eng.accessoires(p.acc);eng.poseDirecte(r.q,r.t);eng.palette({roles:ATLAS.Schema.roles(x?x.m:{}),uni:G.uni});
+  var u=eng.planche({w:S*2,h:S*2,bb:bb,yaw:G.cam[0]*Math.PI/180,pitch:G.cam[1]*Math.PI/180,style:'schema',serre:1.02,ancres:false,type:'image/png'}).url;return new Promise(function(ok){var im=new Image();im.onload=function(){cx.imageSmoothingQuality='high';cx.drawImage(im,i*S,0,S,S);ok()};im.src=u;});});})(i);
+ return P.then(function(){return cv.toDataURL('image/webp',q||.8)});}
+/* Carte du corps : vue orthographique, face ou dos ; image graphite, image rouge, et numéro du muscle par pixel. */
+var CADRE=[-.46,.46,-.03,1.77];
+function carte(vue,c,W,H,rouge){eng.accessoires(null);eng.poseDirecte(deg({brasR:[0,9,0],brasL:[0,9,0],avantbrasR:[5,0,0],avantbrasL:[5,0,0]}),[0,0,0]);eng.etat.couche=c;eng.filtre(function(){return true},0);
+ if(BL){var P={};ATLAS.Schema.G.forEach(function(x){P[x[0]]=rouge&&x[1].length?'P':'T'});eng.palette({roles:P});}else{eng.palette({});eng.teinte(null);eng.detail({jour:false,sel:null,grp:function(e){return D.meta.els.indexOf(e)%15},gcol:Array(15).fill(rouge?'#ff2a1c':'#f6efea')});}
+ eng.etat.ortho={c:CADRE,dos:vue==='dos'};var u=eng.planche({w:W*2,h:H*2,bb:[[-.4,0,-.2],[.4,1.72,.2]],yaw:0,style:BL?'schema':'detail',ancres:false,type:'image/png'}).url;eng.etat.ortho=null;return reduire(u,W,H,.9);}
+function carteId(vue,c,W,H){eng.etat.couche=c;eng.filtre(function(){return true},0);var px=eng.idImage(W,H,{c:CADRE,vue:vue}),ids=MUS,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d'),im=x.createImageData(W,H);
+ for(var y=0;y<H;y++)for(var i=0;i<W;i++){var o=((H-1-y)*W+i)*4,q=(y*W+i)*4,v=0;if(px[o+2]>100){var e=D.meta.els[px[o]+px[o+1]*256];v=255;if(e&&e.c===1&&e.a){var k=ids.indexOf(e.a);if(k>=0)v=k+1;}}im.data[q]=im.data[q+1]=im.data[q+2]=v;im.data[q+3]=255;}
+ x.putImageData(im,0,0);return cv.toDataURL('image/png');}
+var MUS=null;
+function reduire(u,w,h,q){return new Promise(function(ok){var im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=w;cv.height=h;var x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);ok(cv.toDataURL('image/webp',q))};im.src=u;});}
+function deg(p){var q={};Object.keys(p).forEach(function(seg){var v=p[seg],s=/R$/.test(seg)?-1:1,b=seg.replace(/[LR]$/,''),x,y,z;if(/^(bras|avantbras|main|cuisse|ceinture|doigts|phal)$/.test(b)){x=-v[0];z=s*v[1];y=s*v[2]}else if(b==='jambe'||b==='pied'){x=v[0];z=s*v[1];y=s*v[2]}else{x=v[0];z=-v[1];y=v[2]}q[seg]=C.qMul(C.qAxe(0,0,1,z),C.qMul(C.qAxe(1,0,0,x),C.qAxe(0,1,0,y)));});return q;}
+function planche(id,o){var P=ATLAS.PLANCHES.filter(function(p){return p.id===id})[0],pf=P.f;eng.accessoires(null);eng.poseDirecte(deg(P.pose),[0,0,0]);eng.etat.couche=o.c||1;
+ eng.filtre(function(e){return e.bl||!(P.cote&&e.s&&e.s!==P.cote)&&e.c!==0&&pf(e)},0);eng.teinte(null);var GR=ATLAS.Rendus.groupes,GK=Object.keys(GR);eng.detail({jour:false,sel:null,grp:o.grp?function(e){var g=e.a&&ATLAS.Rendus.groupeDe[e.a];return g?GK.indexOf(g):GK.length}:null,gcol:GK.map(function(k){return GR[k]}).concat(['#8b7f7a'])});
+ if(eng.fusion){eng.palette({fond:o.grp?ATLAS.Rendus.fondGroupes():null});eng.etat.halo=1;}
+ var r=eng.planche({w:o.w,h:o.h,bb:P.bb,yaw:P.cam[0]*Math.PI/180,pitch:P.cam[1]*Math.PI/180,style:'detail',serre:1.03,type:'image/png'});
+ var L={};r.ancres.forEach(function(a){var e=D.meta.els[a.k];if(e.bl&&(!e.a||/^(bassin|cou|rhomb|trap_f)$/.test(e.g)||a.x<.04||a.x>.96||a.y<.04||a.y>.96))return;if(e.a&&e.c===1&&(!L[e.a]||L[e.a][2]<a.n))L[e.a]=[+a.x.toFixed(4),+a.y.toFixed(4),+a.n.toFixed(5)];else if(!e.a&&e.c===1&&a.n>.004)L['_'+(e.fr||e.n)]=[+a.x.toFixed(4),+a.y.toFixed(4),+a.n.toFixed(5)];else if(e.c>=4&&e.a&&a.n>.003&&(!L['o:'+e.a]||L['o:'+e.a][2]<a.n))L['o:'+e.a]=[+a.x.toFixed(4),+a.y.toFixed(4),+a.n.toFixed(5)]});
+ return reduire(r.url,Math.round(o.w*(o.k||1)),Math.round(o.h*(o.k||1)),o.q||.84).then(function(u){return {u:u,l:L}});}
+</script>

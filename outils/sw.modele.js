@@ -1,0 +1,30 @@
+/* Atlas, hors connexion (écrit par outils/publier.py depuis outils/sw.modele.js).
+   Le site est gardé à la première ouverture ; les images arrivent ensuite, en fond. */
+const V = "@V@", APP = "atlas-" + V, IMG = "atlas-img-" + "@VI@", SON = "atlas-son-1";
+const SITE = @SITE@;
+const abs = p => new URL(p, self.registration.scope).href;
+self.addEventListener("install", e => { e.waitUntil(caches.open(APP).then(c => c.addAll(SITE.map(p => new Request(abs(p), {cache: "reload"})))).then(() => self.skipWaiting())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(atlas|anatomie)-/.test(k) && ![APP, IMG, SON].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+async function garder(nom, req){
+  const u = new URL(req.url); u.search = ""; u.hash = "";
+  const c = await caches.open(nom), r = await c.match(u.href); if (r) return r;
+  const n = await fetch(u.href); if (n.ok && n.status === 200) c.put(u.href, n.clone()).catch(() => {}); return n;
+}
+/* Safari lit le son par morceaux : on découpe le fichier gardé. */
+async function son(req){
+  let r; try { r = await garder(SON, req); } catch (err){ return new Response("", {status: 504}); }
+  const g = req.headers.get("range"); if (!g || r.status !== 200) return r;
+  const buf = await r.arrayBuffer(), t = buf.byteLength, m = /bytes=(\d*)-(\d*)/.exec(g) || [];
+  let a = m[1] ? +m[1] : 0, b = m[2] ? +m[2] : t - 1; if (!m[1] && m[2]){ a = Math.max(0, t - +m[2]); b = t - 1; } b = Math.min(b, t - 1);
+  if (a >= t || a > b) return new Response(null, {status: 416, headers: {"Content-Range": "bytes */" + t}});
+  return new Response(buf.slice(a, b + 1), {status: 206, headers: {"Content-Type": "audio/mpeg", "Content-Range": "bytes " + a + "-" + b + "/" + t, "Content-Length": String(b - a + 1), "Accept-Ranges": "bytes"}});
+}
+self.addEventListener("fetch", e => {
+  const r = e.request; if (r.method !== "GET") return; const u = new URL(r.url); if (u.origin !== location.origin) return;
+  if (u.pathname.includes("/voice/mp3/")) return e.respondWith(son(r));
+  if (/\/(img|3d\/ombres)\//.test(u.pathname)) return e.respondWith(garder(IMG, r));
+  if (r.mode === "navigate" && !/ancien\.html$/.test(u.pathname)) return e.respondWith(caches.open(APP).then(c => c.match(abs("index.html"))).then(x => x || fetch(r)));
+  e.respondWith(caches.open(APP).then(c => c.match(r, {ignoreSearch: true})).then(x => x || fetch(r)));
+});
+/* La page demande de garder les images du corps choisi. */
+self.addEventListener("message", e => { if (e.data && e.data.garder) e.waitUntil((async () => { const c = await caches.open(IMG); for (const p of e.data.garder){ const h = abs(p); if (await c.match(h)) continue; try { const n = await fetch(h); if (n.ok) await c.put(h, n); } catch (err){ return; } } })()); });
