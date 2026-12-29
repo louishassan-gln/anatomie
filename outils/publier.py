@@ -36,7 +36,7 @@ if not dep:
     pr = os.path.dirname(ICI)
     for d in sorted(os.listdir(pr)):
         p = os.path.join(pr, d)
-        if os.path.isdir(os.path.join(p, ".git")) and "louishassan-gln/anatomie" in subprocess.run(["git", "-C", p, "remote", "get-url", "origin"], text=True, stdout=subprocess.PIPE).stdout: dep = p; break
+        if os.path.isdir(os.path.join(p, ".git")) and "louishassan-gln/anatomie" in subprocess.run(["git", "-C", p, "remote", "get-url", "origin"], text=True, stdout=subprocess.PIPE).stdout and subprocess.run(["git", "-C", p, "rev-parse", "HEAD"], stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode == 0: dep = p; break
 if not dep:
     dep = os.path.expanduser("~/Library/Caches/anatomie-github")
     if not os.path.isdir(os.path.join(dep, ".git")): subprocess.run(["git", "clone", DEPOT, dep], check=True)
