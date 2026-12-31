@@ -50,12 +50,36 @@ C.regle = function(h, o){
   peindre(); requestAnimationFrame(peindre); return {el: z, input: i, val: z.val, actif: function(){ return tenu; }};
 };
 C.habiller = function(i, o){ o = o || {}; var h = el("div"); i.before(h); i.hidden = true; return C.regle(h, Object.assign({min: +i.min, max: +i.max, pas: +i.step || 1, val: +i.value, nom: i.getAttribute("aria-label") || "", sur: function(v){ i.value = v; i.dispatchEvent(new Event("input", {bubbles: true})); }}, o)); };
-/* lire() renvoie la position, ecrire(n) la change ; px : distance à parcourir pour un cran. */
-C.chiffre = function(e, lire, ecrire, px){
-  var g = null; px = px || 8; e.classList.add("reglable"); e.tabIndex = 0;
-  e.addEventListener("pointerdown", function(v){ if (v.button) return; g = {x: v.clientX, n: lire()}; try { e.setPointerCapture(v.pointerId); } catch (x){} e.classList.add("en-reglage"); });
-  e.addEventListener("pointermove", function(v){ if (g) ecrire(g.n + Math.round((v.clientX - g.x) / px)); });
+/* lire() renvoie la position, ecrire(n) la change ; px : distance à parcourir pour un cran.
+   Sur téléphone comme à la souris : deux flèches tactiles ‹ › de 44 px + maintien-glissement horizontal sans bloquer le défilement vertical. */
+C.chiffre = function(e, lire, ecrire, px, opt){
+  var g = null; px = px || 14; opt = opt || {};
+  e.classList.add("reglable"); if (e.tabIndex < 0 && !/^(BUTTON|A|INPUT)$/.test(e.tagName)) e.tabIndex = 0;
+  if (!opt.sansFleches && !e.querySelector(".rg-fl")){
+    var av = el("button", "rg-fl rg-av"), ap = el("button", "rg-fl rg-ap");
+    av.type = ap.type = "button"; av.textContent = "‹"; ap.textContent = "›";
+    av.setAttribute("aria-label", opt.prec || "Valeur précédente");
+    ap.setAttribute("aria-label", opt.suiv || "Valeur suivante");
+    av.addEventListener("click", function(ev){ ev.stopPropagation(); ev.preventDefault(); ecrire(lire() - 1); });
+    ap.addEventListener("click", function(ev){ ev.stopPropagation(); ev.preventDefault(); ecrire(lire() + 1); });
+    e.insertBefore(av, e.firstChild); e.appendChild(ap);
+  }
+  e.addEventListener("pointerdown", function(v){
+    if (v.button || v.target.closest(".rg-fl")) return;
+    g = {x: v.clientX, y: v.clientY, id: v.pointerId, n: lire(), ok: v.pointerType !== "touch"};
+    if (g.ok){ try { e.setPointerCapture(v.pointerId); } catch (x){} e.classList.add("en-reglage"); }
+  });
+  e.addEventListener("pointermove", function(v){
+    if (!g || v.pointerId !== g.id) return;
+    var dx = v.clientX - g.x, dy = v.clientY - g.y;
+    if (!g.ok){
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ g = null; return; }
+      if (Math.abs(dx) > 6){ g.ok = true; g.x = v.clientX; try { e.setPointerCapture(v.pointerId); } catch (x){} e.classList.add("en-reglage"); }
+      return;
+    }
+    ecrire(g.n + Math.round((v.clientX - g.x) / px));
+  });
   ["pointerup", "pointercancel"].forEach(function(n){ e.addEventListener(n, function(){ g = null; e.classList.remove("en-reglage"); }); });
-  e.addEventListener("keydown", function(v){ var d = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10}[v.key]; if (d){ v.preventDefault(); ecrire(lire() + d); } });
+  e.addEventListener("keydown", function(v){ var d = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5}[v.key]; if (d){ v.preventDefault(); ecrire(lire() + d); } });
 };
 })();

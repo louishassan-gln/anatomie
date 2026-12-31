@@ -6,48 +6,45 @@
 var A = window.ATLAS, U = A.U, esc = U.esc, L = U.$("#guide-calque"), bg = U.$("#dk-guide");
 /* clé, page où la montrer (null : partout), chapitre, titre, une phrase, repère (sinon data-x) */
 var F = [
-  ["phrase", "exos", "Exos", "Choisir la liste", "Le premier mot choisit la liste : Mes exos, tous les exos, ou une séance toute faite. Le second garde un seul matériel, celui qui est libre.", ".ex-h .eti"],
-  ["liste", "exos", "Exos", "Sauter à un muscle", "Toucher le grand nom ouvre la liste des muscles. Deux touchers suffisent pour arriver au bon exo.", ".gx.ici .gx-t button"],
-  ["ligne", "exos", "Exos", "Lire une ligne", "Le muscle au point rouge travaille en premier. Dessous : l'exo, les séries et les répétitions. Toucher la ligne ouvre la fiche.", ".ag.lu"],
+  ["phrase", "exos", "Exos", "Filtrer et choisir le profil", "Chercher instantanément un exercice, filtrer par matériel ou renforcement, et basculer entre Volume, Force, Résistance et Renforcement.", ".ex-h"],
+  ["liste", "exos", "Exos", "Sauter à un muscle", "Toucher le grand nom ou le ruban de groupes pour arriver au bon exercice en deux gestes.", ".gx.ici .gx-t button"],
+  ["ligne", "exos", "Exos", "Lire une ligne", "Le muscle au point rouge travaille en premier ; les repères s'adaptent au profil choisi.", ".ag.lu"],
   ["noms-g", "muscles", "Muscles", "Partir d'un muscle", "Toucher un nom : il s'allume sur le corps et ses exos s'affichent.", ".noms-g .on"],
   ["carte", "muscles", "Muscles", "Toucher le corps", "Chaque zone du dessin répond, de face comme de dos."],
-  ["geste", "exo-tirage-poitrine", "Fiche", "Le geste", "Rouge vif : le muscle qui travaille en premier. Rouge pâle : ceux qui aident. Glisser le doigt pour tourner autour."],
+  ["geste", "exo-tirage-poitrine", "Fiche", "Le geste", "Rouge vif : le muscle qui travaille en premier. Rouge pâle : ceux qui aident. Glisser le doigt pour tourner librement autour."],
   ["commandes", "exo-tirage-poitrine", "Fiche", "Arrêter, ralentir, avancer", "Pause à gauche, vitesse à droite. La règle va de l'étirement à la contraction."],
-  ["prise", "exo-tirage-poitrine", "Fiche", "Machine prise", "« Remplacer » propose un autre exo pour le même muscle, avec un autre matériel."],
-  ["etoile", "exo-tirage-poitrine", "Fiche", "Garder un exo", "« Garder » ajoute l'exo à Mes exos. Toucher encore le retire."],
-  ["series", "exo-tirage-poitrine", "Fiche", "Combien de séries", "Séries, répétitions, repos, et combien de répétitions laisser en réserve."],
-  ["rang", "exo-tirage-poitrine", "Fiche", "Ce que compte une série", "1 pour le premier muscle, ½ pour ceux qui aident. Toucher un nom l'isole sur le dessin et dit pourquoi."],
-  ["toucher", "corps", "Corps 3D", "Toucher un muscle", "Le toucher le choisit et rapproche la vue. « Voir la fiche » apparaît alors en bas : c'est par là qu'elle s'ouvre.", ".hote3d .c3-cv"],
-  ["region", "corps", "Corps 3D", "Choisir une région", "Toucher le nom ouvre la liste : le corps est coupé net autour de la région."],
-  ["retour", "corps", "Corps 3D", "Revenir au corps entier", "Un toucher ici, ou deux dans le vide, et le corps entier revient."],
-  ["vues", "corps", "Corps 3D", "Face, profil, dos", "Changer de côté. Glisser d'un doigt suffit."],
-  ["couches", "corps", "Corps 3D", "Descendre dans le corps", "Sept couches, du relief à l'os. Glisser le long de la règle."],
-  ["reste", "corps", "Corps 3D", "Garder le reste", "Remet le reste du corps autour de la région, ou le coupe."],
-  ["noms", "corps", "Corps 3D", "Les noms", "Affiche ou efface le nom des muscles autour du corps."],
-  ["groupes", "corps", "Corps 3D", "Les couleurs", "Une couleur par groupe de muscles, ou le corps tout blanc."],
-  ["fiche", "corps", "Corps 3D", "La fiche du muscle", "Toucher un muscle le choisit. Sa fiche ne s'ouvre que par ici ; ouverte, elle suit le muscle touché."],
+  ["prise", "exo-tirage-poitrine", "Fiche", "Machine prise", "« Remplacer » propose un autre exo pour le même muscle, en expliquant l'intérêt mécanique de la substitution."],
+  ["gene", "exo-tirage-poitrine", "Fiche", "Gêne ?", "Adapte immédiatement le placement ou bascule sur une variante sûre en un toucher en cas de gêne articulaire."],
+  ["etoile", "exo-tirage-poitrine", "Fiche", "Favoris", "« Garder » ajoute l'exercice aux favoris pour le retrouver en un toucher."],
+  ["series", "exo-tirage-poitrine", "Fiche", "Repères et 4 profils", "Séries, répétitions, repos, tempo et conseil d'exécution s'adaptent en un toucher : Volume, Force, Résistance ou Renforcement."],
+  ["rang", "exo-tirage-poitrine", "Fiche", "Ce que compte une série", "1 pour le premier muscle, ½ pour ceux qui aident, 0 pour les stabilisateurs. Toucher un nom l'isole sur le dessin."],
+  ["variantes", "exo-tirage-poitrine", "Fiche", "Variantes sur ce poste", "Comment modifier la prise, l'angle ou les pieds sur le même poste pour déplacer l'accent musculaire."],
   ["toucher", "planche", "Planche 2D", "Toucher un muscle", "Le toucher le choisit et s'approche du membre. « Voir la fiche » apparaît alors en bas : c'est par là qu'elle s'ouvre.", ".hote3d .c3-cv"],
-  ["region", "planche", "Planche 2D", "Choisir une région", "Toucher le nom ouvre la liste : le corps est coupé net autour de la région."],
-  ["retour", "planche", "Planche 2D", "Revenir au corps entier", "Un toucher ici, ou deux dans le vide, et le corps entier revient."],
-  ["vues", "planche", "Planche 2D", "Face, profil, dos", "Changer de côté. Glisser d'un doigt suffit."],
+  ["region", "planche", "Planche 2D", "Choisir une région", "Toucher le nom ou la barre de régions pour isoler immédiatement une zone du corps."],
+  ["retour", "planche", "Planche 2D", "Revenir au corps entier", "Un toucher ici, ou deux dans le vide, et la vue d'ensemble revient."],
+  ["vues", "planche", "Planche 2D", "Face, profil, dos", "Changer directement d'orientation ou de côté (G/D)."],
+  ["couches", "planche", "Planche 2D", "7 couches jusqu'à l'os", "Glisser le long de la règle pour traverser les 7 couches anatomiques, du relief jusqu'à l'os."],
   ["reste", "planche", "Planche 2D", "Garder le reste", "Remet le reste du corps autour de la région, ou le coupe."],
   ["groupes", "planche", "Planche 2D", "Les couleurs", "Une couleur par groupe de muscles, ou le corps tout blanc."],
-  ["dessous", "planche", "Planche 2D", "Le dessous", "Retire les muscles de surface pour voir ceux du dessous."],
-  ["modes", "planche", "Planche 2D", "Lire, cacher, trouver", "Cacher les noms pour se tester, ou chercher un muscle demandé."],
+  ["dessous", "planche", "Planche 2D", "Le dessous", "Raccourci en un toucher entre surface et couche profonde."],
+  ["modes", "planche", "Planche 2D", "Lire, cacher, trouver", "Cacher les noms pour se tester, ou chercher un muscle exact demandé."],
+  ["precision", "planche", "Planche 2D", "Précis ou groupes", "Affiche le muscle exact avec son groupe entre parenthèses, ou le groupe seul sur petit écran."],
   ["fiche", "planche", "Planche 2D", "La fiche du muscle", "Toucher un muscle le choisit. Sa fiche ne s'ouvre que par ici ; ouverte, elle suit le muscle touché."],
-  ["do-carte", "douleurs", "Douleurs", "Montrer l'endroit", "Toucher le corps là où ça fait mal, même à peu près."],
+  ["do-carte", "douleurs", "Douleurs", "Viser et glisser sur le corps", "Maintenir le doigt appuyé et glisser sur le corps pour ajuster la zone précise avant de relâcher."],
   ["tourner", "douleurs", "Douleurs", "Passer de face à dos", "Le corps se retourne ; l'endroit choisi est gardé."],
   ["alerte", "douleurs", "Douleurs", "L'urgence d'abord", "Ces signes n'attendent pas : toucher la ligne appelle le 15."],
-  ["do-zone", "douleurs", "Douleurs", "Choisir dans une liste", "Le même choix, sans viser le dessin."],
-  ["do-type", "douleur-tendinopathie-coiffe", "Douleurs", "Le type de douleur", "Ça pince, ça brûle, ça tire : le type resserre les pistes. Les traits montrent son allure dans le temps."],
-  ["do-exo", "douleur-tendinopathie-coiffe", "Douleurs", "L'exo en cause", "Si la douleur vient sur un exo précis, les pistes liées remontent."],
-  ["do-pistes", "douleur-tendinopathie-coiffe", "Douleurs", "Les pistes", "De la plus à la moins courante : ce qui se passe, quoi changer, quand consulter."],
-  ["m-serie", "methode", "Méthode", "La série", "Tirer la règle : répétitions faites, répétitions en réserve.", "#m-serie .me-d"],
-  ["m-semaine", "methode", "Méthode", "La semaine", "Un trait par série. Toucher un muscle ouvre ses exos ; les flèches changent le nombre de séries.", "#m-semaine .me-d"],
-  ["m-courbe", "methode", "Méthode", "Le volume", "Ce que rapporte chaque série de plus.", "#m-courbe .me-d"],
-  ["m-cycle", "methode", "Méthode", "Le cycle", "Tirer la règle pour choisir le nombre de semaines avant la semaine légère.", "#m-cycle .me-d"],
-  ["m-decharge", "methode", "Méthode", "La décharge", "Toucher un nombre, tirer la règle : les deux options se calculent.", "#m-decharge .me-d"],
-  ["facons", "methode", "Méthode", "Les façons de faire", "Drop set, superset, moitié étirée : une forme par mot."],
+  ["do-zone", "douleurs", "Douleurs", "Affiner la zone", "Toucher le nom pour ouvrir la liste, ou utiliser ‹ › pour passer à la zone voisine."],
+  ["do-quand", "douleur-tendinopathie-coiffe", "Douleurs", "La temporalité d'abord", "Pendant le geste, à froid, 24–48 h après ou même la nuit : le moment oriente les pistes sans rien bloquer."],
+  ["do-type", "douleur-tendinopathie-coiffe", "Douleurs", "La sensation", "Ça pince, ça brûle, ça tire ou ça craque : le type affine l'ordre des pistes."],
+  ["do-exo", "douleur-tendinopathie-coiffe", "Douleurs", "Le déclencheur", "Choisir un exo (muscu ou cardio) ou une situation du quotidien (sac à dos, escaliers, assis) fait remonter les déficits stabilisateurs liés."],
+  ["do-pistes", "douleur-tendinopathie-coiffe", "Douleurs", "Les pistes et leur preuve", "Ce qui se passe, le rôle des muscles stabilisateurs profonds, quoi changer et la solidité scientifique sur 3 traits."],
+  ["m-ordre", "methode", "Méthode", "Ordre & placement", "Polyarticulaires libres d'abord, gainage et lombaires en fin de séance, et les 6 repères corps entier.", "#m-ordre .me-d"],
+  ["m-serie", "methode", "Méthode", "Effort & récupération", "Garder 1 à 3 rép. en réserve économise 24 à 48 h de récupération.", "#m-serie .me-d"],
+  ["m-plage", "methode", "Méthode", "Charge & décroissance (−10 %)", "Comparer 6–30 rép. et simuler le tonnage en décroissance contrôlée.", "#m-plage .me-d"],
+  ["facons", "methode", "Méthode", "Techniques utiles", "Échauffement, série bis, drop set guidé, superset, unilatéral et moitié étirée."],
+  ["m-semaine", "methode", "Méthode", "Volume & 3 couches", "10 à 20 séries par muscle, courbe de rendement et repères des 3 couches anatomiques.", "#m-semaine .me-d"],
+  ["m-split", "methode", "Méthode", "Règle des 48 h", "Quelles combinaisons musculaires et tendineuses espacer d'au moins 48 h.", "#m-split .me-d"],
+  ["m-cycle", "methode", "Méthode", "Cycle & décharge (÷2)", "Planifier 4–6 semaines puis calculer sa semaine de décharge.", "#m-cycle .me-d"],
 ["lecons-l", "lecons", "Leçons", "Choisir une leçon", "Le nombre est la durée de lecture à voix haute. Chaque leçon se lit ou s'écoute.", ".lcs .ll"],
   ["audio", "lecon-l1-1", "Leçons", "Écouter", "Le triangle lance la lecture. La règle avance ou recule."],
   ["ess", "lecon-l1-1", "Leçons", "L'essentiel d'abord", "Le premier paragraphe suffit ; la suite détaille.", ".lecon > .gros"],
@@ -65,9 +62,9 @@ var F = [
   ["quiz-o", "quiz", "Quiz", "Répondre", "Toucher une réponse. L'explication vient tout de suite.", ".q-o"],
   ["menu", null, "Partout", "Changer de page", "Les flèches passent à la page voisine. Le nom ouvre le sommaire.", "#dk-page"],
   ["guide", null, "Partout", "Retrouver ce guide", "Il explique toujours la page ouverte.", "#dk-guide"],
-  ["loupe", null, "Partout", "Chercher, régler", "Dans le sommaire : la loupe, puis nuit ou jour, homme ou femme, crâne ou visage, cardio en plus, mouvement.", "#dk-menu"]
+  ["loupe", null, "Partout", "Chercher, régler", "Dans le sommaire : la recherche en haut, les réglages (nuit ou jour, homme ou femme, activités) en bas, et fermeture au même endroit.", "#dk-menu"]
 ].concat(A.GUIDE_PLUS || []);
-var ETAPES = [["Trouver un exo en salle", ["phrase", "liste", "ligne"]], ["Lire la fiche d'un exo", ["geste", "commandes", "prise", "series", "rang", "etoile"]], ["Trouver les exos d'un muscle", ["noms-g", "carte"]], ["Se déplacer dans le corps", ["toucher@corps", "region@corps", "vues@corps", "couches@corps", "noms@corps", "fiche@corps"]], ["Apprendre les noms", ["toucher@planche", "region@planche", "modes@planche", "groupes@planche", "dessous@planche"]], ["Comprendre une douleur", ["do-carte", "do-type", "do-exo", "do-pistes"]], ["Régler la semaine", ["m-serie", "m-semaine", "m-cycle", "m-decharge"]]];
+var ETAPES = [["Trouver vite un exo et choisir son profil", ["phrase", "liste", "ligne"]], ["Lire une fiche entre deux séries", ["geste", "commandes", "gene", "prise", "series", "rang"]], ["Trouver les exos d'un muscle", ["noms-g", "carte"]], ["Explorer la Planche 2D (7 couches)", ["toucher@planche", "region@planche", "vues@planche", "couches@planche", "modes@planche", "precision@planche", "fiche@planche"]], ["Trier une douleur", ["do-carte", "do-quand", "do-type", "do-exo", "do-pistes"]], ["Repères de méthode et récupération", ["m-ordre", "m-serie", "m-plage", "m-semaine", "m-split", "m-cycle"]]];
 var REPERES = [["Le rouge", "Le muscle qui travaille le plus. Rouge pâle : il aide. Blanc : il ne compte pas dans cet exo."], ["1, ½, 0", "Ce qu'une série compte pour chaque muscle : une entière, une demie, rien."], ["Étiré, contracté", "Les deux bouts du geste. Un muscle chargé en position étirée est un bon signal pour grossir."], ["En réserve", "Le nombre de répétitions encore possibles à la fin de la série."], ["Preuve élevée, modérée, faible", "La solidité des études derrière une phrase : trois traits, deux, un."], ["Très courant, courant, plus rare", "La fréquence d'une piste de douleur. Ce n'est pas un diagnostic."]];
 var MOTS = {"nom-exo": ["L'exo, puis son muscle", "En gris, l'exo. En rouge, le muscle qui travaille en premier."], science: ["Ce que dit la science", "Les études sur ce point précis, avec leur solidité."], phase: ["Le moment du geste", "Effort, tenir, freiner, étirer."], origine: ["Origine", "L'attache qui bouge le moins."], insertion: ["Insertion", "L'attache qui se rapproche quand le muscle se contracte."], etirement: ["Étiré quand", "La position qui allonge le muscle."], nerf: ["Nerf", "Le câble qui commande le muscle."], sources: ["Sources", "Les études ou les guides derrière le texte."], consigne: ["La consigne", "La seule phrase à garder en tête pendant la série."], reglage: ["Se placer", "Les réglages de la machine avant de commencer."], preuve: ["Solidité", "Le niveau de preuve des études."], "groupes-ex": ["Les muscles", "Toucher un nom y descend directement."], reglages: ["Les réglages", "Chaque dessin change d'état au toucher."], audio: ["Écouter", "La leçon lue à voix haute. La règle avance ou recule."]};
 
@@ -85,17 +82,18 @@ function volet(html, c){
 }
 /* Sur grand écran, la page se serre de la largeur du volet : rien de ce qu'il explique n'est couvert. */
 function large(v){ var b = document.body; if (b.classList.contains("guide-ouvert") === v) return; b.classList.toggle("guide-ouvert", v); if (!U.tel()) setTimeout(function(){ dispatchEvent(new Event("resize")); }, 30); }
-function lancer(){ if (!raf) raf = requestAnimationFrame(suivre); }
-/* À chaque image, les repères suivent la page : pastille au coin, trait sous l'élément, et la ligne jusqu'au volet pour celui qui est expliqué. */
+function lancer(){ if (!raf && !L.hidden) raf = requestAnimationFrame(suivre); }
+addEventListener("scroll", lancer, {passive: true}); addEventListener("resize", lancer);
+/* À chaque défilement ou changement de repère, les pastilles suivent la page sans boucle inutile à 60 images/s. */
 function suivre(){
   raf = 0; if (L.hidden) return; var v = U.$(".gd-v", L), s = U.$(".gd-t", L), W = innerWidth, H = innerHeight, b = v && v.getBoundingClientRect(), d = "", tel = U.tel();
   var place = tel ? 0 : W - 430, prises = [];
   LI.forEach(function(q){
     if (!q.e || !q.e.isConnected || !visible(q.e)) q.e = cible(q.x); var r = q.e && q.e.getBoundingClientRect(), lim = tel ? (v.classList.contains("haut") ? H : b.top) : H, ok = r && r.bottom > 6 && r.top < lim - 6 && r.left < W; if (q.m) q.m.style.display = ok ? "" : "none"; if (!ok) return;
-    var x1 = Math.max(12, r.left), x2 = Math.min(tel ? W - 12 : Math.max(place - 14, 60), r.right), y = Math.min(r.bottom + 5, lim - 8), grand = r.height > H * .42; if (grand) y = Math.min(r.top + r.height * .82, lim - 14); if (q.m){ var geant = r.height > H * .6 && r.width > W * .5, coin = !geant && r.height < 60 && r.left > (tel ? 34 : 90), px = geant ? r.left + r.width / 2 : coin ? r.left + 5 : tel ? 12 : Math.max(14, r.left - 24), py = Math.max(13, geant ? r.top + r.height * .43 : coin ? r.top + (r.height > 40 ? 0 : -10) : r.height < 90 ? r.top + r.height / 2 : r.top + 26); prises.forEach(function(z){ if (Math.abs(z[0] - px) < 24 && Math.abs(z[1] - py) < 24) py = z[1] + 26; }); prises.push([px, py]); q.m.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)"; }
+    var x1 = Math.max(14, r.left), x2 = Math.min(tel ? W - 14 : Math.max(place - 16, 60), r.right), y = Math.min(r.bottom + 5, lim - 8), grand = r.height > H * .42; if (grand) y = Math.min(r.top + r.height * .82, lim - 14); if (q.m){ var geant = r.height > H * .6 && r.width > W * .5, coin = !geant && r.height < 60 && r.left > (tel ? 38 : 90), px = geant ? r.left + r.width / 2 : coin ? r.left + 6 : tel ? 18 : Math.max(18, r.left - 26), py = Math.max(18, geant ? r.top + r.height * .43 : coin ? r.top + (r.height > 40 ? 0 : -10) : r.height < 90 ? r.top + r.height / 2 : r.top + 28); prises.forEach(function(z){ if (Math.abs(z[0] - px) < 42 && Math.abs(z[1] - py) < 42) py = Math.min(lim - 22, z[1] + 42); }); prises.push([px, py]); q.m.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)"; }
     if (q === foc || mode === "pas" || mode === "dit"){ d += "<path" + (q.neuf ? ' class="va" pathLength="1"' : "") + ' d="M' + x1.toFixed(1) + " " + y.toFixed(1) + "H" + x2.toFixed(1) + '"/>'; if (tel) d += '<path class="fin' + (q.neuf ? " va" : "") + '" pathLength="1" d="M' + x2.toFixed(1) + " " + y.toFixed(1) + "V" + (v.classList.contains("haut") ? b.bottom : b.top).toFixed(1) + '"/>'; else if (x2 < b.left) d += '<path class="fin' + (q.neuf ? " va" : "") + '" pathLength="1" d="M' + x2.toFixed(1) + " " + y.toFixed(1) + "H" + b.left.toFixed(1) + '"/>'; }
   });
-  if (s.dataset.d !== d){ s.dataset.d = d; s.innerHTML = d; } lancer();
+  if (s.dataset.d !== d){ s.dataset.d = d; s.innerHTML = d; }
 }
 function amener(e){ if (!e || e.closest("#dock,.ex-h,.ex-pl,.p-corps") || document.body.classList.contains("plein-ecran")) return; var r = e.getBoundingClientRect(), H = innerHeight, tel = U.tel(), zone = tel ? H * .5 : H; if (r.top > 40 && r.bottom < zone - 20) return; scrollTo({top: Math.max(0, scrollY + r.top - (r.height > zone * .7 ? 30 : (zone - r.height) / 2)), behavior: U.calme() ? "auto" : "smooth"}); }
 
@@ -106,14 +104,14 @@ function ouvrir(){
   volet('<div class="gd-h"><b>' + esc(nom) + '</b><button type="button" data-g="x">Fermer</button></div><ol class="gd-l">' + X.map(function(x, i){ return '<li style="--i:' + i + '"><button type="button" data-i="' + i + '"><em>' + (i + 1) + "</em><b>" + esc(x[3]) + "</b><small>" + esc(x[4]) + "</small></button></li>"; }).join("") + '</ol><div class="gd-b"><button type="button" data-g="' + (E.length ? "pas" : "tout") + '" data-p="' + (E[0] || 0) + '">' + (E.length ? "Pas à pas" : "Tous les pas à pas") + '</button><button type="button" data-g="doigt">Expliquer</button><button type="button" class="pal" data-g="tout">Tout</button></div>', "liste");
   LI = X.filter(function(x){ return x[1]; }).map(function(x, i){ var m = U.el('<button type="button" class="gd-m" data-i="' + i + '" aria-label="Repère ' + (i + 1) + " : " + esc(x[3]) + '">' + (i + 1) + "</button>"); L.insertBefore(m, U.$(".gd-v", L)); return {x: x, e: null, m: m}; }); U.$('[data-g="x"]', L).focus({preventScroll: true});
 }
-function viser(i){ var q = LI[i]; U.$$(".gd-m", L).forEach(function(m, k){ m.classList.toggle("on", k === i); }); foc = q || null; if (q){ q.neuf = 1; q.e = cible(q.x); amener(q.e); if (q.e && U.tel()) U.$(".gd-v", L).classList.toggle("haut", document.body.classList.contains("plein-ecran") && q.e.getBoundingClientRect().top > innerHeight * .5); } var b = U.$('.gd-l [data-i="' + i + '"]', L); if (b){ var l = U.$(".gd-l", L); l.scrollTo({top: b.offsetTop - l.offsetTop - 6, behavior: U.calme() ? "auto" : "smooth"}); } }
+function viser(i){ var q = LI[i]; U.$$(".gd-m", L).forEach(function(m, k){ m.classList.toggle("on", k === i); }); foc = q || null; if (q){ q.neuf = 1; q.e = cible(q.x); amener(q.e); if (q.e && U.tel()) U.$(".gd-v", L).classList.toggle("haut", q.e.getBoundingClientRect().top > innerHeight * .48); } var b = U.$('.gd-l [data-i="' + i + '"]', L); if (b){ var l = U.$(".gd-l", L); l.scrollTo({top: b.offsetTop - l.offsetTop - 6, behavior: U.calme() ? "auto" : "smooth"}); } lancer(); setTimeout(lancer, 340); }
 
 /* 2. Pas à pas : une consigne à la fois, sur la vraie page, qui reste utilisable. */
 function mener(cles){ fermer(true); suite = {l: cles.filter(f), i: 0}; if (suite.l.length) etape(); }
 function etape(){
   clearInterval(tm); var x = f(suite.l[suite.i]), n = suite.l.length; mode = "pas"; note(x[0]); if (x[1] && !dela(x, page()) || x[1] && /-/.test(x[1]) && !cible(x)) A.vers(x[1]); LI = []; foc = null;
   volet('<div class="gd-n" role="img" aria-label="Étape ' + (suite.i + 1) + " sur " + n + '">' + suite.l.map(function(k, i){ return '<i class="' + (i < suite.i ? "vu" : i === suite.i ? "ici" : "") + '"></i>'; }).join("") + '</div><div class="gd-h"><b>' + esc(x[3]) + '</b></div><p class="gd-p">' + esc(x[4]) + '</p><div class="gd-b"><button type="button" class="pal" data-g="x">Arrêter</button>' + (suite.i ? '<button type="button" class="pal" data-g="prec">Avant</button>' : "") + '<button type="button" class="ok" data-g="suiv">' + (suite.i < n - 1 ? "Suivant" : "Terminer") + "</button></div>", "court");
-  var k = 0; tm = setInterval(function(){ var e = cible(x); if (!e){ if (++k > 40) clearInterval(tm); return; } clearInterval(tm); LI = [{x: x, e: e, neuf: 1}]; if (U.tel() && e.closest("#dock,.fx-c") ) U.$(".gd-v", L).classList.add("haut"); amener(e); U.$(".ok", L).focus({preventScroll: true}); }, 90);
+  var k = 0; tm = setInterval(function(){ var e = cible(x); if (!e){ if (++k > 40) clearInterval(tm); return; } clearInterval(tm); LI = [{x: x, e: e, neuf: 1}]; if (U.tel() && (e.closest("#dock,.fx-c") || e.getBoundingClientRect().top > innerHeight * .52)) U.$(".gd-v", L).classList.add("haut"); amener(e); U.$(".ok", L).focus({preventScroll: true}); lancer(); setTimeout(lancer, 360); }, 90);
 }
 
 /* 3. Expliquer : on touche un endroit, la page répond sans rien déclencher. */
@@ -122,7 +120,7 @@ document.addEventListener("click", function(ev){
   if (mode !== "doigt" && mode !== "dit" || ev.target.closest(".gd-v")) return; ev.preventDefault(); ev.stopPropagation(); mode = "dit";
   var e = ev.target, x = null, t = null; for (; e && e !== document.body && !t; e = e.parentElement){ var o = e; x = F.filter(function(q){ return q[5] ? o.matches(q[5]) : o.dataset.x === q[0]; })[0]; t = x ? [x[3], x[4]] : o.dataset && MOTS[o.dataset.x]; if (t) break; }
   var v = U.$(".gd-v", L), y = ev.clientY; LI = t ? [{x: x || ["", "", "", "", "", '[data-x="' + e.dataset.x + '"]'], e: e, neuf: 1}] : [];
-  v.innerHTML = '<div class="gd-h"><b>' + esc(t ? t[0] : "Rien à expliquer ici") + '</b><button type="button" data-g="x">Fermer</button></div><p class="gd-p">' + esc(t ? t[1] : "Essayer un titre, un nombre ou un dessin.") + "</p>"; v.classList.toggle("haut", U.tel() && y > innerHeight * .62);
+  v.innerHTML = '<div class="gd-h"><b>' + esc(t ? t[0] : "Rien à expliquer ici") + '</b><button type="button" data-g="x">Fermer</button></div><p class="gd-p">' + esc(t ? t[1] : "Essayer un titre, un nombre ou un dessin.") + "</p>"; v.classList.toggle("haut", U.tel() && y > innerHeight * .52); lancer();
 }, true);
 ["pointerdown", "touchstart"].forEach(function(n){ document.addEventListener(n, function(ev){ if ((mode === "doigt" || mode === "dit") && !ev.target.closest(".gd-v")) ev.stopPropagation(); }, true); });
 
@@ -180,6 +178,6 @@ A.PageGuide = function(h, arg){
   h.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (!b) return; var d = b.dataset; if (d.t != null){ ici = d.t; try { history.replaceState(null, "", "#guide" + (ici ? "-" + ici : "")); A.icih("guide" + (ici ? "-" + ici : "")); } catch (e){} peindre(); } else if (d.p != null) mener(ETAPES[+d.p][1]); else if (d.f) mener([d.f]); });
   peindre(); U.ajuster(h); return {detruire: function(){ if (demo) demo.fin(); }};
 };
-/* Un point rouge sur le bouton tant que le guide de la page n'a pas été ouvert. À chaque changement de page, les repères se referment, sauf pendant un pas à pas. */
-A.Guide = {ouvrir: ouvrir, fermer: function(){ fermer(); }, actif: function(){ return !!mode; }, mener: mener, F: F, page: function(p){ var x = mode === "pas" && f(suite.l[suite.i]); if (mode && !(x && (!x[1] || dela(x, page())))) fermer(); bg.classList.toggle("neuf", !vu["p-" + page()] && page() !== "guide"); }};
+/* À chaque changement de page, les repères se referment, sauf pendant un pas à pas (plus de point rouge désaligné sur le bouton). */
+A.Guide = {ouvrir: ouvrir, fermer: function(){ fermer(); }, actif: function(){ return !!mode; }, mener: mener, F: F, page: function(p){ var x = mode === "pas" && f(suite.l[suite.i]); if (mode && !(x && (!x[1] || dela(x, page())))) fermer(); bg.classList.remove("neuf"); }};
 })();

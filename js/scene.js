@@ -14,14 +14,14 @@ S.prendre = function(h){
   if (eng && sexe !== sx){ eng.detruire(); eng = null; if (cv) cv.remove(); cv = null; promesse = null; }
   if (!promesse){
     sexe = sx; cv = document.createElement("canvas"); cv.className = "scene-cv"; cv.setAttribute("aria-hidden", "true");
-    var c0 = cv; promesse = Promise.all([S.donnees(), C.prechauffer(c0, {transparent: true})]).then(function(r){ if (cv !== c0) throw new Error("ailleurs"); D = r[0]; h.appendChild(cv); eng = C.creer(cv, D, {transparent: true, dprMax: 3, ombre: 256}); eng.pause(true); return eng; })
+    var c0 = cv; promesse = Promise.all([S.donnees(), C.prechauffer(c0, {transparent: true})]).then(function(r){ if (cv !== c0) throw new Error("ailleurs"); D = r[0]; h.appendChild(cv); eng = C.creer(cv, D, {transparent: true, dprMax: 3, ombre: U.tel() ? 1024 : 2048}); eng.pause(true); return eng; })
       .catch(function(e){ if (cv === c0) promesse = null; if (/webgl|shader|programme/i.test(e.message)) sansGL = true; throw e; });
   }
   return promesse.then(function(e){ if (hote !== h) throw new Error("ailleurs"); h.appendChild(cv); S.zero(); e.reveil(); return e; });
 };
 S.zero = function(){
   if (!eng) return; var s = eng.etat; eng.accessoires(null); eng.fantome(null); eng.selection(null); eng.teinte(null); eng.teinteLumiere(null, 0); eng.cine(null); eng.eclairage(null); eng.limites(null); eng.filtre(null, 0); eng.couche(1, 0); eng.style("schema"); eng.palette({jour: U.jour()});
-  s.marge = {l: 0, r: 0, t: 0, b: 0}; s.camA = null; s.gr.fill(1); eng.zone(null, 0, 0);
+  s.marge = {l: 0, r: 0, t: 0, b: 0}; s.camA = null; s.gr.fill(1); s.modele = 1; eng.zone(null, 0, 0);
 };
 /* Rend la scène : le moteur dort, sa mémoire d'image est libérée. */
 S.lacher = function(h){ if (h && hote !== h) return; hote = null; if (eng) eng.veille(); if (cv && cv.parentNode) cv.remove(); };

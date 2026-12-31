@@ -174,29 +174,38 @@ var ROLE_COL = {P: hexRgb("#ff453a"), S: hexRgb("#ff9f0a"), T: hexRgb("#ffd60a")
    env.plat : planche 2D. Même corps, mêmes coupes, mêmes règles, mais presque sans perspective, dans une seule pose, de face, de profil ou de dos, sans
    tourner autour ; la vue d'ensemble montre les trois côte à côte sur grand écran. */
 function monter(host, env){
-  var FEM = !!env.feminin, PLAT = !!env.plat, esc = env.esc, T = env.T || function(x){ return x; }, st = Object.assign({c: 1, r: "", vue: "face", cote: "R", rendu: "detail", lbl: false, grp: true, reste: false, sel: null}, env.etat || {});
+  var FEM = !!env.feminin, PLAT = !!env.plat, esc = env.esc, T = env.T || function(x){ return x; }, st = Object.assign({c: 1, r: "", vue: "face", cote: "R", rendu: "detail", lbl: false, grp: true, reste: false, precis: true, sel: null}, env.etat || {});
   if (!COUCHES[st.c - 1]) st.c = 1; if (!REGI[st.r]) st.r = ""; if (!VUES.some(function(v){ return v[0] === st.vue; })) st.vue = "face"; st.sel = null;
   var eng = null, mort = false, intro = false, tIntro = 0;
   host.innerHTML = '<div class="c3' + (PLAT ? " c3-plat" : "") + '"><canvas class="c3-cv" role="img" aria-label="' + esc(PLAT ? "Planche du corps" : "Corps humain en trois dimensions") + '" tabindex="0"></canvas>' + (PLAT ? '<canvas class="c3-ens" aria-hidden="true"></canvas>' : "") +
     '<svg class="c3-fil" aria-hidden="true"></svg><div class="c3-noms"></div><div class="c3-prof"></div>' +
-    '<div class="c3-bas"><div class="c3-msg" hidden aria-live="polite"></div><div class="c3-prof2"></div><div class="mots c3-outils"><button type="button" data-o="reste" data-x="reste" aria-pressed="false" hidden>Garder le reste</button>' + (PLAT ? '<button type="button" data-o="dessous" data-x="dessous" aria-pressed="false">Dessous</button>' : '<button type="button" data-o="lbl" data-x="noms" aria-pressed="false">Noms</button>') + '<button type="button" data-o="grp" data-x="groupes" aria-pressed="false">Couleurs</button></div></div>' +
+    (PLAT ? '<div class="c3-zoom-b" aria-label="Zoom"><button type="button" data-z="in" aria-label="Zoomer">' + IC.plus + '</button><button type="button" data-z="out" aria-label="Dézoomer">' + IC.moins + '</button><button type="button" data-z="fit" aria-label="Recadrer">' + IC.cadre + "</button></div>" : "") +
+    '<div class="c3-bas"><div class="c3-msg" hidden aria-live="polite"></div><div class="c3-prof2"></div><div class="mots c3-outils"><button type="button" data-o="reste" data-x="reste" aria-pressed="false" hidden>Garder le reste</button>' + (PLAT ? '<button type="button" data-o="dessous" data-x="dessous" aria-pressed="false">Dessous</button><button type="button" data-o="precis" data-x="precision" aria-pressed="true">Précis</button>' : '<button type="button" data-o="lbl" data-x="noms" aria-pressed="false">Noms</button>') + '<button type="button" data-o="grp" data-x="groupes" aria-pressed="false">Couleurs</button></div></div>' +
     '<div class="c3-bulle" hidden></div><div class="c3-etat"><p></p></div></div>';
   var root = host.firstChild, q = function(s){ return root.querySelector(s); }, cv = q(".c3-cv"), ens = q(".c3-ens"), elBulle = q(".c3-bulle"), elEtat = q(".c3-etat"), elFil = q(".c3-fil"), elNoms = q(".c3-noms"), elMsg = q(".c3-msg"), prof = null;
   function tel(){ return root.clientWidth < 760; }
   function R_(){ return REGI[st.r] || REG[0]; }
   function cote(){ return st.cote === "L" ? "L" : "R"; }
-  function nomPiece(e){ var o = e.bl && e.a ? A.Schema.nom(e.a) : ""; return (o || nomCourt(e)) + (e.s ? e.s === "L" ? ", côté gauche" : ", côté droit" : ""); }
+  function nomExact(e, courtMode){
+    if (!e) return "";
+    if (e.a && A.U && A.U.nomComplet){
+      if (PLAT && !st.precis && e.bl) return A.Schema.nom(e.a) || nomCourt(e);
+      return A.U.nomComplet(e.a, !!courtMode);
+    }
+    var o = e.bl && e.a ? A.Schema.nom(e.a) : ""; return o || nomCourt(e);
+  }
+  function nomPiece(e){ return nomExact(e, false) + (e.s ? e.s === "L" ? ", côté gauche" : ", côté droit" : ""); }
   function nomCourt(e){ if (e.a){ var o = env.nom(e.a); if (o) return o.fr; } return e.fr || e.n; }
   function blanc(e){ return e.bl && (!e.a || /^(bassin|cou|os)$/.test(e.g)); }
 
   /* ---------- Interface ---------- */
   var debout = !tel() && root.clientWidth > 0; root.classList.toggle("c3-couche", !debout);
-  if (A.Curseur && !PLAT) prof = A.Curseur.regle(q(debout ? ".c3-prof" : ".c3-prof2"), {debout: debout, min: 1, max: 7, pas: 1, val: st.c, nom: "Couches, de la surface à l'os", bulle: "toujours", x: "couches", dire: function(v){ return NOMC[v - 1]; }, sur: function(v){ setCouche(v); }});
+  if (A.Curseur) prof = A.Curseur.regle(q(debout ? ".c3-prof" : ".c3-prof2"), {debout: debout, min: 1, max: 7, pas: 1, val: st.c, nom: "Couches, de la surface à l'os", bulle: "toujours", x: "couches", dire: function(v){ return NOMC[v - 1]; }, sur: function(v){ setCouche(v); }});
   function presse(o, on){ var b = q('[data-o="' + o + '"]'); if (b) b.setAttribute("aria-pressed", on ? "true" : "false"); }
   function syncUI(){
     root.dataset.region = st.r; root.classList.toggle("c3-zoom", !!st.r); root.classList.toggle("c3-reste", !!st.r && !!st.reste); q('[data-o="reste"]').hidden = !st.r;
-    presse("lbl", st.lbl); presse("grp", st.grp); presse("reste", st.reste); presse("dessous", st.c > 1); if (prof && prof.val() !== st.c) prof.val(st.c);
-    if (env.surEtat) env.surEtat({c: st.c, r: st.r, vue: st.vue, cote: st.cote, lbl: st.lbl, grp: st.grp, sel: st.sel});
+    presse("lbl", st.lbl); presse("grp", st.grp); presse("reste", st.reste); presse("dessous", st.c > 1); presse("precis", st.precis); if (prof && prof.val() !== st.c) prof.val(st.c);
+    if (env.surEtat) env.surEtat({c: st.c, r: st.r, vue: st.vue, cote: st.cote, lbl: st.lbl, grp: st.grp, precis: st.precis, sel: st.sel});
   }
   function marges(){ var m = env.marges(root.clientWidth, root.clientHeight, st); return m; }
 
@@ -225,12 +234,21 @@ function monter(host, env){
   }
   /* La lumière (3D) : une clé franche en haut à gauche, un débouchage sourd, un contre-jour ; elle suit la caméra. Un muscle choisi attire la tache de
      lumière : le reste s'assombrit autour de lui. */
-  var lum = {r: 0, t: 1.35, c: [0, .86, 0], b: [0, .86, 0]};
+  var lum = {r: 0, t: 1.35, c: [0, .86, 0], b: [0, .86, 0], ts: 0};
   function lampe(){ var J = env.jour, P = st.c > 1; eng.cine(J ? {k: [-.55, .66, .50], f: [.8, -.05, .5], r: [.8, .3, -.5], kI: 1.12, fI: .60, rI: 0, seuil: -.12, teinte: 1, grain: .10, contour: 1, noir: [.09, .07, .07], rayon: 0} : {k: [-.58, .64, .50], f: [.8, -.02, .55], r: [.8, .3, -.5], kI: 1.2, fI: P ? .62 : .46, rI: .95, seuil: P ? -.06 : 0, teinte: .55, grain: .18, contour: 0, noir: [.012, .008, .010], rayon: lum.r, doux: .62, centre: lum.b.slice()}); }
-  function lumiere(t, c){ lum.t = t; lum.c = c.slice(); if (env.reduit){ lum.r = t; lum.b = c.slice(); } lampe(); }
-  function eclairer(){ if (PLAT || !eng || env.jour) return; var d = lum.t - lum.r, m = Math.abs(d) > .004, k = lum.t < lum.r ? .055 : .045; if (m) lum.r += d * k; for (var i = 0; i < 3; i++){ var e = lum.c[i] - lum.b[i]; if (Math.abs(e) > .002){ lum.b[i] += e * .07; m = true; } } if (!m) return; var C = eng.etat.ci; if (C){ C.rayon = lum.r; C.centre = lum.b.slice(); eng.redessiner(); } }
-  /* Un seul mouvement : la caméra vole, la pose change, les membres se coupent, ensemble. */
-  function duree(){ return env.reduit ? 0 : PLAT ? 1.15 : 1.7; }
+  function lumiere(t, c){ lum.t = t; lum.c = c.slice(); lum.ts = performance.now(); if (env.reduit){ lum.r = t; lum.b = c.slice(); } lampe(); }
+  function eclairer(){
+    if (PLAT || !eng || env.jour) return false;
+    var now = performance.now(), dt = lum.ts ? Math.min(.06, Math.max(.008, (now - lum.ts) / 1000)) : .016; lum.ts = now;
+    var k = 1 - Math.exp(-dt * 12), d = lum.t - lum.r, m = Math.abs(d) > .004;
+    if (m) lum.r += d * k; else lum.r = lum.t;
+    for (var i = 0; i < 3; i++){ var e = lum.c[i] - lum.b[i]; if (Math.abs(e) > .002){ lum.b[i] += e * k; m = true; } else lum.b[i] = lum.c[i]; }
+    if (!m){ lum.ts = 0; return false; }
+    var C = eng.etat.ci; if (C){ C.rayon = lum.r; C.centre = lum.b.slice(); eng.etat.direct = true; eng.redessiner(); }
+    return true;
+  }
+  /* Un seul mouvement fluide : 0,75 s en 3D (au lieu de 1,7 s qui figeait la main), 0,85 s en planche. */
+  function duree(){ return env.reduit ? 0 : PLAT ? .85 : .75; }
   function appliquer(anim){ if (!eng) return; var d = anim ? duree() : 0; if (PLAT) montrerEns(false); eng.poser(poseDe(st.vue), d); cadrage(d); teintes(); legendes(); syncUI(); if (trois()){ clearTimeout(tEns); tEns = setTimeout(function(){ if (!mort && trois()){ dessinerEns(); montrerEns(true); legendes(); } }, d * 1000 + 40); } }
   var MEMBRE = /^(avantbras_main|cuisse_genou|jambe_pied)$/;
   /* La dernière couche ne garde que l'axe du corps : un membre n'y a plus rien à montrer, le corps entier revient. */
@@ -281,7 +299,7 @@ function monter(host, env){
     noter(); st.r = id; st.vue = v; st.cote = cs; return true;
   }
   function msg(e){
-    if (!e || blanc(e) && !/^(tete|main|pied|cheveux)$/.test(e.g)){ elMsg.hidden = true; return; } var n = e.bl && e.a ? A.Schema.nom(e.a) : nomCourt(e);
+    if (!e || blanc(e) && !/^(tete|main|pied|cheveux)$/.test(e.g)){ elMsg.hidden = true; return; } var n = nomExact(e, false);
     elMsg.innerHTML = '<span class="c3-msg-n">' + esc(n) + "</span>" + (e.a && e.c === 1 && env.fiche ? '<button type="button" class="ll c3-msg-b" data-fiche="' + esc(e.a) + '" data-x="fiche">Voir la fiche</button>' : ""); elMsg.hidden = false; elMsg.classList.remove("entre"); void elMsg.offsetWidth; elMsg.classList.add("entre");
   }
   function choisir(k, x, y){
@@ -302,10 +320,19 @@ function monter(host, env){
   function repos(){ if (!lblDu || mort || !st.lbl || intro) return; lblDu = false; clearTimeout(lblT); lblT = setTimeout(function(){ if (mort || !st.lbl || !eng) return; if (eng.actif() && Math.abs(lum.t - lum.r) > .05){ lblDu = true; return; } tracer(); }, 90); }
   function court(n){ return n.replace(/ \(.*?\)| du carpe| de la main$| du doigt$/g, "").replace(/ brachial, chef /, ", ").replace("Pectoral majeur claviculaire", "Haut du pectoral").replace("Pectoral majeur sternocostale", "Milieu du pectoral").replace("Pectoral majeur abdominale", "Bas du pectoral").replace("Droit de l'abdomen", "Abdos"); }
   function lignes(t, w, f){ mes.font = "650 " + f + "px Montserrat, system-ui"; var M = t.split(" "), L = [], l = "", i; if (M.some(function(x){ return mes.measureText(x).width > w; })) M = t.replace(/-/g, "- ").split(" "); for (i = 0; i < M.length; i++){ var e = l ? l + (/-$/.test(l) ? "" : " ") + M[i] : M[i]; if (l && mes.measureText(e).width > w){ L.push(l); l = M[i]; } else l = e; } L.push(l); return {l: L, w: Math.ceil(Math.max.apply(null, L.map(function(x){ return mes.measureText(x).width; }))) + 2}; }
-  function relever(cadreX){
-    var W = cv.clientWidth, H = cv.clientHeight, an = eng.ancres(Math.max(64, Math.round(W / 2.5)), Math.max(64, Math.round(H / 2.5))), par = {};
+  function etiquetteDe(e){
+    if (!e) return "";
+    if (e.bl && !e.a) return {main: "Main", pied: "Pied"}[e.g] || "";
+    if (e.a){
+      if (PLAT && !st.precis && e.bl) return A.Schema.nom(e.a);
+      return A.U && A.U.nomComplet ? A.U.nomComplet(e.a, true) : court(nomCourt(e));
+    }
+    return court(nomCourt(e));
+  }
+  function relever(cadreX, anIn){
+    var W = cv.clientWidth, H = cv.clientHeight, an = anIn || eng.ancres(Math.min(280, Math.max(64, Math.round(W / 2.6))), Math.min(280, Math.max(64, Math.round(H / 2.6)))), par = {};
     an.forEach(function(a){ var e = eng.els[a.k], x = a.x * W, y = a.y * H, seuil = e.a ? .00022 : .0012; if (e.c === 0 || blanc(e) && !/^(main|pied)$/.test(e.g) || /^(trap_f|cheveux|tete|cou)$/.test(e.g || "") || a.n < seuil || y < 60 || !e.a && e.c === 1 && !e.bl) return; if (!e.bl && !e.a && e.c !== 4) return;
-      var n = e.bl && e.a ? A.Schema.nom(e.a) : e.bl ? {main: "Main", pied: "Pied"}[e.g] : court(nomCourt(e)); if (!n) return; var g = x < cadreX, c = par[n] || (par[n] = {}), o = {k: a.k, x: x, y: y, n: a.n, nom: n, a: e.a || ""}; if (!c[g ? "g" : "d"] || c[g ? "g" : "d"].n < a.n) c[g ? "g" : "d"] = o; });
+      var n = etiquetteDe(e); if (!n) return; var g = x < cadreX, c = par[n] || (par[n] = {}), o = {k: a.k, x: x, y: y, n: a.n, nom: n, a: e.a || ""}; if (!c[g ? "g" : "d"] || c[g ? "g" : "d"].n < a.n) c[g ? "g" : "d"] = o; });
     return par;
   }
   /* Où poser les noms. fig : {x0, x1 : bornes de la colonne de gauche et de celle de droite, t, b : hauteurs permises, s : silhouette}.
@@ -325,17 +352,23 @@ function monter(host, env){
       var ng = res.filter(function(p){ return p.c === "g"; }).length, nd = res.length - ng, c1 = o.g && (!o.d || o.g.n > o.d.n * 1.6 || o.d.n <= o.g.n * 1.6 && ng <= nd) ? "g" : "d", c2 = c1 === "g" ? "d" : "g", r = loger(o, c1, o[c1]) || o[c2] && loger(o, c2, o[c2]); if (!r) return; res.push(r); pris[o.nom] = 1; });
     return res;
   }
-  /* Bords de la figure à l'écran, d'après l'image des identifiants. */
-  function silhouette(){ var W = cv.clientWidth, H = cv.clientHeight, w = Math.min(480, Math.round(W / 2)), p0 = W / w, h = Math.round(H / p0), p = eng.plan(w, h), S = {x0: 1e9, x1: -1e9, g: [], d: [], p: H / h}, x, y; for (y = 0; y < h; y++){ var a = 1e9, b = -1e9; for (x = 0; x < w; x++) if (p[y * w + x]){ if (a > 1e8) a = x * p0; b = (x + 1) * p0; } S.g.push(a); S.d.push(b); if (a < S.x0) S.x0 = a; if (b > S.x1) S.x1 = b; } return S; }
+  /* Relevé fusionné (silhouette + ancres en un seul readPixels). */
+  function releveVue(W, H){
+    var w = Math.min(280, Math.max(64, Math.round(W / 2.4))), h = Math.max(64, Math.round(H * w / (W || 1)));
+    if (eng.releve){ var r = eng.releve(w, h, W, H); return {s: r.s, p: relever((r.s.x0 + r.s.x1) / 2, r.an)}; }
+    var p = eng.plan(w, h), p0 = W / w, S = {x0: 1e9, x1: -1e9, g: [], d: [], p: H / h}, x, y;
+    for (y = 0; y < h; y++){ var a = 1e9, b = -1e9; for (x = 0; x < w; x++) if (p[y * w + x]){ if (a > 1e8) a = x * p0; b = (x + 1) * p0; } S.g.push(a); S.d.push(b); if (a < S.x0) S.x0 = a; if (b > S.x1) S.x1 = b; }
+    return {s: S, p: relever((S.x0 + S.x1) / 2)};
+  }
   function tracer(){
-    var W = cv.clientWidth, H = cv.clientHeight, m = marges(), pris = {}, L = [], b0 = m.nt != null ? m.nt : m.t - 10, b1 = H - (m.nb != null ? m.nb : m.b - 10), es0 = st.sel != null && eng.els[st.sel], choisi = es0 ? es0.bl ? A.Schema.nom(es0.a) : court(nomCourt(es0)) : "";
+    var W = cv.clientWidth, H = cv.clientHeight, m = marges(), pris = {}, L = [], b0 = m.nt != null ? m.nt : m.t - 10, b1 = H - (m.nb != null ? m.nb : m.b - 10), es0 = st.sel != null && eng.els[st.sel], choisi = es0 ? etiquetteDe(es0) : "";
     if (trois()){
       /* Chaque nom va sur la vue où son muscle se voit le mieux. */
-      var F3 = [0, 1, 2].map(function(i){ camEns(i); var s = silhouette(); return {s: s, p: relever((s.x0 + s.x1) / 2), g: place(i, m)}; }), mieux = {}; camEns(ORDRE.indexOf(st.vue));
+      var F3 = [0, 1, 2].map(function(i){ camEns(i); var rv = releveVue(W, H); return {s: rv.s, p: rv.p, g: place(i, m)}; }), mieux = {}; camEns(ORDRE.indexOf(st.vue));
       F3.forEach(function(f, i){ Object.keys(f.p).forEach(function(n){ var o = f.p[n], v = Math.max(o.g ? o.g.n : 0, o.d ? o.d.n : 0) * (i === 1 ? 1.25 : 1); if (!mieux[n] || v > mieux[n].v) mieux[n] = {v: v, i: i}; }); });
       F3.forEach(function(f, i){ var par = {}; Object.keys(f.p).forEach(function(n){ if (mieux[n].i === i) par[n] = f.p[n]; }); L = L.concat(repartir(par, {x0: f.g.l + 4, x1: W - f.g.r - 4, t: b0, b: b1, s: f.s}, pris, 40, "")); });
     }
-    else { var s2 = silhouette(); L = repartir(relever((s2.x0 + s2.x1) / 2), {x0: m.nl != null ? m.nl : 14, x1: W - (m.nr != null ? m.nr : 14), t: b0, b: b1, s: s2, max: W * .30}, pris, tel() ? 24 : 40, choisi); }
+    else { var rv2 = releveVue(W, H); L = repartir(rv2.p, {x0: m.nl != null ? m.nl : 14, x1: W - (m.nr != null ? m.nr : 14), t: b0, b: b1, s: rv2.s, max: W * .32}, pris, tel() ? 24 : 40, choisi); }
     st.noms = L; if (env.trier) L = env.trier(L); var svg = "", noms = "";
     L.sort(function(a, b){ return a.ly - b.ly; }).forEach(function(l, i){ var g = l.c === "g", xe = g ? Math.max(l.xi + 10, Math.min(l.x - 6, l.xi + 22)) : Math.min(l.xi - 10, Math.max(l.x + 6, l.xi - 22)), on = l.nom === choisi;
       svg += '<g style="--i:' + i + '"' + (on ? ' class="on"' : "") + ' data-n="' + esc(l.nom) + '"><path pathLength="1" d="M' + l.x.toFixed(1) + " " + l.y.toFixed(1) + "L" + xe.toFixed(1) + " " + l.ly.toFixed(1) + "H" + (g ? l.xi + 4 : l.xi - 4).toFixed(1) + '"/><circle cx="' + l.x.toFixed(1) + '" cy="' + l.y.toFixed(1) + '" r="2.4"/></g>';
@@ -348,35 +381,48 @@ function monter(host, env){
   function passerIntro(){ if (!intro || !eng) return; intro = false; clearTimeout(tIntro); eng.etat.camA = null; legendes(); }
 
   /* ---------- Gestes ----------
-     3D : glisser regarde autour (libre jusqu'à 15°, puis de plus en plus retenu ; au-delà, la vue voisine prend le relais) ; pincer rapproche.
+     3D : orbite libre à 360° au doigt ou à la souris, avec légère inertie au lâcher ; pincer ou molette zoome.
      Planche : glisser fait passer de face à profil puis dos ; une fois rapprochée, la feuille se déplace sous le doigt. */
-  var LIM = 25 * Math.PI / 180, TRIG = 52 * Math.PI / 180, ptr = {}, np = 0, glisse = false, bascule = false, x0 = 0, y0 = 0, pinch = 0, my2 = 0, mx2 = 0, ry = 0, rp = 0, survolT = 0, tT = 0, zP = 0, zT = 0, zL = 0;
-  function mou(r){ var a = Math.abs(r), l0 = LIM * .6; return a <= l0 ? r : (r < 0 ? -1 : 1) * Math.min(LIM * 1.3, l0 + (a - l0) * .4); }
-  function regarder(){ if (!eng || !st.base || PLAT) return; var c = eng.etat.cam; eng.etat.camA = null; c.yaw = st.base.y + mou(ry); c.pitch = Math.max(-.6, Math.min(.75, st.base.p + mou(rp))); eng.redessiner(); }
+  var ptr = {}, np = 0, glisse = false, x0 = 0, y0 = 0, pinch = 0, my2 = 0, mx2 = 0, ry = 0, rp = 0, vy = 0, tMove = 0, survolT = 0, tT = 0, zP = 0, zT = 0, zL = 0, tWheel = 0;
+  function syncAngle3D(){
+    if (!eng || PLAT) return;
+    var y = ang(eng.etat.cam.yaw), ay = Math.abs(y), nv = ay < Math.PI * .28 ? "face" : ay > Math.PI * .72 ? "dos" : "profil";
+    var nc = nv === "profil" ? (y < 0 ? "R" : "L") : st.cote;
+    if (nv !== st.vue || nc !== st.cote){ st.vue = nv; st.cote = nc; syncUI(); }
+  }
+  function orbiter(dx, dy){
+    if (!eng || PLAT) return;
+    var c = eng.etat.cam, now = performance.now(), dt = tMove ? Math.max(.004, (now - tMove) / 1000) : .016; tMove = now;
+    eng.etat.camA = null; eng.etat.vyaw = 0; eng.etat.interagit = true;
+    var dYaw = -dx * .0068; c.yaw += dYaw; c.pitch = Math.max(-.82, Math.min(.82, c.pitch + dy * .0055));
+    vy = dt < .08 ? vy * .45 + (dYaw / dt) * .55 : 0;
+    if (st.r && !st.reste) eng.coupes(A.Coupes(eng.meta, st.r, cote(), c.yaw), 0);
+    eng.redessiner();
+  }
   function zoom(f){
     if (!eng) return; var now = Date.now(); if (now < zL) return; var a = eng.etat.cam.dist; eng.zoomer(f, .1, 90); var deb = Math.log(a * f / eng.etat.cam.dist); if (now - zT > 700) zP = 0; zT = now; if (Math.abs(deb) < 1e-4){ zP *= .5; return; } zP += deb;
     if (zP > .35 && st.r){ zP = 0; zL = now + 1300; setRegion(""); }
   }
-  function deplacer(dx, dy){ var c = eng.etat.cam, k = 2 * Math.tan((PLAT ? 3 : 22) * Math.PI / 360) * c.dist / cv.clientHeight, cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), l = .5; eng.etat.camA = null; c.tx -= cy * dx * k; c.tz += sy * dx * k; c.ty = Math.max(.02, Math.min(1.75, c.ty + dy * k)); eng.redessiner(); }
+  function deplacer(dx, dy){ var c = eng.etat.cam, k = 2 * Math.tan((PLAT ? 3 : 22) * Math.PI / 360) * c.dist / cv.clientHeight, cy = Math.cos(c.yaw), sy = Math.sin(c.yaw); eng.etat.camA = null; c.tx -= cy * dx * k; c.tz += sy * dx * k; c.ty = Math.max(.02, Math.min(1.75, c.ty + dy * k)); eng.redessiner(); }
   function proche(){ return eng && eng.etat.d0 && eng.etat.cam.dist < eng.etat.d0 * .93; }
   function suivante(s){ var L = ORDRE, i = L.indexOf(st.vue) + s, c = st.cote; if (!st.r){ var C = [["face", "R"], ["profil", "R"], ["dos", "R"], ["profil", "L"]], j = C.findIndex(function(x){ return x[0] === st.vue && (x[0] !== "profil" || x[1] === st.cote); }); j = (j + s + 4) % 4; return {v: C[j][0], c: C[j][1]}; } return i < 0 || i > 2 ? {v: L[(i + 3) % 3], c: c} : {v: L[i], c: c}; }
   function tourner(s){ var x = suivante(s); setVue(x.v, x.c); }
-  function purger(){ ptr = {}; np = 0; glisse = false; bascule = false; root.classList.remove("c3-glisse"); cv.style.transform = ""; }
+  function purger(){ ptr = {}; np = 0; glisse = false; vy = 0; if (eng) eng.etat.interagit = false; root.classList.remove("c3-glisse"); cv.style.transform = ""; }
   cv.addEventListener("pointerdown", function(e){
     if (!eng) return; passerIntro(); if (e.isPrimary && np) purger(); ptr[e.pointerId] = {x: e.clientX, y: e.clientY}; np = Object.keys(ptr).length; try { cv.setPointerCapture(e.pointerId); } catch (er){}
-    if (np === 1){ glisse = false; bascule = false; x0 = e.clientX; y0 = e.clientY; tT = Date.now(); } if (np === 2){ var p = Object.keys(ptr).map(function(k){ return ptr[k]; }); pinch = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); my2 = (p[0].y + p[1].y) / 2; mx2 = (p[0].x + p[1].x) / 2; glisse = true; } elBulle.hidden = true;
+    if (np === 1){ glisse = false; vy = 0; tMove = performance.now(); x0 = e.clientX; y0 = e.clientY; tT = Date.now(); eng.etat.vyaw = 0; } if (np === 2){ var p = Object.keys(ptr).map(function(k){ return ptr[k]; }); pinch = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); my2 = (p[0].y + p[1].y) / 2; mx2 = (p[0].x + p[1].x) / 2; glisse = true; eng.etat.interagit = true; } elBulle.hidden = true;
   });
   cv.addEventListener("pointermove", function(e){
     if (!eng) return;
     if (ptr[e.pointerId]){
       var p0 = ptr[e.pointerId], dx = e.clientX - p0.x, dy = e.clientY - p0.y; ptr[e.pointerId] = {x: e.clientX, y: e.clientY};
-      if (np === 2){ var p = Object.keys(ptr).map(function(k){ return ptr[k]; }), d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), m2 = (p[0].y + p[1].y) / 2, n2 = (p[0].x + p[1].x) / 2; if (pinch > 0 && d > 0) zoom(pinch / d); pinch = d; deplacer(n2 - mx2, m2 - my2); my2 = m2; mx2 = n2; legendes(false); return; }
-      if (!glisse && Math.hypot(e.clientX - x0, e.clientY - y0) > (e.pointerType === "touch" ? 12 : 6)){ glisse = true; if (!trois()) legendes(false); root.classList.add("c3-glisse"); }
-      if (!glisse || bascule || trois()) return;
+      if (np === 2){ var p = Object.keys(ptr).map(function(k){ return ptr[k]; }), d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), m2 = (p[0].y + p[1].y) / 2, n2 = (p[0].x + p[1].x) / 2; eng.etat.interagit = true; if (pinch > 0 && d > 0) zoom(pinch / d); pinch = d; deplacer(n2 - mx2, m2 - my2); my2 = m2; mx2 = n2; legendes(false); return; }
+      if (!glisse && Math.hypot(e.clientX - x0, e.clientY - y0) > (e.pointerType === "touch" ? 10 : 5)){ glisse = true; if (!trois()) legendes(false); root.classList.add("c3-glisse"); }
+      if (!glisse || trois()) return;
       if (PLAT){ if (proche()) deplacer(dx, dy); else cv.style.transform = "translateX(" + ((e.clientX - x0) * .8).toFixed(1) + "px)"; return; }
-      ry -= dx * .006; rp += dy * .005; regarder(); if (Math.abs(ry) > TRIG){ bascule = true; tourner(ry > 0 ? 1 : -1); } return;
+      orbiter(dx, dy); return;
     }
-    if (e.pointerType !== "mouse" || trois()) return; var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; clearTimeout(survolT); survolT = setTimeout(function(){ if (mort || !eng || eng.actif()) return; var k = eng.viser(mx, my), ee = k >= 0 && eng.els[k]; cv.style.cursor = k >= 0 ? "pointer" : "grab"; if (ee && !blanc(ee) && !st.lbl){ elBulle.textContent = nomPiece(ee); elBulle.hidden = false; elBulle.style.left = Math.min(root.clientWidth - 180, mx + 16) + "px"; elBulle.style.top = my + 18 + "px"; } else elBulle.hidden = true; }, 40);
+    if (e.pointerType !== "mouse" || trois()) return; var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; clearTimeout(survolT); survolT = setTimeout(function(){ if (mort || !eng || eng.actif()) return; var k = eng.viser(mx, my), ee = k >= 0 && eng.els[k]; cv.style.cursor = k >= 0 ? "pointer" : "grab"; if (ee && !blanc(ee) && !st.lbl){ elBulle.textContent = nomPiece(ee); elBulle.hidden = false; elBulle.style.left = Math.min(root.clientWidth - 220, mx + 16) + "px"; elBulle.style.top = my + 18 + "px"; } else elBulle.hidden = true; }, 45);
   });
   function designer(cx, cy){
     var r = cv.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, k;
@@ -385,9 +431,20 @@ function monter(host, env){
   }
   function fin(e){
     if (!ptr[e.pointerId]) return; delete ptr[e.pointerId]; np = Object.keys(ptr).length; root.classList.remove("c3-glisse"); if (np) return;
+    if (eng) eng.etat.interagit = false;
     if (!glisse && eng) designer(e.clientX, e.clientY);
-    else if (eng){ var dx = e.clientX - x0; if (PLAT && cv.style.transform) feuille(dx, Date.now() - tT); else legendes(); }
-    glisse = false;
+    else if (eng){
+      var dx = e.clientX - x0;
+      if (PLAT && cv.style.transform) feuille(dx, Date.now() - tT);
+      else {
+        if (!PLAT){
+          if (performance.now() - tMove < 70 && Math.abs(vy) > .25) eng.etat.vyaw = Math.max(-4.5, Math.min(4.5, vy * .42));
+          syncAngle3D(); eng.redessiner();
+        }
+        legendes();
+      }
+    }
+    glisse = false; vy = 0;
   }
   /* La feuille suit le doigt, puis la suivante arrive de l'autre côté. */
   function feuille(dx, dt){
@@ -400,10 +457,29 @@ function monter(host, env){
   function finDoigts(e){ if (mort || e.touches && e.touches.length || !np) return; var c = e.changedTouches && e.changedTouches[0], t = e.type === "touchend" && !glisse && np === 1 && c && Math.hypot(c.clientX - x0, c.clientY - y0) <= 12 && Date.now() - tT < 700; purger(); if (t) designer(c.clientX, c.clientY); else legendes(); }
   function perte(){ if (np){ purger(); legendes(); } } function masque(){ if (document.hidden) perte(); }
   document.addEventListener("touchend", finDoigts, {passive: true}); document.addEventListener("touchcancel", finDoigts, {passive: true}); window.addEventListener("blur", perte); document.addEventListener("visibilitychange", masque);
-  cv.addEventListener("wheel", function(e){ if (!eng) return; e.preventDefault(); passerIntro(); if (trois()) return; if (e.ctrlKey || !proche() || !PLAT) zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? .006 : .0022))); else deplacer(-e.deltaX, -e.deltaY); legendes(false); legendes(); }, {passive: false});
+  cv.addEventListener("wheel", function(e){
+    if (!eng) return; e.preventDefault(); passerIntro();
+    if (trois()){
+      var r0 = cv.getBoundingClientRect(), col = colonne(e.clientX - r0.left);
+      st.vue = ORDRE[col]; st.cote = "R"; montrerEns(false); eng.etat.bande = null; cadrage(0);
+    }
+    eng.etat.interagit = true; clearTimeout(tWheel); tWheel = setTimeout(function(){ if (eng){ eng.etat.interagit = false; eng.redessiner(); legendes(); } }, 180);
+    if (e.ctrlKey || !proche() || !PLAT) zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? .006 : .0024))); else deplacer(-e.deltaX, -e.deltaY);
+    legendes(false);
+  }, {passive: false});
+  cv.addEventListener("dblclick", function(e){
+    if (!eng || !PLAT) return;
+    if (trois()){ var r0 = cv.getBoundingClientRect(), col = colonne(e.clientX - r0.left); st.vue = ORDRE[col]; st.cote = "R"; montrerEns(false); eng.etat.bande = null; cadrage(0); zoom(.52); legendes(); return; }
+    if (proche()){ cadrage(env.reduit ? 0 : .45); legendes(); } else { zoom(.52); legendes(); }
+  });
   root.addEventListener("click", function(e){
-    var b = e.target.closest("button"); if (!b || b.closest(".graduee")) return; var o = b.dataset.o;
-    if (o === "dessous") setCouche(st.c > 1 ? 1 : 2); else if (o === "reste") setReste(!st.reste); else if (o === "lbl"){ st.lbl = !st.lbl; syncUI(); cadrage(env.reduit ? 0 : .9); legendes(); } else if (o === "grp"){ st.grp = !st.grp; teintes(); syncUI(); redEns(); }
+    var b = e.target.closest("button"); if (!b || b.closest(".graduee")) return; var o = b.dataset.o, z = b.dataset.z;
+    if (z && eng){
+      if (trois() && z !== "fit"){ montrerEns(false); eng.etat.bande = null; cadrage(0); }
+      if (z === "in") zoom(.72); else if (z === "out") zoom(1.38); else { cadrage(env.reduit ? 0 : .45); if (trois()){ dessinerEns(); montrerEns(true); } }
+      legendes(); return;
+    }
+    if (o === "dessous") setCouche(st.c > 1 ? 1 : 2); else if (o === "precis"){ st.precis = !st.precis; syncUI(); redEns(); legendes(); } else if (o === "reste") setReste(!st.reste); else if (o === "lbl"){ st.lbl = !st.lbl; syncUI(); cadrage(env.reduit ? 0 : .75); legendes(); } else if (o === "grp"){ st.grp = !st.grp; teintes(); syncUI(); redEns(); }
     else if (b.dataset.fiche) env.fiche(b.dataset.fiche); else if (b.dataset.k){ if (env.surNom && env.surNom(b)) return; var k = +b.dataset.k; if (trois()){ var l = (st.noms || []).filter(function(x){ return x.k === k && x.nom === b.dataset.n; })[0], i = l ? colonne(l.x) : 0; st.vue = ORDRE[i]; st.cote = "R"; camEns(i); } choisir(k, 0, 0); } else if (b.hasAttribute("data-retry")) demarrer();
   });
   root.addEventListener("keydown", function(e){ if (e.target.closest("button, select, input")) return; var k = e.key; if (k === "ArrowUp") setCouche(st.c - 1); else if (k === "ArrowDown") setCouche(st.c + 1); else if (k === "ArrowLeft") tourner(-1); else if (k === "ArrowRight") tourner(1); else if (k === "Escape" && (st.r || st.sel != null)) vide(); else return; e.preventDefault(); e.stopPropagation(); });
@@ -414,18 +490,20 @@ function monter(host, env){
   function message(txt, retry){ elEtat.hidden = false; elEtat.firstChild.innerHTML = esc(txt) + (retry ? ' <button type="button" class="ll" data-retry>Réessayer</button>' : ""); }
   function demarrer(){
     message("Le corps arrive…");
-    /* Le moteur et le corps dessiné peuvent arriver après la page : on les attend ici, et nulle part ailleurs. */
-    Promise.resolve(A.corpsPret ? A.corpsPret() : 0).then(function(){ return mort ? null : charger(env.urls); }).then(function(d){
-      if (mort || !d) return; if (FEM) d = A.feminiser(d); d = A.C3D.doigts(d); if (A.fusion && A.blocs) d = A.fusion(d, FEM ? A.blocsF() : A.blocs());
-      try { eng = A.C3D.creer(cv, d, {couche: st.c, style: PLAT ? "detail" : "cine", objectif: PLAT ? 3 : 22, capture: false, transparent: true, exclure: exclure, surImage: function(actif){ eclairer(); if (!actif) repos(); }}); }
+    /* Libérer la mémoire VRAM de la scène des exercices avant de monter les 891 000 triangles fusionnés, préparés dans le Web Worker (A.Atelier.profond). */
+    if (A.Scene){ if (A.U && A.U.tel && A.U.tel()) A.Scene.reinit(); else A.Scene.lacher(); }
+    var pret = A.Atelier && A.Atelier.profond ? A.Atelier.profond() : Promise.resolve(A.corpsPret ? A.corpsPret() : 0).then(function(){ return mort ? null : charger(env.urls); }).then(function(d){ if (mort || !d) return null; if (FEM) d = A.feminiser(d); if (A.fusion && A.blocs) d = A.fusion(d, FEM ? A.blocsF() : A.blocs()); return d; });
+    pret.then(function(d){
+      if (mort || !d) return;
+      try { eng = A.C3D.creer(cv, d, {couche: st.c, style: PLAT ? "detail" : "cine", objectif: PLAT ? 3 : 22, dprMax: 3, ombre: tel() ? 2048 : 4096, capture: false, transparent: true, exclure: exclure, surImage: function(actif){ var lm = eclairer(); if (!actif && !lm) repos(); }}); }
       catch (e){ elEtat.hidden = true; if (env.erreur) env.erreur(e); return; }
       elEtat.hidden = true; api.eng = eng; tl = root.clientWidth + "x" + root.clientHeight; root.classList.add("vivante"); appliquer(false); if (!st.r) jouerIntro(); if (env.pret) env.pret(api);
     }).catch(function(e){ if (mort) return; if (e && e.message === "gzip"){ elEtat.hidden = true; if (env.erreur) env.erreur(e); return; } message("Le corps n'a pas pu être chargé (connexion ?).", true); });
   }
-  var api = {eng: null, etat: st, racine: root, REG: REG, VUES: VUES, couche: setCouche, region: setRegion, vue: function(v, c){ setVue(v, c); }, tourner: tourner, reste: setReste, groupes: function(on){ st.grp = !!on; teintes(); syncUI(); redEns(); }, legendes: function(v){ st.lbl = !!v; syncUI(); legendes(); }, retracer: function(){ legendes(); }, recadrer: function(){ if (eng){ cadrage(env.reduit ? 0 : .9); legendes(); } }, lacher: lacher, vide: vide, noms: function(){ return st.noms || []; }, message: msg,
+  var api = {eng: null, etat: st, racine: root, REG: REG, VUES: VUES, couche: setCouche, region: setRegion, vue: function(v, c){ setVue(v, c); }, tourner: tourner, reste: setReste, groupes: function(on){ st.grp = !!on; teintes(); syncUI(); redEns(); }, legendes: function(v){ st.lbl = !!v; syncUI(); legendes(); }, retracer: function(){ legendes(); }, recadrer: function(){ if (eng){ cadrage(env.reduit ? 0 : .75); legendes(); } }, lacher: lacher, vide: vide, noms: function(){ return st.noms || []; }, message: msg, etiquette: etiquetteDe, nomExact: nomExact,
     suspendre: function(on){ if (eng){ if (on) eng.veille(); else eng.reveil(); } },
     choisirId: function(id){ if (!eng) return; var k = -1; eng.els.forEach(function(e, i){ if (e.a !== id || e.ex || !!e.bl !== (st.c < 2)) return; if (k < 0 || e.s === "R" && eng.els[k].s !== "R" || e.s === eng.els[k].s && e.i[1] > eng.els[k].i[1]) k = i; }); if (k < 0) eng.els.forEach(function(e, i){ if (e.a === id && !e.ex && !e.bl && (k < 0 || e.s === "R" && eng.els[k].s !== "R")) k = i; }); if (k < 0) return; var e = eng.els[k]; if (!e.bl && st.c !== e.l){ st.c = Math.max(2, e.l); eng.couche(st.c, 0); } choisir(k, 0, 0); },
-    detruire: function(){ mort = true; clearTimeout(lblT); clearTimeout(roT); clearTimeout(tEns); clearTimeout(tIntro); window.removeEventListener("resize", taille); document.removeEventListener("touchend", finDoigts); document.removeEventListener("touchcancel", finDoigts); window.removeEventListener("blur", perte); document.removeEventListener("visibilitychange", masque); if (RO) RO.disconnect(); if (eng) eng.detruire(); eng = null; host.innerHTML = ""; }};
+    detruire: function(){ mort = true; clearTimeout(lblT); clearTimeout(roT); clearTimeout(tEns); clearTimeout(tIntro); clearTimeout(tWheel); window.removeEventListener("resize", taille); document.removeEventListener("touchend", finDoigts); document.removeEventListener("touchcancel", finDoigts); window.removeEventListener("blur", perte); document.removeEventListener("visibilitychange", masque); if (RO) RO.disconnect(); if (eng) eng.detruire(); eng = null; host.innerHTML = ""; }};
   syncUI(); demarrer(); return api;
 }
 var NOMC = ["Relief", "Milieu", "Profond", "Contre l'os", "Cartilages", "Os", "Colonne"];

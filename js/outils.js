@@ -14,13 +14,13 @@ U.delien = function(id){ return id.replace(/-/g, "_"); };
 U.tel = function(){ return window.innerWidth < 860; };
 
 /* ---------- Réglages, gardés dans le navigateur ---------- */
-var CLE = "atlas.reglages", def = {mode: "nuit", corps: "h", sport: "muscu", calme: false, tete: "crane", favoris: null, vu: false};
+var CLE = "atlas.reglages", def = {mode: "nuit", corps: "h", sport: "muscu", calme: false, tete: "crane", profil: "volume", favoris: null, vu: false};
 function lire(){ try { return JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e){ return {}; } }
-U.P = Object.assign({}, def, lire());
-U.garder = function(k, v){ U.P[k] = v; try { localStorage.setItem(CLE, JSON.stringify(U.P)); } catch (e){} };
+U.P = Object.assign({}, def, lire(), {tete: "crane", calme: false});
+U.garder = function(k, v){ if (k === "tete") v = "crane"; if (k === "calme") v = false; U.P[k] = v; try { localStorage.setItem(CLE, JSON.stringify(U.P)); } catch (e){} };
 U.jour = function(){ return U.P.mode === "jour"; };
 U.femme = function(){ return U.P.corps === "f"; };
-U.calme = function(){ return U.P.calme || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); };
+U.calme = function(){ return false; };
 U.suf = function(){ return U.femme() ? "-f" : ""; };
 
 /* ---------- Index ---------- */
@@ -57,6 +57,24 @@ U.exosPour = function(ids){
   var t = function(a, b){ return a.s - b.s; }; return {un: A1.sort(t), aussi: A2.sort(t)};
 };
 U.nomRang = function(r){ return r[0]; };
+/* Nom anatomique exact suivi, si utile, de son groupe parlant entre parenthèses : « Vaste latéral (Quadriceps) ». */
+U.nomComplet = function(id, court){
+  var m = U.M[id]; if (!m) return A.D.os && A.D.os[id] || "";
+  var n = m.fr;
+  if (court) n = n.replace(/ \(.*?\)| du carpe| de la main$| du doigt$/g, "").replace(/ brachial, chef /, ", ").replace("Pectoral majeur claviculaire", "Faisceau claviculaire").replace("Pectoral majeur sternocostale", "Faisceau sternal").replace("Pectoral majeur abdominale", "Faisceau abdominal");
+  var gId = U.groupeDe[id], grp = (gId && U.G[gId] ? U.G[gId].n : m.grp || "").trim();
+  if (!grp) return n;
+  var pn = U.plat(n), pg = U.plat(grp).replace(/s$/, "");
+  if (pn.indexOf(pg) >= 0 || (pg === "pectoraux" && pn.indexOf("pectoral") >= 0) || (pg === "ischio" && pn.indexOf("ischio") >= 0) || (pg === "abdo" && pn.indexOf("abdom") >= 0)) return n;
+  return n + " (" + grp + ")";
+};
+/* Niveau de preuve unifié sur 3 traits : 3 = élevée (A/F), 2 = modérée (B), 1 = faible ou consensus clinique (C/D). */
+U.NV = {F: 3, A: 3, B: 2, C: 1, D: 1};
+U.preuve = function(ev, tag){
+  var p = ev && D.preuves[ev]; if (!p) return "";
+  var n = U.NV[ev] || 1, t = tag || "p";
+  return "<" + t + ' class="eti ev ev-' + esc(ev) + '" title="' + esc(p.d || "") + '" data-x="preuve" aria-label="' + esc(p.fr) + ", " + n + ' sur 3"><span>' + esc(p.fr) + "</span>" + (A.G ? A.G.peigne(3, n, {c: "niv"}) : "") + "</" + t + ">";
+};
 
 /* ---------- Images ---------- */
 U.vig = function(e, cls){ return '<img class="vig ' + (cls || "") + '" src="img/gestes/' + e.id + U.suf() + '-v.webp" alt="" width="240" height="240" loading="lazy" decoding="async">'; };
@@ -98,11 +116,30 @@ U.Carte = function(host, o){
       if (!U.calme() && cv.animate) cv.animate([{opacity: .15}, {opacity: 1}], {duration: 320, easing: "ease-out"});
     });
   }
-  function pos(e){ var r = img.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
-  el.addEventListener("click", function(e){
-    var p = pos(e); if (o.toucherPoint){ o.toucherPoint(p, vue); return; } if (!o.toucher) return;
-    ident(vue, c, function(ids){ var X = p[0] * C.W, Y = p[1] * C.H, best = 0, bd = 1e9, R = 26; for (var j = -R; j <= R; j += 2) for (var i = -R; i <= R; i += 2){ var a = Math.round(X + i), b = Math.round(Y + j); if (a < 0 || b < 0 || a >= C.W || b >= C.H) continue; var v = ids[b * C.W + a]; if (v && v < 255 && U.groupeDe[C.ids[v - 1]]){ var dd = i * i + j * j; if (dd < bd){ bd = dd; best = v; } } } if (best) o.toucher(C.ids[best - 1], vue); });
-  });
+  function pos(e){ var r = img.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))), Math.max(0, Math.min(1, (e.clientY - r.top) / (r.height || 1)))]; }
+  if (o.glisser && o.toucherPoint){
+    var ten = null;
+    el.addEventListener("pointerdown", function(e){
+      if (e.button) return; ten = e.pointerId; el.classList.add("glisse");
+      try { el.setPointerCapture(e.pointerId); } catch (er){}
+      o.toucherPoint(pos(e), vue, false);
+    });
+    el.addEventListener("pointermove", function(e){
+      if (ten !== e.pointerId) return;
+      o.toucherPoint(pos(e), vue, false);
+    });
+    var lacher = function(e){
+      if (ten !== e.pointerId) return; ten = null; el.classList.remove("glisse");
+      o.toucherPoint(pos(e), vue, true);
+    };
+    el.addEventListener("pointerup", lacher);
+    el.addEventListener("pointercancel", function(e){ if (ten === e.pointerId){ ten = null; el.classList.remove("glisse"); if (o.finGlisser) o.finGlisser(); } });
+  } else {
+    el.addEventListener("click", function(e){
+      var p = pos(e); if (o.toucherPoint){ o.toucherPoint(p, vue, true); return; } if (!o.toucher) return;
+      ident(vue, c, function(ids){ var X = p[0] * C.W, Y = p[1] * C.H, best = 0, bd = 1e9, R = 26; for (var j = -R; j <= R; j += 2) for (var i = -R; i <= R; i += 2){ var a = Math.round(X + i), b = Math.round(Y + j); if (a < 0 || b < 0 || a >= C.W || b >= C.H) continue; var v = ids[b * C.W + a]; if (v && v < 255 && U.groupeDe[C.ids[v - 1]]){ var dd = i * i + j * j; if (dd < bd){ bd = dd; best = v; } } } if (best) o.toucher(C.ids[best - 1], vue); });
+    });
+  }
   charger();
   return {el: el, allumer: function(e){ etat = e || {}; dessiner(); }, vue: function(v, co){ vue = v; if (co) c = co; charger(); }, laVue: function(){ return vue; }};
 };

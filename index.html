@@ -27,18 +27,18 @@
 <i id="rideau" aria-hidden="true"></i>
 <div id="voile" hidden></div>
 <section id="feuille" role="dialog" aria-modal="false" aria-label="Fiche" hidden></section>
-<div id="dk-voile" hidden></div>
+<div id="dk-voile" aria-hidden="true"></div>
 <!-- La barre du bas : ‹ page ›, guide, sommaire. Le sommaire et la recherche se découvrent derrière elle. -->
 <nav id="dock" aria-label="Navigation">
   <div id="menu" role="group" aria-label="Sommaire" hidden></div>
   <div id="recherche" role="dialog" aria-modal="true" aria-label="Recherche" hidden></div>
+  <button type="button" id="dk-loupe" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.200"/><path d="M15.700 15.700 20 20"/></svg><span>Chercher exo, muscle, douleur, renfo</span></button>
   <div class="dk-b" data-x="menu">
-    <div class="dk-g"></div>
+    <div class="dk-g"><button type="button" id="dk-chercher" class="dk-i" aria-label="Chercher un exercice, un muscle, une douleur ou un renforcement"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.200"/><path d="M15.700 15.700 20 20"/></svg></button></div>
     <div class="dk-m">
       <button type="button" id="dk-av" class="dk-f" aria-label="Page précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg></button>
       <div id="dk-page" role="button" tabindex="0" aria-label="Ouvrir le sommaire, ou glisser pour changer de page"><span id="dk-nom"></span><span id="dk-gr" aria-hidden="true"></span><span id="dk-sous"></span></div>
       <button type="button" id="dk-ap" class="dk-f" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button>
-      <button type="button" id="dk-loupe" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.200"/><path d="M15.700 15.700 20 20"/></svg>Chercher</button>
     </div>
     <div class="dk-d">
       <button type="button" id="dk-guide" class="dk-i" aria-label="Guide de cette page" aria-haspopup="dialog" aria-expanded="false"><b aria-hidden="true">?</b><span aria-hidden="true">Guide</span></button>
@@ -53,6 +53,7 @@
 <script src="js/donnees.js"></script>
 <script src="js/exos.js"></script>
 <script src="js/douleurs.js"></script>
+<script src="js/renfo.js"></script>
 <script src="js/planches.js"></script>
 <script src="js/carte.js"></script>
 <script src="js/carte-f.js"></script>
@@ -71,11 +72,13 @@
 <script src="js/ouvrier.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/cine.js"></script>
+<script src="js/seance.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/accueil.js"></script>
 <script src="js/page-exos.js"></script>
 <script src="js/page-corps.js"></script>
 <script src="js/page-douleurs.js"></script>
+<script src="js/page-renfo.js"></script>
 <script src="js/page-cours.js"></script>
 <script src="js/guide.js"></script>
 <script src="js/atlas.js"></script>

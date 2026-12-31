@@ -27,6 +27,6 @@ function poser(D, ech){
   var cou = M.els.filter(function(e){ return e.g === "cou"; })[0] || tr; els.push(Object.assign({}, cou, {g: "cou", v: [M.nv + C.nv, CO.length], i: [ib.length, CT.length], b: [-.04, 1.49, -.07, .04, 1.58, .02], o: [0, 1.53, -.026]})); CT.forEach(function(x){ ib.push(x + M.nv + C.nv); });
   return {meta: Object.assign({}, M, {els: els, nv: nv, ni: ib.length}), vb: vb, ib: new Uint32Array(ib)};
 }
-function avec(f, ech){ return function(){ var D = f(); if (A.tete() === "visage" || !window.__CRANE) return D; return D._cr || (D._cr = poser(D, ech)); }; }
+function avec(f, ech){ return function(){ var D = f(); if (!window.__CRANE) return D; return D._cr || (D._cr = poser(D, ech)); }; }
 A.blocs = avec(DB, 1); if (DF) A.blocsF = avec(function(){ var c = A.blocs, D; A.blocs = DB; try { D = DF(); } finally { A.blocs = c; } return D; }, .95);
 })();

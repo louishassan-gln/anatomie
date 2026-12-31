@@ -2,8 +2,8 @@
 (function(){
 "use strict";
 var A = window.ATLAS, U = A.U, esc = U.esc, B = document.body, RD = document.documentElement;
-A.PAGES = [["exos", "Exos", "Le geste, et le muscle qui travaille en premier"], ["muscles", "Muscles", "Toucher le corps, trouver les exos"], ["corps", "Corps 3D", "De la surface jusqu'à l'os"], ["planche", "Planche 2D", "Le corps à plat, région par région"], ["douleurs", "Douleurs", "L'endroit, le type, ce qui se passe"], ["methode", "Méthode", "Séries, semaine, cycle, décharge"], ["lecons", "Leçons", "30 cours à lire ou à écouter"], ["quiz", "Quiz", "Dix questions"], ["guide", "Guide", "Tout ce que l'app sait faire"]];
-var nom = U.$("#dk-nom"), gr = U.$("#dk-gr"), bm = U.$("#dk-menu"), bl = U.$("#dk-loupe"), M = U.$("#menu"), R = U.$("#recherche"), P = U.$("#page"), i = -1, tm = 0, ctx = null;
+A.PAGES = [["exos", "Exos", "Placements, variantes et 4 profils"], ["renfo", "Renforcer", "Protéger dos, articulations et préparer son sport"], ["douleurs", "Douleurs", "L'endroit, le type, ce qui se passe"], ["muscles", "Muscles", "Toucher le corps, trouver les exos"], ["planche", "Planche 2D", "Le corps à plat, 7 régions, 7 couches"], ["methode", "Méthode", "Repères d'entraînement, volume et récupération"], ["lecons", "Leçons", "30 cours à lire ou à écouter"], ["quiz", "Quiz", "Dix questions"]];
+var nom = U.$("#dk-nom"), gr = U.$("#dk-gr"), bm = U.$("#dk-menu"), bl = U.$("#dk-loupe"), bc = U.$("#dk-chercher"), M = U.$("#menu"), R = U.$("#recherche"), P = U.$("#page"), i = -1, tm = 0, ctx = null;
 gr.innerHTML = A.PAGES.map(function(){ return "<i></i>"; }).join("");
 /* Le nom : l'ancien et le neuf sont posés sur un même rail, à une largeur et plus l'un de l'autre, et c'est le rail qui glisse : ils ne peuvent pas se superposer.
    Si on change encore avant la fin, le rail repart avec le seul dernier nom. */
@@ -16,10 +16,10 @@ A.nommer = function(t, sens){
   glisse = rail.animate([{transform: "none"}, {transform: "translateX(" + -108 * sens + "%)"}], {duration: 380, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards"});
   glisse.onfinish = function(){ n.style.removeProperty("--x"); rail.replaceChildren(n); glisse.cancel(); glisse = null; };
 };
-/* ctx : dans une fiche, les flèches passent d'un exo à l'autre. */
+/* ctx : dans une fiche, les flèches passent d'un exo à l'autre ; sinon elles parcourent toutes les pages en 1 geste. */
 A.dock = function(id, sens, c){
-  ctx = c || null; var k = A.PAGES.map(function(p){ return p[0]; }).indexOf(id === "planches" ? "planche" : id), t = c ? c.t.split(",")[0] : k < 0 ? "Accueil" : A.PAGES[k][1]; sens = sens || (k > i ? 1 : -1); i = k;
-  /* Les traits grandissent autour de la page ouverte, comme sur les curseurs. */
+  ctx = c || null; id = id === "planches" ? "planche" : id;
+  var k = A.PAGES.map(function(p){ return p[0]; }).indexOf(id), t = c ? c.t.split(",")[0] : k < 0 ? "Accueil" : A.PAGES[k][1]; sens = sens || (k > i ? 1 : -1); i = k;
   U.$$("i", gr).forEach(function(e, j){ e.classList.toggle("on", j === k); e.style.setProperty("--g", k < 0 ? .35 : (.35 + .65 * Math.exp(-Math.pow((j - k) / 1.1, 2))).toFixed(2)); }); gr.hidden = !!(c && c.s); U.$("#dk-sous").textContent = c ? c.s || "" : ""; A.nommer(t, sens);
 };
 function pas(d){ if (ctx && ctx.pas){ ctx.pas(d); return; } var n = A.PAGES.length, k = i < 0 ? (d > 0 ? 0 : n - 1) : (i + d + n) % n; A.sensDock = d; A.vers(A.PAGES[k][0]); }
@@ -28,22 +28,26 @@ U.$("#dk-av").addEventListener("click", function(){ pas(-1); }); U.$("#dk-ap").a
 var tOuvert = 0;
 (function(){ var z = U.$("#dk-page"), x0 = null, dx = 0; z.addEventListener("pointerdown", function(e){ x0 = e.clientX; dx = 0; }); z.addEventListener("pointermove", function(e){ if (x0 == null) return; dx = e.clientX - x0; if (Math.abs(dx) > 6){ try { z.setPointerCapture(e.pointerId); } catch (x){} nom.style.transform = "translateX(" + dx * .5 + "px)"; } }); function fin(){ if (x0 == null) return; x0 = null; nom.style.transform = ""; if (Math.abs(dx) > 34) pas(dx < 0 ? 1 : -1); } z.addEventListener("pointerup", fin); z.addEventListener("pointercancel", function(){ x0 = null; dx = 0; nom.style.transform = ""; }); z.addEventListener("click", function(){ if (Math.abs(dx) < 7) basculer(); dx = 0; }); z.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); basculer(); } else if (e.key === "ArrowLeft") pas(-1); else if (e.key === "ArrowRight") pas(1); }); })();
 
-/* Réglages : quatre pictogrammes pleins, qui se transforment au toucher. Les formes sont en CSS (.pj-…), data-e donne l'état. */
-var MOTS = {mode: ["Affichage", "Nuit", "Jour"], corps: ["Corps", "Homme", "Femme"], sport: ["Sport", "Muscu", "+ cardio"], calme: ["Mouvement", "Animé", "Fixe"], tete: ["Tête", "Crâne", "Visage"]};
-function picto(k){ var r = A.REGLAGES.filter(function(x){ return x[0] === k; })[0], n = r[3][0][0] === A.reglage(k) ? 0 : 1, m = MOTS[k]; return '<button type="button" class="pic" data-r="' + k + '" data-e="' + n + '" aria-label="' + m[0] + " : " + m[1 + n].replace("+ cardio", "muscu et endurance") + ". Passer à : " + m[2 - n].replace("+ cardio", "muscu et endurance") + '"><span class="pj pj-' + k + '" aria-hidden="true"><i></i><i></i><i></i></span><b>' + m[1 + n] + "</b></button>"; }
+/* Réglages : trois pictogrammes pleins, qui se transforment au toucher (crâne et mouvement actif verrouillés par défaut). */
+var MOTS = {mode: ["Affichage", "Nuit", "Jour"], corps: ["Corps", "Homme", "Femme"], sport: ["Activités", "Muscu", "Muscu + cardio"]};
+function picto(k){ var r = A.REGLAGES.filter(function(x){ return x[0] === k; })[0], n = r[3][0][0] === A.reglage(k) ? 0 : 1, m = MOTS[k]; return '<button type="button" class="pic" data-r="' + k + '" data-e="' + n + '" aria-label="' + m[0] + " : " + m[1 + n] + ". Passer à : " + m[2 - n] + '"><span class="pj pj-' + k + '" aria-hidden="true"><i></i><i></i><i></i></span><b>' + m[1 + n] + "</b></button>"; }
 function maj(k){ var b = U.$('[data-r="' + k + '"]', M), n = U.el(picto(k)); b.dataset.e = n.dataset.e; b.setAttribute("aria-label", n.getAttribute("aria-label")); var t = U.$("b", b); t.textContent = U.$("b", n).textContent; t.className = ""; void t.offsetWidth; t.className = "neuf"; U.dire(n.getAttribute("aria-label").split(". ")[0]); }
-function compte(id){ return {exos: U.EX.length + " exos", muscles: A.D.muscles.length + " fiches", corps: "7 couches", planche: A.Vue3D.REG.length - 1 + " régions", douleurs: A.DOULEURS.length + " pistes", methode: "8 repères", lecons: A.D.cours.reduce(function(a, c){ return a + c.lecons.length; }, 0) + " cours", quiz: "10 questions", guide: "pas à pas"}[id]; }
+function compte(id){ return {exos: U.EX.length + " exos", muscles: A.D.muscles.length + " fiches", planche: "7 couches", douleurs: A.DOULEURS.length + " pistes", renfo: "8 zones · 6 sports", methode: "7 repères", lecons: A.D.cours.reduce(function(a, c){ return a + c.lecons.length; }, 0) + " cours", quiz: "10 questions"}[id] || ""; }
 function etat(m, r){ B.classList.toggle("menu-ouvert", m || r); B.classList.toggle("recherche-ouverte", r); P.inert = m || r; bl.tabIndex = m && !r ? 0 : -1; bm.setAttribute("aria-expanded", m || r ? "true" : "false"); bm.setAttribute("aria-label", r ? "Fermer la recherche" : m ? "Fermer le sommaire" : "Ouvrir le sommaire"); }
-function apres(f){ clearTimeout(tm); tm = setTimeout(f, U.calme() ? 0 : 560); }
+function apres(f){ clearTimeout(tm); tm = setTimeout(f, U.calme() ? 0 : 520); }
 function ouvrir(){
   clearTimeout(tm); U.fermer(); U.fermerListe(); if (A.Guide) A.Guide.fermer(); if (!R.hidden){ R.hidden = true; R.innerHTML = ""; U.fermeCouche("recherche"); }
-  M.innerHTML = '<ol class="mn-l">' + A.PAGES.map(function(p, k){ var c = compte(p[0]).split(" "), c0 = c.shift(); return '<li style="--i:' + k + '"><a href="#' + p[0] + '"' + (k === i ? ' aria-current="page"' : "") + ' title="' + esc(p[2]) + '"><b>' + esc(p[1]) + "</b><span><em>" + c0 + "</em> " + c.join(" ") + "</span></a></li>"; }).join("") + '</ol><div class="mn-p"><div class="mn-r" data-x="reglages">' + ["mode", "corps", "tete", "sport", "calme"].map(picto).join("") + '</div><p class="mn-f"><a href="#accueil">Accueil</a><a href="#reperes">Études</a><a href="#glossaire">Glossaire</a><a href="#credits">Crédits</a></p></div>';
+  M.innerHTML = '<ol class="mn-l">' + A.PAGES.map(function(p, k){ var c = compte(p[0]).split(" "), c0 = c.shift(); return '<li style="--i:' + k + '"><a href="#' + p[0] + '"' + (k === i ? ' aria-current="page"' : "") + ' title="' + esc(p[2]) + '"><b>' + esc(p[1]) + "</b><span><em>" + c0 + "</em> " + c.join(" ") + "</span></a></li>"; }).join("") + '</ol><div class="mn-p"><div class="mn-r" data-x="reglages">' + ["mode", "corps", "sport"].map(picto).join("") + '</div><p class="mn-f"><a href="#accueil">Accueil</a><a href="#guide">Guide</a><a href="#reperes">Études</a><a href="#glossaire">Glossaire</a><a href="#credits">Crédits</a></p></div>';
   M.hidden = false; M.className = ""; void M.offsetWidth; M.classList.add("la"); M.scrollTop = 0; tOuvert = Date.now(); etat(true, false); U.ouvreCouche("menu", fermer);
 }
 function fermer(){ if (M.hidden || M.classList.contains("sort")) return; M.className = "sort"; etat(false, false); U.fermeCouche("menu"); apres(function(){ M.hidden = true; M.innerHTML = ""; }); }
 function basculer(){ if (!R.hidden && !R.classList.contains("sort")) return fermerR(); if (M.hidden || M.classList.contains("sort")) ouvrir(); else fermer(); }
 bm.addEventListener("click", basculer);
-M.addEventListener("click", function(e){ var b = e.target.closest(".pic"); if (b){ var k = b.dataset.r, r = A.REGLAGES.filter(function(x){ return x[0] === k; })[0]; A.regler(k, r[3][1 - +b.dataset.e][0]); maj(k); return; } if (e.target.closest("a")) fermer(); });
+U.$("#dk-voile").addEventListener("click", function(){ fermer(); fermerR(); });
+M.addEventListener("click", function(e){
+  var b = e.target.closest(".pic"); if (b){ var k = b.dataset.r, r = A.REGLAGES.filter(function(x){ return x[0] === k; })[0]; A.regler(k, r[3][1 - +b.dataset.e][0]); maj(k); return; }
+  if (e.target.closest("a")) fermer();
+});
 
 var VIDES = "a au aux de des du d l le la les un une mon ma mes en et ou quand je j ai que qui sur pour avec dans exo exos exercice exercices muscle muscles muscler travailler comment quel quelle fait faire".split(" "), MAL = /^(mal|maux|douleur|douleurs|douloureux|douloureuse|gene|pince|blesse|blessure|tendinite)$/;
 /* Les mots de tous les jours pour un endroit du corps ou un groupe. */
@@ -68,7 +72,11 @@ function ouvrirR(){
       A.chercherExos(m.join(" ")).slice(0, 12).forEach(function(e, i){ X.push({s: (note(e.n) ? 22 + note(e.n) * 5 : 20) - i * .5, x: ["Exo", e.n, e.r[0][0], "exo-" + U.lien(e.id), e.id]}); });
       A.D.muscles.forEach(function(x){ met(10, note(x.fr, x.la + " " + (x.al || []).join(" ")), ["Fiche", x.fr, x.grp, "muscle-" + U.lien(x.id)]); });
       A.D.cours.forEach(function(c){ c.lecons.forEach(function(e){ met(8, note(e.t), ["Leçon", e.t, "", "lecon-" + U.lien(e.id)]); }); });
-      A.PAGES.concat([["glossaire", "Glossaire", "Les mots"], ["reperes", "Études", "Ce que disent les études"]]).forEach(function(p){ met(28, note(p[1]), ["Page", p[1], p[2], p[0]]); });
+      if (A.RENFO){
+        A.RENFO.fragilites.forEach(function(f){ met(38, note(f.titre + " " + f.court, f.pour_qui + " renfo renforcement prevention heredite hernie scoliose arthrose"), ["Renfo", f.titre, "Protocole 3 paliers", "renfo-" + U.lien(f.id)]); });
+        A.RENFO.sports.forEach(function(s){ met(34, note(s.titre + " " + s.court, s.sous + " renfo sport prevention routine"), ["Prépa sport", s.titre, "15 min · 2×/sem", "renfo-" + U.lien(s.id)]); });
+      }
+      A.PAGES.concat([["guide", "Guide", "Pas à pas"], ["glossaire", "Glossaire", "Les mots"], ["reperes", "Études", "Ce que disent les études"]]).forEach(function(p){ met(28, note(p[1]), ["Page", p[1], p[2], p[0]]); });
     }
     return X.sort(function(a, b){ return b.s - a.s; }).slice(0, 26).map(function(q){ return q.x; });
   }
@@ -82,7 +90,8 @@ function ouvrirR(){
   l.addEventListener("click", function(e){ if (e.target.closest("a")) fermerR(); }); U.$(".rc-x", R).addEventListener("click", function(){ if (q.value){ q.value = ""; peindre(); q.focus(); } else fermerR(); }); peindre();
 }
 function fermerR(){ if (R.hidden || R.classList.contains("sort")) return; var q = U.$("input", R); if (q) q.blur(); R.className = "sort"; etat(false, false); U.fermeCouche("recherche"); apres(function(){ R.hidden = true; R.innerHTML = ""; }); }
-bl.addEventListener("click", function(){ if (Date.now() - tOuvert > 400) ouvrirR(); });
+bl.addEventListener("click", function(){ ouvrirR(); });
+if (bc) bc.addEventListener("click", function(){ if (vivant(R)) fermerR(); else ouvrirR(); });
 /* Sur téléphone, le champ se pose sur le clavier. */
 if (window.visualViewport){ var vv = visualViewport, cale = function(){ var kb = Math.max(0, innerHeight - vv.height - vv.offsetTop); RD.style.setProperty("--kb", (kb > 90 ? kb : 0) + "px"); RD.classList.toggle("kb", kb > 90); }; vv.addEventListener("resize", cale); vv.addEventListener("scroll", cale); }
 function vivant(x){ return !x.hidden && !x.classList.contains("sort"); }
