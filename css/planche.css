@@ -1,0 +1,27 @@
+/* La Planche, 2 : les commandes. Trois lignes de 48 px au-dessus de la barre ; le reste est replié sous « Plus ». */
+.pl-b{position:absolute; z-index:6; left:0; right:0; bottom:var(--dk,64px); padding:0 var(--m) 6px; background:color-mix(in srgb,var(--plan) 99.4%,transparent)}
+.pl-l{display:flex; align-items:center; min-height:48px} .pl button{font-family:inherit}
+/* Région : on maintient et on glisse, ou les flèches ; toucher le mot donne la liste. */
+.pl-reg{min-height:56px} .pl-ch-r{display:flex; width:100%; justify-content:space-between; gap:0} .pl-n{flex:1; min-width:0; min-height:56px; font-size:30px; font-weight:850; letter-spacing:-.055em; line-height:1; color:var(--encre); text-align:center; white-space:nowrap; touch-action:pan-y}
+.pl-ch-r .rg-fl{flex:none; width:48px; min-width:48px; min-height:56px; font-size:32px; opacity:1} .pl-ch-r .rg-av{margin-left:-14px} .pl-ch-r .rg-ap{margin-right:-14px} .en-reglage .pl-n{color:var(--rouge)}
+.pl-r{flex:none; width:48px; height:56px; margin-left:-16px; font-size:32px; font-weight:800; line-height:1; color:var(--rouge)} .pl-m{flex:1; min-width:0; margin:0; font-weight:850; letter-spacing:-.05em; line-height:1.02; color:var(--rouge); white-space:nowrap}
+.pl-a{flex:none; min-width:48px; min-height:56px; margin-left:18px; font-size:17px; font-weight:800; letter-spacing:-.03em; color:var(--encre); text-align:right; white-space:nowrap} .pl-f::after{content:""; display:inline-block; width:8px; height:8px; margin:0 2px 1px 9px; border:solid var(--rouge); border-width:2.5px 2.5px 0 0; transform:rotate(45deg)}
+.pl-q{flex:1; min-width:0; margin:0; font-size:17px; line-height:1.2; font-weight:600; letter-spacing:-.025em; color:var(--gris)} .pl-q b{color:var(--encre); font-weight:850} .pl-q small{margin-right:10px; font-size:14px; font-variant-numeric:tabular-nums}
+/* Vues */
+.pl-vu{justify-content:space-between} .pl .mots{flex-wrap:nowrap; gap:0 22px} .pl .mots>button{min-height:48px; min-width:32px; justify-content:center; font-size:17px; white-space:nowrap} .pl .mots>[aria-pressed=true]{color:var(--encre); background-size:100% 2px}
+.pl-p{min-width:64px; min-height:48px; font-size:17px; font-weight:700; letter-spacing:-.025em; color:var(--gris); text-align:right} .pl-p[aria-expanded=true]{color:var(--encre)}
+/* Couche : son nom, puis la règle. */
+.pl-co{gap:14px} .pl-co>b{flex:none; width:104px; font-size:17px; font-weight:800; letter-spacing:-.03em; color:var(--encre)} .pl-co .graduee{flex:1; margin:0!important; min-height:48px}
+/* Plus */
+.pl-plus{background:color-mix(in srgb,var(--plan) 99.4%,transparent); margin:0 calc(var(--m)*-1) 4px; padding:0 var(--m); border-top:1px solid var(--filet)} .pl-plus[hidden]{display:none} .pl-o{display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; min-height:50px; border-bottom:1px solid var(--filet); font-size:16px; font-weight:700; letter-spacing:-.025em; color:var(--encre); text-align:left} .pl-o>span{color:var(--gris); font-weight:600} .pl-o .mots{gap:0 18px} .pl-o .mots>button{font-size:16px}
+/* Chercher : en haut, au-dessus du clavier. */
+.pl-ch{position:absolute; z-index:9; left:0; right:0; top:0; padding:var(--haut) var(--m) 10px; background:color-mix(in srgb,var(--plan) 99.4%,transparent); display:grid; grid-template-columns:1fr auto; border-bottom:1px solid var(--filet)} .pl-ch[hidden]{display:none} .pl-ch input{min-width:0; height:52px; border:0; border-radius:0; background:none; color:var(--encre); font:700 22px/1 inherit; font-family:inherit; font-size:22px; font-weight:750; letter-spacing:-.04em; padding:0; outline:0; caret-color:var(--rouge); -webkit-appearance:none; appearance:none} .pl-ch input::placeholder{color:var(--gris2); opacity:1} .pl-ch-x{min-height:52px; margin-right:34px; padding-left:16px; font-size:16px; font-weight:700; color:var(--gris)} .pl-chr{grid-column:1/-1} .pl-chr p{margin:0; padding:12px 0; color:var(--gris)}
+.pl-chr button{display:flex; align-items:baseline; justify-content:space-between; gap:12px; width:100%; min-height:50px; border-top:1px solid var(--filet); text-align:left} .pl-chr b{font-size:17px; font-weight:750; letter-spacing:-.03em} .pl-chr small{flex:none; font-size:14px; color:var(--gris)}
+/* Fiche ouverte sur téléphone : les commandes laissent la place. */
+@media(max-width:859px){body:has(#feuille.sur3d.ouverte) .pl-b{visibility:hidden}}
+@media(max-width:379px){.pl .mots{gap:0 18px} .pl .mots>button,.pl-p{font-size:16px} .pl-o .mots{gap:0 13px} .pl-o,.pl-o .mots>button{font-size:15px} .pl-co>b{width:92px; font-size:16px}}
+@media(max-height:700px) and (max-width:859px){.pl-reg,.pl-n,.pl-ch-r .rg-fl,.pl-r,.pl-a{min-height:48px; height:auto} .pl-n{font-size:26px}}
+@media(min-width:860px){
+  .pl-b{display:grid; grid-template-columns:minmax(300px,1fr) auto minmax(300px,1fr); gap:0 56px; align-items:center; padding-bottom:14px; transition:right .4s} .pl-reg{grid-column:1} .pl-vu{grid-column:2; gap:44px} .pl-co{grid-column:3} .pl-ch-r{width:auto; justify-content:flex-start} .pl-ch-r .rg-fl{opacity:1} .pl-n{flex:none; min-width:230px; font-size:32px}
+  .pl-plus{position:absolute; right:var(--m); bottom:100%; width:460px; margin:0 0 10px; padding:0} .pl-ch{left:auto; width:480px} body:has(#feuille.sur3d.ouverte) .pl-b{right:480px; grid-template-columns:1fr auto; gap:0 24px} body:has(#feuille.sur3d.ouverte) .pl-co{display:none}
+}

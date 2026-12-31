@@ -52,7 +52,19 @@ var PAL = {
 /* Le corps à facettes, déjà dans la page : pas de téléchargement. */
 var BL = null;
 A.blocs = function(){ if (!BL){ var t = atob(window.__BLOCS), u = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); window.__BLOCS = null; BL = A.C3D.doigts(A.C3D.lireModele(u.buffer)); } return BL; };
-A.Schema = {G: G, IDX: IDX, DE: DE, PAL: PAL, cellule: cellule, preparer: preparer,
+/* Une teinte sobre par groupe musculaire : même clarté, faible saturation, le rouge pur reste réservé au muscle choisi. */
+var SOBRES = {pecs: "#e0c29b", dos: "#abbbce", traps: "#d8c49a", epaules: "#d9a889", biceps: "#d5a09a", triceps: "#c18f9e", avbras: "#b5aecc", abdos: "#dcc6b8", obliques: "#baa8c2", lombaires: "#a0aec3", coiffe: "#c69ba7", dentele: "#c49f91", fessiers: "#b4be98", quadriceps: "#a3aed0", ischios: "#c7a7bb", adducteurs: "#9aa0bf", mollets: "#d09f97", jambe: "#d4bcaf", hanche: "#c9c3a1", cou: "#b0b99b"};
+var GCEL = {rhomb: "dos", trap_f: "traps"};
+function groupeCellule(g){ if (GCEL[g] === undefined){ var c = G[IDX[g] - 1], a = c && c[1][0], R = A.Rendus && A.Rendus.groupeDe; if (!R) return ""; GCEL[g] = a && R[a] || ""; } return GCEL[g]; }
+/* La lampe d'Atlas, celle de l'accueil, réglée pour être lue : une clé franche en haut à gauche, des ombres qui rejoignent le fond, un contre-jour fin.
+   profond : anatomie sous la surface, plus fine, donc un peu plus débouchée. */
+function lampe(jour, profond, o){
+  return Object.assign(jour ? {k: [-.60, .66, .46], f: [.85, -.05, .45], r: [.8, .3, -.5], kI: 1.14, fI: .52, rI: 0, seuil: profond ? -.16 : -.10, bord: .05, demi: .46, creux: .42, teinte: .9, grain: .08, contour: 1, encre: .9, eclat: .2, mains: 0, noir: [.10, .085, .08]}
+    : {k: [-.76, .58, .36], f: [.86, -.02, .45], r: [.80, .30, -.50], kI: 1.12, fI: profond ? .40 : .15, rI: .8, seuil: profond ? 0 : .22, bord: .05, demi: .44, creux: .5, teinte: .22, grain: .13, contour: 0, encre: 1, eclat: .4, amb: .12, role: .3, mains: 0, noir: [0, 0, 0]}, o || {});
+}
+/* Un geste se lit d'un coup d'œil : lampe plus haute et plus de face, ombres plus ouvertes, et les muscles au travail jamais éteints. */
+function lampeGeste(jour){ return lampe(jour, false, jour ? {role: .8, amb: .62} : {k: [-.58, .70, .50], fI: .36, seuil: .10, role: .74, amb: .30}); }
+A.Schema = {sobres: SOBRES, lampeGeste: lampeGeste, groupeCellule: groupeCellule, lampe: lampe, G: G, IDX: IDX, DE: DE, PAL: PAL, cellule: cellule, preparer: preparer,
   /* Rôles d'un exercice, par cellule. Sur le dessin, le quadriceps s'allume en entier. */
   roles: function(m){ var r = {}; Object.keys(m || {}).forEach(function(a){ var g = DE[a]; if (!g) return; var o = "TSP"; if (!r[g] || o.indexOf(m[a]) > o.indexOf(r[g])) r[g] = m[a]; }); if (r.q_l === "P" && r.q_m === "P") r.q_c = "P"; return r; },
   nom: function(a){ var g = DE[a]; return g ? G[IDX[g] - 1][2] : ""; }

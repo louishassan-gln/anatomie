@@ -14,20 +14,21 @@ U.delien = function(id){ return id.replace(/-/g, "_"); };
 U.tel = function(){ return window.innerWidth < 860; };
 
 /* ---------- Réglages, gardés dans le navigateur ---------- */
-var CLE = "atlas.reglages", def = {mode: "nuit", corps: "h", sport: "muscu", calme: false, tete: "crane", profil: "volume", favoris: null, vu: false};
+var CLE = "atlas.reglages", def = {mode: "nuit", corps: "h", sport: "muscu", tete: "crane", profil: "volume", favoris: [], vus: [], groupe: "pecs", vu: false};
 function lire(){ try { return JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e){ return {}; } }
-U.P = Object.assign({}, def, lire(), {tete: "crane", calme: false});
-U.garder = function(k, v){ if (k === "tete") v = "crane"; if (k === "calme") v = false; U.P[k] = v; try { localStorage.setItem(CLE, JSON.stringify(U.P)); } catch (e){} };
+U.P = Object.assign({}, def, lire(), {tete: "crane"});
+U.garder = function(k, v){ if (k === "tete") v = "crane"; U.P[k] = v; try { localStorage.setItem(CLE, JSON.stringify(U.P)); } catch (e){} };
 U.jour = function(){ return U.P.mode === "jour"; };
 U.femme = function(){ return U.P.corps === "f"; };
-U.calme = function(){ return false; };
+/* Mouvement réduit : le réglage du téléphone ou de l'ordinateur. */
+U.calme = function(){ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); };
 U.suf = function(){ return U.femme() ? "-f" : ""; };
 
 /* ---------- Index ---------- */
 U.M = {}; D.muscles.forEach(function(m){ U.M[m.id] = m; });
 U.src = function(k){ return D.sources[k] || (A.SRC2 && A.SRC2[k]) || null; };
 U.EX = Object.keys(A.EXOS).map(function(k){ return A.EXOS[k]; });
-U.favoris = function(){ return U.P.favoris || U.EX.filter(function(e){ return e.moi; }).map(function(e){ return e.id; }); };
+U.favoris = function(){ return U.P.favoris || []; };
 U.estFav = function(id){ return U.favoris().indexOf(id) >= 0; };
 U.basculerFav = function(id){ var f = U.favoris().slice(), i = f.indexOf(id); if (i >= 0) f.splice(i, 1); else f.push(id); U.garder("favoris", f); };
 /* Groupes parlants, du plus gros au plus fin. */
@@ -52,11 +53,10 @@ U.exosPour = function(ids){
   U.EX.forEach(function(e){
     var k = -1, role = ""; e.r.forEach(function(r, i){ if (k < 0 && r[1].some(function(x){ return ids.indexOf(x) >= 0; })){ k = i; role = r[2]; } });
     if (k < 0 || role === "T") return;
-    var o = {e: e, k: k, role: role, s: (U.estFav(e.id) ? 0 : 10) + k}; (role === "P" ? A1 : A2).push(o);
+    var o = {e: e, k: k, role: role, s: k + (e.moi ? 0 : .5) + (e.hors3d ? 6 : 0)}; (role === "P" ? A1 : A2).push(o);
   });
   var t = function(a, b){ return a.s - b.s; }; return {un: A1.sort(t), aussi: A2.sort(t)};
 };
-U.nomRang = function(r){ return r[0]; };
 /* Nom anatomique exact suivi, si utile, de son groupe parlant entre parenthèses : « Vaste latéral (Quadriceps) ». */
 U.nomComplet = function(id, court){
   var m = U.M[id]; if (!m) return A.D.os && A.D.os[id] || "";
@@ -77,7 +77,6 @@ U.preuve = function(ev, tag){
 };
 
 /* ---------- Images ---------- */
-U.vig = function(e, cls){ return '<img class="vig ' + (cls || "") + '" src="img/gestes/' + e.id + U.suf() + '-v.webp" alt="" width="240" height="240" loading="lazy" decoding="async">'; };
 /* Geste en images : une planche de huit images, jouée en aller-retour. */
 U.geste = function(id, cls){ return '<i class="geste ' + (cls || "") + '" style="background-image:url(img/gestes/' + id + U.suf() + '.webp)" role="img" aria-label="Le geste"></i>'; };
 

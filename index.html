@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Atlas</title>
-<meta name="claude:search" content="Atlas d'anatomie pour la musculation, en français. Chaque exercice est un schéma animé : un corps dessiné fait le geste sur la machine, le muscle qui travaille en premier est en rouge, son nom à côté. Corps 3D en sept couches, planches par région, recherche par muscle, carte des douleurs, méthode en chiffres (séries, volume, cycles, décharge), 30 leçons, quiz. Noir et rouge. Aussi appelé guide de musculation, atlas du corps humain, anatomie 3D.">
+<meta name="claude:search" content="Atlas de musculation, en français, fait pour la salle : comment se placer sur une machine, combien de séries, de répétitions et de repos, que faire en cas de douleur, par quoi remplacer un exercice. Chaque geste est dessiné et animé, le muscle qui travaille est en rouge. Aussi appelé guide de musculation, atlas du corps humain.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Le corps au travail : exercices, muscles et douleurs, expliqués en dessin animé.">
+<meta name="description" content="Se placer, savoir combien, réagir à une douleur, remplacer une machine : la réponse en pleine séance.">
 <meta name="author" content="LH">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19,40 +19,42 @@
 <link rel="stylesheet" href="css/atlas.css">
 <link rel="stylesheet" href="css/corps.css">
 <link rel="stylesheet" href="css/cine.css">
+<link rel="stylesheet" href="css/fiche.css">
+<link rel="stylesheet" href="css/guide.css">
+<link rel="stylesheet" href="css/planche.css">
+<link rel="stylesheet" href="css/douleurs.css">
+<link rel="stylesheet" href="css/combien.css">
 <script>try{var P=JSON.parse(localStorage.getItem("atlas.reglages")||"{}");if(P.mode)document.documentElement.dataset.mode=P.mode}catch(e){}</script>
 </head>
 <body>
 <a class="saut" href="#exos">Aller aux exercices</a>
 <main id="page" tabindex="-1"></main>
-<i id="rideau" aria-hidden="true"></i>
 <div id="voile" hidden></div>
 <section id="feuille" role="dialog" aria-modal="false" aria-label="Fiche" hidden></section>
-<div id="dk-voile" aria-hidden="true"></div>
-<!-- La barre du bas : ‹ page ›, guide, sommaire. Le sommaire et la recherche se découvrent derrière elle. -->
+<!-- La barre du bas : la navigation. Le sommaire et la recherche s'ouvrent derrière elle ; dans une fiche, ses mots deviennent les quatre volets. -->
 <nav id="dock" aria-label="Navigation">
   <div id="menu" role="group" aria-label="Sommaire" hidden></div>
   <div id="recherche" role="dialog" aria-modal="true" aria-label="Recherche" hidden></div>
-  <button type="button" id="dk-loupe" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.200"/><path d="M15.700 15.700 20 20"/></svg><span>Chercher exo, muscle, douleur, renfo</span></button>
   <div class="dk-b" data-x="menu">
-    <div class="dk-g"><button type="button" id="dk-chercher" class="dk-i" aria-label="Chercher un exercice, un muscle, une douleur ou un renforcement"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.200"/><path d="M15.700 15.700 20 20"/></svg></button></div>
-    <div class="dk-m">
-      <button type="button" id="dk-av" class="dk-f" aria-label="Page précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg></button>
-      <div id="dk-page" role="button" tabindex="0" aria-label="Ouvrir le sommaire, ou glisser pour changer de page"><span id="dk-nom"></span><span id="dk-gr" aria-hidden="true"></span><span id="dk-sous"></span></div>
-      <button type="button" id="dk-ap" class="dk-f" aria-label="Page suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button>
-    </div>
-    <div class="dk-d">
-      <button type="button" id="dk-guide" class="dk-i" aria-label="Guide de cette page" aria-haspopup="dialog" aria-expanded="false"><b aria-hidden="true">?</b><span aria-hidden="true">Guide</span></button>
-      <button type="button" id="dk-menu" class="dk-i" aria-label="Ouvrir le sommaire" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
-    </div>
+    <button type="button" id="dk-menu" class="dk-i" aria-label="Ouvrir le sommaire" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+    <button type="button" id="dk-retour" class="dk-i" aria-label="Retour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="dk-a" href="#exos"><b>Exos</b></a>
+    <a class="dk-a" href="#combien"><b>Combien</b></a>
+    <a class="dk-a" href="#douleurs"><b>Mal</b></a>
+    <a class="dk-a" href="#exos" hidden><b></b></a>
+    <button type="button" id="dk-chercher" class="dk-i" aria-label="Chercher un exercice, un muscle, une douleur ou un repos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.200"/><path d="M15.700 15.700 20 20"/></svg></button>
   </div>
 </nav>
+<button type="button" id="dk-guide" aria-label="Guide de cette page" aria-haspopup="dialog" aria-expanded="false"><b aria-hidden="true">?</b></button>
 <div id="guide-calque" hidden></div>
 <p id="annonce" class="cache" role="status" aria-live="polite"></p>
 <noscript>Atlas a besoin de JavaScript. Ouvrir cette page dans Safari, Chrome ou Firefox.</noscript>
 <script src="js/charge.js"></script>
 <script src="js/donnees.js"></script>
 <script src="js/exos.js"></script>
+<script src="js/consignes.js"></script>
 <script src="js/douleurs.js"></script>
+<script src="js/gene.js"></script>
 <script src="js/renfo.js"></script>
 <script src="js/planches.js"></script>
 <script src="js/carte.js"></script>
@@ -72,9 +74,10 @@
 <script src="js/ouvrier.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/cine.js"></script>
-<script src="js/seance.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/accueil.js"></script>
+<script src="js/combien.js"></script>
+<script src="js/mal.js"></script>
 <script src="js/page-exos.js"></script>
 <script src="js/page-corps.js"></script>
 <script src="js/page-douleurs.js"></script>

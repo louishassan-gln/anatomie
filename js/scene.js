@@ -45,7 +45,7 @@ S.Lecteur = function(h, id, o){
   h.classList.add("lecteur"); h.innerHTML = U.geste(id, joue ? "joue" : "") + '<div class="lec-etat" data-x="phase"><b></b></div>';
   var post = h.firstChild, et = h.querySelector(".lec-etat b"), io = window.IntersectionObserver ? new IntersectionObserver(function(l){ visible = l[0].isIntersecting; if (visible) lancer(); }, {threshold: .05}) : null; if (io) io.observe(h);
   function m(){ if (!focus) return ex.m; var r = {}; Object.keys(ex.m).forEach(function(k){ if (focus.indexOf(k) >= 0) r[k] = "P"; }); return r; }
-  function teinte(){ e.palette({jour: U.jour(), roles: A.Schema.roles(m()), uni: G.uni}); }
+  function teinte(){ e.style("cine"); e.cine(A.Schema.lampeGeste(U.jour())); e.palette({jour: U.jour(), roles: A.Schema.roles(m()), uni: G.uni}); }
   /* Noms des régions : un point sur le muscle, un trait, le nom au bord. */
   var et2 = [], cote = null;
   function noms(){
@@ -80,7 +80,7 @@ S.Lecteur = function(h, id, o){
         var k = I[bk[1] * mx + bk[0]] - 1; x.c.push({k: k, pt: e.ancrer(k, bk[0] / mx * qx, bk[1] / my * qy), n: n});
       });
     });
-    function bon(x, it, X, Y){ var f = F[it], o = Y * mx + X; if (!x.K[f.i[o]]) return false; o *= 4; return f.d[o + 3] > 200 && f.d[o] > 90 && f.d[o] > f.d[o + 1] * 1.22; }
+    function bon(x, it, X, Y){ var f = F[it], o = Y * mx + X; if (!x.K[f.i[o]]) return false; o *= 4; return f.d[o + 3] > 200 && f.d[o] > 58 && f.d[o] > f.d[o + 1] * 1.22; }
     /* Des ancres candidates (une par pose), on garde celle qui reste visible le plus longtemps. */
     var S0 = et2.map(function(x){ return x.c.map(function(){ return []; }); });
     TT.forEach(function(tt, it){ var r = g.a(tt); e.poseDirecte(r.q, r.t); e.rendreMaintenant(); et2.forEach(function(x, i){ x.c.forEach(function(c, j){ var q = c.pt && e.projeter(c.k, c.pt), X = q ? Math.round(q.x / qx * mx) : 0, Y = q ? Math.round(q.y / qy * my) : 0; S0[i][j][it] = !!q && X > 1 && Y > 1 && X < mx - 2 && Y < my - 2 && [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].filter(function(z){ return bon(x, it, X + z[0], Y + z[1]); }).length > 2; }); }); });

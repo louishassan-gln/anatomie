@@ -513,7 +513,7 @@ var FVO = [
 var FVC = [
 "#version 300 es",
 "precision highp float;",
-"in vec2 vU; uniform sampler2D uA, uF, uAo; uniform highp sampler2D uD; uniform vec2 uPx; uniform vec4 uCam, uK, uT, uM, uPo; uniform vec3 uLa, uLr, uN, uLv; uniform vec2 uRd; uniform float uW, uLis, uGe, uSc, uRapide; uniform ivec3 uFl; uniform int uTe, uFc; uniform vec3 uC[128], uO[128]; out vec4 o;",
+"in vec2 vU; uniform sampler2D uA, uF, uAo; uniform highp sampler2D uD; uniform vec2 uPx; uniform vec4 uCam, uK, uT, uM, uPo; uniform vec3 uLa, uLr, uN, uLv; uniform vec2 uRd; uniform float uW, uLis, uGe, uSc, uRapide; uniform vec2 uRo; uniform ivec3 uFl; uniform int uTe, uFc; uniform vec3 uC[128], uO[128]; out vec4 o;",
 "bool fla(int c){ return c == uFl.x || c == uFl.y || c == uFl.z; }",
 "float lin(float d){ if (uCam.z > .5) return uCam.x + d * (uCam.y - uCam.x); float z = d * 2. - 1.; return 2. * uCam.x * uCam.y / (uCam.y + uCam.x - z * (uCam.y - uCam.x)); }",
 "float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }",
@@ -540,7 +540,9 @@ var FVC = [
 "  float ink = max(smoothstep(.08, .24, n / t), smoothstep(.10, .30, m / t)) * uM.z, bord = smoothstep(.10, .30, ex / t) * uM.y;",
 "  if (vide){ float al = max(bord, 0.); o = vec4(uN * al, al); return; }",
 "  vec3 cc = uC[c], no2 = mix(uN, uO[c] * .30, uM.x);",
-"  float enc = max(max(ink, bord), (1. - a.a) * .55 * K), v = clamp(cle + de * (1. - K), 0., 1.) * (1. - enc);",
+"  float enc = max(max(ink, bord), (1. - a.a) * .55 * K), v = clamp(cle + de * (1. - K), 0., 1.);",
+"  /* Un muscle rouge reste lisible à l'ombre : il garde une part de lumière, modelée. */",
+"  if (uRo.x + uRo.y > 0.) v = max(v, mix(uRo.y, uRo.x, smoothstep(.22, .55, cc.r - cc.g)) * (.62 + .38 * nl) * (1. - ao.x * .5)); v *= 1. - enc;",
 "  vec3 col = mix(no2 * (1. - enc), cc * uLa, v);",
 "  float ec = smoothstep(.55, .95, a.g) * K * pool * uM.w * (1. - enc); col += (1. - col) * ec * (.5 + .5 * uLa);",
 "  col = max(col, uLr * rm * (1. - ink) * (1. - K * .85));",
@@ -1183,7 +1185,8 @@ function creer(canvas, data, opt){
     gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, frTex); gl.uniform1i(u.uFr, 5); gl.activeTexture(gl.TEXTURE0);
     gl.uniformMatrix4fv(u.uLVP, false, mLVP); gl.uniformMatrix4fv(u.uB, false, BM); gl.uniform3fv(u.uMin, M.min); gl.uniform1f(u.uExt, M.ext);
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 4);
-    dessiner(pres);
+    /* mains: 0 : les doigts ne jettent pas d'ombre découpée sur la cuisse. */
+    dessiner(S.ci && S.ci.mains === 0 && st.cine ? Array.prototype.map.call(pres, function(v, k){ return ELS[k].g === "main" ? 0 : v; }) : pres);
     if (ACC){ gl.useProgram(P7.p); gl.bindVertexArray(avao); gl.uniformMatrix4fv(P7.u.uLVP, false, mLVP); gl.uniformMatrix4fv(P7.u.uK, false, ACC.m); gl.drawArrays(gl.TRIANGLES, 0, ACC.n); }
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindVertexArray(null);
     shOK = true;
@@ -1250,7 +1253,7 @@ function creer(canvas, data, opt){
     u = P13.u; gl.useProgram(P13.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fboOut); gl.viewport(0, 0, pw, ph); tx(0, tA, u.uA); tx(1, tC, u.uF); tx(2, tD, u.uD); tx(3, oT, u.uAo); gl.activeTexture(gl.TEXTURE0);
     gl.uniform2f(u.uPx, 1 / pw, 1 / ph); gl.uniform4f(u.uCam, S.near, S.far, S.ortho ? 1 : 0, 0); gl.uniform4f(u.uK, C.kI, C.fI, C.rI, C.seuil); gl.uniform4f(u.uT, C.bord, C.demi, C.creux, C.grain); gl.uniform4f(u.uM, C.teinte, C.contour, C.encre, C.eclat);
     var po = [0, 0, 0, 0]; if (C.rayon > 0){ var w = C.centre || [S.cam.tx, S.cam.ty, S.cam.tz], cw = mVP[3] * w[0] + mVP[7] * w[1] + mVP[11] * w[2] + mVP[15]; po = [((mVP[0] * w[0] + mVP[4] * w[1] + mVP[8] * w[2] + mVP[12]) / cw * .5 + .5) * pw, ((mVP[1] * w[0] + mVP[5] * w[1] + mVP[9] * w[2] + mVP[13]) / cw * .5 + .5) * ph, C.rayon * taille, C.doux]; } gl.uniform4fv(u.uPo, po);
-    gl.uniform3fv(u.uLa, C.lampe); gl.uniform3fv(u.uLr, C.contre || C.lampe); gl.uniform3fv(u.uN, C.noir); gl.uniform1f(u.uGe, S.capW || !C.vif ? 0 : Math.floor(performance.now() / 83) % 61); gl.uniform1f(u.uSc, sc); gl.uniform1i(u.uTe, SCH.IDX.tete); gl.uniform3iv(u.uFl, flanc()); gl.uniform1i(u.uFc, S.coup.length ? SCH.IDX.coupe * 2 : 0); var lv = dirVue(C.k, S.rig), lr = dirVue(C.r, S.rig), ll = Math.hypot(lr[0], lr[1]) || 1; gl.uniform2f(u.uRd, lr[0] / ll * taille * C.fin, lr[1] / ll * taille * C.fin); gl.uniform3f(u.uLv, lv[0], lv[1], C.rond);
+    gl.uniform2f(u.uRo, C.role || 0, C.amb || 0); gl.uniform3fv(u.uLa, C.lampe); gl.uniform3fv(u.uLr, C.contre || C.lampe); gl.uniform3fv(u.uN, C.noir); gl.uniform1f(u.uGe, S.capW || !C.vif ? 0 : Math.floor(performance.now() / 83) % 61); gl.uniform1f(u.uSc, sc); gl.uniform1i(u.uTe, SCH.IDX.tete); gl.uniform3iv(u.uFl, flanc()); gl.uniform1i(u.uFc, S.coup.length ? SCH.IDX.coupe * 2 : 0); var lv = dirVue(C.k, S.rig), lr = dirVue(C.r, S.rig), ll = Math.hypot(lr[0], lr[1]) || 1; gl.uniform2f(u.uRd, lr[0] / ll * taille * C.fin, lr[1] / ll * taille * C.fin); gl.uniform3f(u.uLv, lv[0], lv[1], C.rond);
     gl.uniform1f(u.uW, Math.max(1.1, Math.min(3.4 * sc, taille * .0042)) * (S.traitK || 1) * (BLO() ? 1 : .7)); gl.uniform1f(u.uLis, BLO() ? Math.max(1.5, taille * .0065) : Math.max(1, taille * .0022));
     if (u.uRapide != null) gl.uniform1f(u.uRapide, S.interagit && !S.capW ? 1 : 0);
     gl.uniform3fv(u.uC, BLO() ? schCol : detCol); gl.uniform3fv(u.uO, BLO() ? schOmb : detOmb); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
@@ -1271,10 +1274,10 @@ function creer(canvas, data, opt){
   function ciseaux(pw, ph, k){ if (!S.bande) return; if (!k){ gl.disable(gl.SCISSOR_TEST); return; } var e = pw / dimW() * k; gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.max(0, Math.floor(S.bande[0] * e) - 2), 0, Math.ceil(S.bande[1] * e) + 4, Math.ceil(ph * k)); }
   var TEL_M = Math.min(screen.width || 1e4, screen.height || 1e4) < 860, SUR = TEL_M ? 1.25 : 1.5, PALIERS = [.85, 1], TMAX = Math.min(8192, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096);
   function rendre(){
-    /* Qualité maximale permanente : suréchantillonnage élevé au repos et densité native + boost en lecture d'exercice. */
+    /* Au repos, une seule image en pleine définition ; en mouvement, l'œil ne voit pas le détail : deux points par pixel suffisent, le doigt est suivi sans retard. */
     var dpr = Math.min(window.devicePixelRatio || 1, opt.dprMax || 3), sc = Math.max(1, dpr), w = dimW(), h = dimH(), mouv = S.bouge || S.interagit;
-    if (!S.capW) sc *= S.interagit ? S.ech : mouv ? (TEL_M ? 1.12 : 1.25) : SUR;
-    var pxMax = S.interagit ? (TEL_M ? 4e6 : 8.5e6) : (TEL_M ? 7.5e6 : 16e6);
+    if (!S.capW) sc = S.interagit ? Math.min(sc, 1.7) * S.ech : mouv ? Math.min(sc * 1.25, TEL_M ? 2 : 2.25) : sc * SUR;
+    var pxMax = mouv ? (TEL_M ? 3e6 : 6.5e6) : (TEL_M ? 7.5e6 : 16e6);
     while (w * h * sc * sc > pxMax || Math.max(w, h) * sc > TMAX) sc *= .96;
     var pw = Math.max(2, Math.round(w * sc)), ph = Math.max(2, Math.round(h * sc));
     if (S.capW){ pw = S.capW; ph = S.capH; sc = Math.max(1, pw / 900); }
@@ -1343,7 +1346,7 @@ function creer(canvas, data, opt){
   }
   function image(t){
     S.raf = 0; if (S.mort) return;
-    var dt = Math.min(.05, S.last ? (t - S.last) / 1000 : .016); S.last = t;
+    var dt = Math.min(.12, S.last ? (t - S.last) / 1000 : .016); S.last = t;
     var actif = pas(dt), continu = S.ticAct && t - S.ticAct < 120; S.ticAct = t;
     var brut = continu && S.tPrec ? t - S.tPrec : 0; S.tPrec = t;
     if (brut > 4 && brut < 200){ S.moy = S.moy ? S.moy * .85 + brut * .15 : brut; var np = PALIERS.indexOf(S.ech); S.nIm = (S.nIm || 0) + 1; if (S.moy > 30 && np > 0 && S.nIm > 10){ S.ech = PALIERS[np - 1]; S.nIm = 0; S.moy = 0; } else if (S.moy && S.moy < 13 && np < PALIERS.length - 1 && S.nIm > 80){ S.ech = PALIERS[np + 1]; S.nIm = 0; S.moy = 0; } }
@@ -1353,7 +1356,8 @@ function creer(canvas, data, opt){
     S.direct = false;
     if (!S.pause) rendre();
     if (opt.surImage) opt.surImage(actif);
-    if (actif && !S.pause) S.raf = requestAnimationFrame(image); else S.last = 0;
+    /* Une seule image demandée à la fois, même si surImage en a déjà demandé une (sinon les boucles se multiplient). */
+    if (actif && !S.pause) boucle(); else if (!S.raf) S.last = 0;
   }
   function boucle(){ if (!S.raf && !S.mort && !S.pause) S.raf = requestAnimationFrame(image); }
 
@@ -1517,7 +1521,7 @@ function creer(canvas, data, opt){
     /* Lumière du style « cine ». o (tout est facultatif) : k, f, r (directions de la clé, du débouchage, du contre-jour : x à droite, y en haut, z vers
        la caméra), y (cap, en radians : la lumière tient au décor ; absent : elle suit la caméra), kI, fI, rI (forces), seuil (part d'ombre, -1 à 1),
        bord, demi, creux, rond, grain, lampe [r, v, b], contre [r, v, b], noir [r, v, b], teinte (0 à 1 : ombre colorée), contour (0 ou 1 : trait autour, pour le jour),
-       encre, eclat, centre [x, y, z] et rayon (m) de la tache de lumière. eng.cine(null) : réglage de base. */
+       encre, eclat, centre [x, y, z] et rayon (m) de la tache de lumière. role (0 à 1 : lumière gardée à l'ombre par les muscles rouges), amb (la même, pour tout le reste). eng.cine(null) : réglage de base. */
     cine: function(o){
       if (!o){ S.ci = null; S.rig = null; S.rigA = null; boucle(); return; }
       S.ci = Object.assign({}, S.ci || {}, o); var C = Object.assign({}, CI0, S.ci); S.rigA = null; S.rig = {k: nrm(C.k), f: nrm(C.f), r1: nrm(C.r), r2: nrm(C.r), y: C.y || 0, p: 0, i: 1, suit: C.y == null}; boucle();

@@ -54,6 +54,7 @@ C.habiller = function(i, o){ o = o || {}; var h = el("div"); i.before(h); i.hidd
    Sur téléphone comme à la souris : deux flèches tactiles ‹ › de 44 px + maintien-glissement horizontal sans bloquer le défilement vertical. */
 C.chiffre = function(e, lire, ecrire, px, opt){
   var g = null; px = px || 14; opt = opt || {};
+  function cran(){ return typeof px === "function" ? px() || 14 : px; }
   e.classList.add("reglable"); if (e.tabIndex < 0 && !/^(BUTTON|A|INPUT)$/.test(e.tagName)) e.tabIndex = 0;
   if (!opt.sansFleches && !e.querySelector(".rg-fl")){
     var av = el("button", "rg-fl rg-av"), ap = el("button", "rg-fl rg-ap");
@@ -77,9 +78,17 @@ C.chiffre = function(e, lire, ecrire, px, opt){
       if (Math.abs(dx) > 6){ g.ok = true; g.x = v.clientX; try { e.setPointerCapture(v.pointerId); } catch (x){} e.classList.add("en-reglage"); }
       return;
     }
-    ecrire(g.n + Math.round((v.clientX - g.x) / px));
+    ecrire(g.n + Math.round((v.clientX - g.x) / cran()));
   });
   ["pointerup", "pointercancel"].forEach(function(n){ e.addEventListener(n, function(){ g = null; e.classList.remove("en-reglage"); }); });
   e.addEventListener("keydown", function(v){ var d = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5}[v.key]; if (d){ v.preventDefault(); ecrire(lire() + d); } });
+};
+/* Poignée géante : un mot ou un chiffre qu'on maintient et qu'on glisse, ‹ et › toujours visibles de part et d'autre.
+   C.poignee(hote, {c, nom, lire, ecrire, px, prec, suiv}) → {el, v, dire(texte, lu)} */
+C.poignee = function(h, o){
+  var e = el("div", "poignee" + (o.c ? " " + o.c : "")), v = el("span", "pn-v"); if (o.x) e.dataset.x = o.x;
+  e.setAttribute("role", "group"); e.appendChild(v); h.appendChild(e);
+  C.chiffre(e, o.lire, o.ecrire, o.px, {prec: o.prec, suiv: o.suiv});
+  return {el: e, v: v, dire: function(t, lu){ if (v.textContent !== String(t)) v.textContent = t; e.setAttribute("aria-label", o.nom + " : " + (lu || t)); }};
 };
 })();

@@ -1,5 +1,5 @@
-/* Douleurs : l'endroit (visée maintenue-glissée + ‹ Zone ›), la temporalité, la sensation, puis le déclencheur (exo, stabilisateur ou quotidien) ;
-   tri pondéré sans impasse, rôle des muscles stabilisateurs profonds et solidité des preuves sur 3 traits. */
+/* Mal, hors fiche : la silhouette à glisser d'abord, les pistes dès le premier toucher. Chaque piste s'ouvre par sa réponse : continuer, alléger ou arrêter.
+   Préciser (quand, sensation, exercice) est facultatif et trie la liste. Réponses et remplaçants : js/mal.js. */
 (function(){
 "use strict";
 var A = window.ATLAS, U = A.U, esc = U.esc, DL = A.DOULEURS;
@@ -17,15 +17,9 @@ var Z = {
   tibia: ["Tibia", [["face", .408, .845, .03, .06, 1]]], mollet: ["Mollet", [["dos", .392, .805, .05, .05, 1]]], achille: ["Tendon d'Achille", [["dos", .405, .905, .025, .03, 1]]], cheville: ["Cheville", [["face", .400, .943, .035, .016, 1], ["dos", .40, .943, .035, .014, 1]]], pied: ["Pied", [["face", .372, .970, .05, .014, 1], ["dos", .372, .972, .05, .012, 1]]]
 };
 var ZK = Object.keys(Z);
-/* Zones fréquentes en salle : accès 1-tap mobile & ordinateur (pré-coche « Pendant le geste »). */
-var QUICK_Z = [["epaule_avant", "Épaule devant"], ["bas_dos", "Bas du dos"], ["nuque", "Nuque"], ["coude_ext", "Coude"], ["genou_avant", "Genou"]];
-/* Étape 2 : la temporalité d'abord (sépare pré-séance à froid, effort direct, post-séance 24-72 h et repos/nuit). */
-var QUAND = [
-  ["pendant", "Pendant le geste", "Sous la barre ou en courant"],
-  ["froid", "À froid, au départ", "Puis s'atténue en chauffant"],
-  ["apres", "Après la séance", "Le soir ou 24 à 72 h après"],
-  ["repos", "Même au repos", "Constant ou réveille la nuit"]
-];
+/* Les plus fréquentes en salle, en un geste. */
+var QUICK_Z = [["epaule_avant", "Épaule"], ["bas_dos", "Bas du dos"], ["coude_ext", "Coude"], ["genou_avant", "Genou"], ["poignet", "Poignet"], ["nuque", "Nuque"]];
+var QUAND = [["pendant", "Pendant le geste"], ["froid", "À froid, puis ça passe"], ["apres", "Après la séance"], ["repos", "Même au repos"]];
 /* Contextes déclencheurs hors-salle, proposés selon la région choisie. */
 var CTX = {
   appui_tete_apnee: ["Tête appuyée / apnée", ["nuque", "trapeze"]],
@@ -36,19 +30,7 @@ var CTX = {
   descente: ["Descente / escaliers", ["genou_avant", "genou_ext", "genou_int", "cheville", "fesse", "cuisse_avant"]],
   respiration: ["Inspiration profonde / toux", ["pectoral", "cotes", "haut_dos", "abdomen"]]
 };
-/* Chaque type porte la forme de la douleur dans le temps : trente traits fins, leur hauteur est l'intensité (schéma). */
-function bosse(x, c, l){ return Math.exp(-Math.pow((x - c) / l, 2)); }
-var T = [
-  ["pincement", "Ça pince", "Une pointe vive, à un angle précis", function(x){ return .08 + .92 * bosse(x, .6, .07); }],
-  ["raideur", "C'est raide", "Au début, puis ça cède en chauffant", function(x){ return .12 + .82 * Math.pow(1 - x, 1.5); }],
-  ["sourde", "C'est sourd", "Un fond continu, pesant", function(){ return .46; }],
-  ["brulure", "Ça brûle", "Monte pendant l'effort", function(x){ return .1 + .85 * Math.pow(Math.sin(Math.min(1, x * 1.05) * Math.PI), 2); }],
-  ["courbature", "Courbatures", "Un à trois jours après", function(x){ return .08 + .8 * bosse(x, .72, .2); }],
-  ["decharge", "Décharge", "Fourmillements, engourdissement", function(x, i){ return i % 5 === 2 ? 1 : i % 5 === 3 ? .5 : .1; }],
-  ["claquement", "Ça a claqué", "D'un coup, avec bleu ou perte de force", function(x, i){ return i < 11 ? .07 : i === 11 ? 1 : .34 + .4 * Math.exp(-(i - 11) / 5); }],
-  ["craquement", "Ça craque", "Un bruit, sans douleur vive", function(){ return .07; }]
-];
-function forme(t){ var h = "", n = 30; for (var i = 0; i < n; i++) h += '<i style="--h:' + t[3](i / (n - 1), i).toFixed(2) + ";--i:" + i + '"></i>'; return '<span class="fo" aria-hidden="true">' + h + "</span>"; }
+var T = [["pincement", "Ça pince"], ["raideur", "C'est raide"], ["sourde", "C'est sourd"], ["brulure", "Ça brûle"], ["decharge", "Fourmillements"], ["claquement", "Ça a claqué"], ["courbature", "Courbatures"], ["craquement", "Ça craque"]];
 var mem = {z: null, q: null, t: null, e: null, c: null, v: "face", p: null, ouv: null};
 
 function exoStabilise(exoId, muscles){
@@ -105,16 +87,15 @@ function pistes(){
   return strict.some(function(x){ return !x.d.urgent; }) ? strict : L;
 }
 
-var FQ = {3: "Très courant", 2: "Courant", 1: "Plus rare"};
 A.PageDouleurs = function(h, arg){
   DL = A.DOULEURS;
-  if (arg && /^zone_/.test(arg) && Z[arg.slice(5)]){ mem = {z: arg.slice(5), q: null, t: null, e: null, c: null, v: Z[arg.slice(5)][1][0][0], p: null, ouv: null}; arg = null; }
-  if (arg){ var d0 = DL.filter(function(d){ return d.id === arg; })[0]; if (d0){ mem.z = d0.zones[0]; mem.q = null; mem.t = d0.types[0]; mem.e = null; mem.c = null; mem.ouv = d0.id; mem.v = Z[mem.z][1][0][0]; mem.p = null; } }
-  h.innerHTML = '<div class="p p-douleurs"><div class="do-g">' + U.affiche("Où ça|fait mal ?", {b: "h1", max: 88}) + '<div class="do-carte" data-x="do-carte"></div><p class="eti do-e"><span class="consigne">Maintenir et glisser sur l\'endroit</span><button type="button" class="tourner" data-x="tourner"><span></span></button></p></div><div class="do-d"><a class="urg" data-x="alerte" href="tel:15"><span class="vn"><b>15</b></span><i class="fil"></i><span><b>Douleur dans la poitrine, souffle court, malaise ?</b><small><u>Appeler le 15 ou le 112</u>, tout de suite.</small></span></a><section class="et et1" data-x="do-zone"></section><section class="et et-q" data-x="do-quand"></section><section class="et et2" data-x="do-type"></section><section class="et et3" data-x="do-exo"></section><section class="et res" data-x="do-pistes" aria-live="polite"></section></div></div>';
-  var ca = U.$(".do-carte", h), badge = U.el('<span class="foyer-nom" hidden></span>'), blob = U.el('<i class="foyer" hidden><b></b><b></b><b></b></i>');
-  var K = U.Carte(ca, {vue: mem.v, glisser: true, toucherPoint: function(p, v, fin){ zoneA(p, v, fin); }, finGlisser: function(){ badge.hidden = true; }});
+  if (arg && /^zone_/.test(arg) && Z[arg.slice(5)]){ mem = {z: arg.slice(5), q: null, t: null, e: null, c: null, v: Z[arg.slice(5)][1][0][0], p: null, ouv: null}; }
+  else if (arg){ var d0 = DL.filter(function(d){ return d.id === arg; })[0]; if (d0) mem = {z: d0.zones[0], q: null, t: null, e: null, c: null, v: Z[d0.zones[0]][1][0][0], p: null, ouv: d0.id}; }
+  h.innerHTML = '<div class="p p-mal"><div class="dm-g"><h1>Où ça fait mal ?</h1>' + A.Mal.URG + '<div class="dm-carte" data-x="do-carte"></div><button type="button" class="dm-tour" data-x="tourner"></button></div><div class="dm-d"><section class="dm-z" data-x="do-zone"></section><section class="dm-p" data-x="do-type"></section><section class="dm-r" data-x="do-pistes" aria-live="polite"></section></div></div>';
+  var ca = U.$(".dm-carte", h), badge = U.el('<span class="foyer-nom" hidden></span>'), blob = U.el('<i class="foyer" hidden><b></b><b></b><b></b></i>');
+  var K = U.Carte(ca, {vue: mem.v, glisser: true, toucherPoint: zoneA, finGlisser: function(){ badge.hidden = true; }});
   blob.appendChild(badge); K.el.appendChild(blob); K.el.classList.add("vise");
-  var e1 = U.$(".et1", h), eq = U.$(".et-q", h), e2 = U.$(".et2", h), e3 = U.$(".et3", h), rs = U.$(".res", h), bt = U.$(".tourner", h);
+  var ez = U.$(".dm-z", h), ep = U.$(".dm-p", h), rs = U.$(".dm-r", h), bt = U.$(".dm-tour", h), pz = null, preciser = false;
 
   function plusProche(p, v){
     var best = null, bd = 9;
@@ -122,138 +103,72 @@ A.PageDouleurs = function(h, arg){
     return best && bd <= 4.4 ? best : null;
   }
   function zoneA(p, v, fin){
-    var best = plusProche(p, v);
-    if (!best){ if (fin) badge.hidden = true; return; }
-    var ch = mem.z !== best.k;
-    mem.z = best.k;
-    mem.p = {x: Math.abs(p[0] - best.x) < best.rx ? p[0] : best.x, y: best.dd < 1 ? p[1] : best.y, v: v};
-    if (!fin){
-      badge.textContent = Z[best.k][0]; badge.hidden = false;
-      U.$(".consigne", h).textContent = Z[best.k][0]; foyer();
-      return;
-    }
-    badge.hidden = true;
-    if (ch){ mem.q = null; mem.t = null; mem.e = null; mem.c = null; mem.ouv = null; }
-    tout(); avancer(eq);
+    var b = plusProche(p, v);
+    if (!b){ if (fin) badge.hidden = true; return; }
+    var ch = mem.z !== b.k; if (ch){ mem.q = mem.t = mem.e = mem.c = mem.ouv = null; }
+    mem.z = b.k; mem.p = {x: Math.abs(p[0] - b.x) < b.rx ? p[0] : b.x, y: b.dd < 1 ? p[1] : b.y, v: v};
+    badge.textContent = Z[b.k][0]; badge.hidden = !!fin; foyer();
+    if (fin){ tout(); avancer(); } else if (pz) pz.dire(Z[b.k][0]);
   }
-  function choisirZone(k, sansScroll, qDef){
-    if (!Z[k]) return; var a = Z[k][1][0];
-    mem.z = k; mem.q = qDef || null; mem.t = null; mem.e = null; mem.c = null; mem.ouv = null; mem.p = {x: a[1], y: a[2], v: a[0]};
-    if (mem.v !== a[0]){ mem.v = a[0]; K.vue(mem.v); }
-    tout(); if (!sansScroll) avancer(qDef ? e2 : eq);
+  function choisirZone(k, reste){
+    var a = Z[k][1][0]; mem = {z: k, q: null, t: null, e: null, c: null, ouv: null, v: a[0], p: null};
+    if (K.laVue() !== a[0]) K.vue(a[0]); tout(); if (!reste) avancer();
   }
-  function avancer(el){ if (U.tel() && el && !el.hidden) setTimeout(function(){ var y = el.getBoundingClientRect().top + window.scrollY - 76; window.scrollTo({top: y, behavior: U.calme() ? "auto" : "smooth"}); }, 240); }
+  function avancer(el){ if (U.tel()) setTimeout(function(){ window.scrollTo({top: (el || ez).getBoundingClientRect().top + window.scrollY - 56, behavior: U.calme() ? "auto" : "smooth"}); }, 180); }
   function foyer(){
-    if (!mem.z){ blob.hidden = true; return; } var a = Z[mem.z][1].filter(function(q){ return q[0] === mem.v; })[0]; if (!a){ blob.hidden = true; return; }
-    var p = mem.p && mem.p.v === mem.v ? mem.p : {x: a[1], y: a[2]}; blob.hidden = false; blob.style.left = p.x * 100 + "%"; blob.style.top = p.y * 100 + "%"; blob.style.setProperty("--r", Math.max(.09, Math.max(a[3], a[4]) * 2.2) * 100 + "%"); blob.dataset.t = mem.t || "";
+    var a = mem.z && Z[mem.z][1].filter(function(q){ return q[0] === mem.v; })[0]; blob.hidden = !a; if (!a) return;
+    var p = mem.p && mem.p.v === mem.v ? mem.p : {x: a[1], y: a[2]}; blob.style.left = p.x * 100 + "%"; blob.style.top = p.y * 100 + "%"; blob.dataset.t = mem.t || "";
   }
-  function sourcesFiche(d){
-    var hSrc = "";
-    if (d.srcKeys && d.srcKeys.length) hSrc += U.sources(d.srcKeys);
-    if (d.src && d.src.length && (!d.srcKeys || !d.srcKeys.length)){
-      hSrc += '<p class="petit src">Source : ' + d.src.map(function(s){ return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a>"; }).join(" ; ") + "</p>";
-    }
-    return hSrc;
+  function piste(x){
+    var d = x.d, v = A.Mal.verdict(d), st = d.stabilisateur, R = A.Mal.aLaPlace(d, mem.e), mu = d.muscles.filter(function(m){ return U.M[m]; }).slice(0, 3);
+    var src = d.srcKeys && d.srcKeys.length ? U.sources(d.srcKeys) : d.src && d.src.length ? '<p class="dm-src">Source : ' + d.src.map(function(s){ return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a>"; }).join(" ; ") + "</p>" : "";
+    return '<details class="dm-c" data-r="' + v.r + '" id="piste-' + d.id + '"' + (mem.ouv === d.id ? " open" : "") + "><summary><i>" + v.r + "</i><b>" + esc(d.nom) + "</b><span>" + esc(d.sent) + '</span></summary><div class="dm-o"><p class="dm-v">' + (v.appel ? '<a href="tel:112">' + esc(v.t) + "</a>" : esc(v.t)) + "</p>" +
+      (d.urgent ? '<p class="dm-m">' + esc(d.consulter) + "</p>" : "") +
+      (d.changer.length && !(v.appel && d.urgent) ? "<h3>" + (d.urgent ? "En attendant" : "Quoi changer") + "</h3><ul>" + d.changer.slice(0, 3).map(function(c){ return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") +
+      (R.length && !d.urgent && v.r !== "Continuer" ? '<h3>À la place</h3><div class="lns">' + R.map(function(e){ return '<a href="#exo-' + U.lien(e.id) + '">' + esc(e.n) + "</a>"; }).join("") + "</div>" : "") +
+      '<details class="plis dm-plus"><summary>En savoir plus</summary>' + (d.urgent ? "" : "<h3>Quand consulter</h3><p>" + esc(d.consulter) + "</p>") +
+      (d.delai ? "<h3>Combien de temps</h3><p>" + esc(d.delai) + "</p>" : "") + "<h3>Ce qui se passe</h3><p>" + esc(d.pourquoi) + "</p>" + (d.exos.length && d.exoPourquoi ? "<p>" + esc(d.exoPourquoi) + "</p>" : "") + '<p class="dm-med">Nom médical : ' + esc(d.med) + "</p>" +
+      (st ? "<h3>Ce qui protège</h3><p>" + esc(st.texte) + "</p>" : "") + (st && st.exos || mu.length ? '<div class="lns">' + ((st && st.exos) || []).filter(function(id){ return A.EXOS[id]; }).slice(0, 2).map(function(id){ return '<a href="#exo-' + U.lien(id) + '">' + esc(A.EXOS[id].n) + "</a>"; }).join("") + mu.slice(0, 1).map(function(m){ return '<a href="#muscle-' + U.lien(m) + '">Voir le muscle</a>'; }).join("") + "</div>" : "") +
+      U.preuve(d.ev) + src + "</details></div></details>";
   }
-  function carte(x, i){
-    var d = x.d, ou = mem.ouv ? mem.ouv === d.id : i === 0 && !!(mem.t || mem.q || mem.e || mem.c);
-    var lie = mem.e ? (d.exos.indexOf(mem.e) >= 0 ? ", lié à cet exo" : x.stab ? ", stabilisateur sollicité sur cet exo" : "") : "";
-    var st = d.stabilisateur;
-    var stabHtml = st ? '<div class="stabilisateur"><h4>Rôle des muscles stabilisateurs</h4><p>' + esc(st.texte) + '</p><div class="mots">' +
-      (st.muscles || []).filter(function(m){ return U.M[m]; }).slice(0, 3).map(function(m){ return '<a href="#muscle-' + U.lien(m) + '">' + esc(U.M[m].fr) + "</a>"; }).join("") +
-      (st.exos || []).filter(function(id){ return A.EXOS[id]; }).slice(0, 2).map(function(id){ return '<a href="#exo-' + U.lien(id) + '">Renforcer : ' + esc(A.EXOS[id].n) + "</a>"; }).join("") +
-      "</div></div>" : "";
-    return '<details class="piste' + (d.urgent ? " urgente" : "") + '" id="piste-' + d.id + '"' + (ou ? " open" : "") + ' style="--i:' + i + '"><summary><span class="fq eti"><span>' + (d.urgent ? "Avis médical rapide" : FQ[d.freq]) + lie + "</span>" + (d.urgent ? "" : A.G.peigne(3, d.freq, {c: "niv"})) + "</span><b>" + esc(d.nom) + "</b><em>" + esc(d.med) + '</em></summary><div class="pi"><p class="gros">' + esc(d.sent) + "</p><h4>Ce qui se passe</h4><p>" + esc(d.pourquoi) + "</p>" +
-      stabHtml +
-      (d.exos.length && d.exoPourquoi ? "<h4>Pourquoi ce geste</h4><p>" + esc(d.exoPourquoi) + "</p>" : "") +
-      (d.changer.length ? '<h4>Quoi changer</h4><ul class="oui">' + d.changer.map(function(c){ return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") +
-      (d.delai ? "<h4>Combien de temps</h4><p>" + esc(d.delai) + "</p>" : "") +
-      '<h4>Quand consulter</h4><p class="consulter">' + esc(d.consulter) + "</p>" +
-      (d.muscles.length ? '<div class="lns">' + d.muscles.slice(0, 3).filter(function(m){ return U.M[m]; }).map(function(m){ return '<a href="#muscle-' + U.lien(m) + '">' + esc(U.nomComplet ? U.nomComplet(m) : U.M[m].fr) + "</a>"; }).join("") + "</div>" : "") +
-      U.preuve(d.ev) + sourcesFiche(d) + "</div></details>";
+  function mots(L, k, nom){ return '<h3>' + nom + '</h3><div class="mots" role="group" aria-label="' + nom + '">' + L.map(function(q){ return '<button type="button" data-' + k + '="' + q[0] + '" aria-pressed="' + (mem[k] === q[0]) + '">' + esc(q[1]) + "</button>"; }).join("") + "</div>"; }
+  function exos(){
+    var ex = {}, mu = {}; DL.forEach(function(d){ if (d.zones.indexOf(mem.z) < 0) return; (d.muscles || []).forEach(function(m){ mu[m] = 1; }); d.exos.forEach(function(x, i){ ex[x] = (ex[x] || 0) + d.freq * 2 + (i ? 0 : 3); }); });
+    return Object.keys(ex).filter(function(x){ return A.EXOS[x] || (A.ENDU && A.ENDU[x]); }).sort(function(a, b){ return ex[b] - ex[a]; }).slice(0, 14);
   }
+  function nomExo(k){ var e = A.EXOS[k] || A.ENDU[k]; return A.Mal.court(e); }
   function tout(){
-    U.$("span", bt).textContent = mem.v === "face" ? "Voir de dos" : "Voir de face";
-    U.$(".consigne", h).textContent = mem.z ? Z[mem.z][0] : "Maintenir et glisser sur l'endroit";
-    foyer();
-    function maj(x){ return esc(x.charAt(0).toUpperCase() + x.slice(1)); }
-    e1.innerHTML = '<p class="eti"><span>1. L\'endroit</span><span>' + (mem.z ? "Glisser ou ‹ › pour ajuster" : "Accès rapide en salle") + '</span></p>' +
-      '<div class="do-quick" role="group" aria-label="Zones fréquentes en pleine séance">' + QUICK_Z.map(function(q){ return '<button type="button" data-qz="' + q[0] + '" aria-pressed="' + (mem.z === q[0]) + '">' + esc(q[1]) + "</button>"; }).join("") + "</div>" +
-      '<div class="z-ctrl" data-x="do-zone"><button type="button" class="dep" data-l="z" aria-haspopup="listbox">' + (mem.z ? maj(Z[mem.z][0]) : "Toutes les zones (32)") + "</button></div>" + (mem.z || U.tel() ? "" : '<div class="do-zones">' + ZK.map(function(k){ return '<button type="button" data-z="' + k + '">' + esc(Z[k][0]) + "</button>"; }).join("") + "</div>");
-    if (mem.z && A.Curseur && A.Curseur.chiffre){
-      A.Curseur.chiffre(U.$(".z-ctrl", e1), function(){ return ZK.indexOf(mem.z); }, function(idx){
-        var n = (idx % ZK.length + ZK.length) % ZK.length; if (ZK[n] !== mem.z) choisirZone(ZK[n], true);
-      }, 28, {prec: "Zone précédente", suiv: "Zone voisine"});
+    bt.textContent = mem.v === "face" ? "De dos" : "De face"; h.firstChild.classList.toggle("choisi", !!mem.z); foyer();
+    if (!mem.z){
+      ep.hidden = rs.hidden = true;
+      ez.innerHTML = '<p class="dm-aide">Glisser le doigt sur le corps, ou choisir.</p><div class="dm-q">' + QUICK_Z.map(function(q){ return '<button type="button" data-z="' + q[0] + '">' + esc(q[1]) + "</button>"; }).join("") + '</div><button type="button" class="dep dm-tz" data-l="z" aria-haspopup="listbox">Tous les endroits</button><div class="dm-tous">' + ZK.map(function(k){ return '<button type="button" data-z="' + k + '">' + esc(Z[k][0]) + "</button>"; }).join("") + "</div>"; return;
     }
-    eq.hidden = e2.hidden = e3.hidden = rs.hidden = !mem.z;
-    if (!mem.z) return;
-
-    /* Étape 2 : Temporalité */
-    eq.innerHTML = '<p class="eti"><span>2. Quand ça apparaît</span><span>Optionnel</span></p><div class="quand-l">' + QUAND.map(function(q){
-      return '<button type="button" data-q="' + q[0] + '" aria-pressed="' + (mem.q === q[0]) + '"><b>' + esc(q[1]) + "</b><small>" + esc(q[2]) + "</small></button>";
-    }).join("") + "</div>";
-
-    /* Étape 3 : Sensation (aucun bouton masqué) */
-    var DZ = DL.filter(function(d){ return d.zones.indexOf(mem.z) >= 0; });
-    e2.classList.toggle("choisi", !!mem.t);
-    e2.innerHTML = '<p class="eti do-t"><span>3. La sensation</span><span>Allure dans le temps</span></p><div class="types">' + T.map(function(t){
-      var n = DZ.some(function(d){ return d.types.indexOf(t[0]) >= 0; });
-      return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (t[0] === mem.t) + '"' + (n ? "" : ' title="Plus rare à cet endroit"') + ">" + forme(t) + "<span><b>" + esc(t[1]) + "</b><small>" + esc(t[2]) + "</small></span></button>";
-    }).join("") + "</div>";
-
-    /* Étape 4 : Déclencheur (exos muscu + cardio ENDU + exos où un muscle local est stabilisateur T + contexte quotidien) */
-    var ex = {}, musZone = {};
-    DZ.forEach(function(d){
-      (d.muscles || []).forEach(function(m){ musZone[m] = 1; });
-      if (d.stabilisateur) (d.stabilisateur.muscles || []).forEach(function(m){ musZone[m] = 1; });
-      if (!mem.t || d.types.indexOf(mem.t) >= 0) d.exos.forEach(function(x, idx){ ex[x] = (ex[x] || 0) + d.freq * 2 + (idx === 0 ? 3 : 0); });
-    });
-    var mIds = Object.keys(musZone);
-    Object.keys(A.EXOS).concat(Object.keys(A.ENDU || {})).forEach(function(k){
-      if (!ex[k] && exoStabilise(k, mIds)) ex[k] = 1.5;
-    });
-    var L = Object.keys(ex).filter(function(x){ return A.EXOS[x] || (A.ENDU && A.ENDU[x]); }).sort(function(a, b){ return (ex[b] - ex[a]) || (U.estFav(b) - U.estFav(a)); }).slice(0, 22);
-    var ctxKeys = Object.keys(CTX).filter(function(k){ return CTX[k][1].indexOf(mem.z) >= 0; });
-    e3.hidden = !L.length && !ctxKeys.length;
-    e3.innerHTML = '<p class="eti"><span>4. Qu\'est-ce qui la réveille ?</span><span>Exo ou quotidien</span></p>' +
-      (L.length ? '<div class="bande choix">' + L.map(function(k){ var x = A.EXOS[k] || A.ENDU[k]; return '<button type="button" class="tu" data-e="' + k + '" aria-pressed="' + (k === mem.e) + '">' + (x.hors3d || x.endu ? "" : U.geste(k)) + "<b>" + esc(x.n) + "</b></button>"; }).join("") + "</div>" : "") +
-      (ctxKeys.length ? '<div class="ctx-l">' + ctxKeys.map(function(k){ return '<button type="button" data-c="' + k + '" aria-pressed="' + (k === mem.c) + '">' + esc(CTX[k][0]) + "</button>"; }).join("") + "</div>" : "");
-
-    /* Résultats triés par pertinence : causes évidentes en tête (1 à 4), pistes secondaires repliées */
-    rs.hidden = false;
-    var P = pistes(), urHaut = P.filter(function(x){ return x.d.urgent && x.redFlag; }), n = P.filter(function(x){ return !x.d.urgent; }), urBas = P.filter(function(x){ return x.d.urgent && !x.redFlag; });
-    var hasFilter = !!(mem.q || mem.t || mem.e || mem.c), maxTop = hasFilter ? 3 : 4, topScore = n.length ? n[0].s : 0, topList = [], autres = [];
-    n.forEach(function(x, idx){
-      var inTop = (idx === 0) || (mem.ouv === x.d.id) || (idx < maxTop && x.exact && !x.qMiss && (!mem.e || x.eHit || (x.stab && idx < 2)) && x.s >= topScore - (hasFilter ? 3.2 : 2.6)) || (hasFilter && idx === 3 && x.exact && !x.qMiss && x.eHit && x.s >= topScore - 1.5);
-      if (inTop) topList.push(x); else autres.push(x);
-    });
-    var al = {}, top = urHaut[0] || topList[0];
-    if (top){
-      (top.d.muscles || []).forEach(function(m){ al[m] = .6; });
-      if (top.d.stabilisateur) (top.d.stabilisateur.muscles || []).forEach(function(m){ al[m] = Math.max(al[m] || 0, .4); });
+    if (!U.$(".poignee", ez)){
+      ez.innerHTML = ""; pz = A.Curseur.poignee(ez, {c: "mot", nom: "Endroit", px: 34, prec: "Endroit précédent", suiv: "Endroit suivant", lire: function(){ return ZK.indexOf(mem.z); }, ecrire: function(n){ n = (n % ZK.length + ZK.length) % ZK.length; if (ZK[n] !== mem.z) choisirZone(ZK[n], true); }});
     }
-    K.allumer(mem.t || mem.q || mem.e ? al : {});
-    rs.innerHTML = U.affiche("Ce que ça|peut être.", {max: 72, c: "av"}) +
-      urHaut.map(function(x, i){ return carte(x, i); }).join("") +
-      topList.map(function(x, i){ return carte(x, urHaut.length + i); }).join("") +
-      (autres.length ? '<details class="plis autres-pistes"><summary>Autres pistes moins probables (' + autres.length + ")</summary>" + autres.map(function(x, i){ return carte(x, 10 + i); }).join("") + "</details>" : "") +
-      (urBas.length ? (urBas.length > 2 && !hasFilter ? '<details class="plis autres-pistes"><summary>À écarter, même si c\'est plus rare (' + urBas.length + ")</summary>" + urBas.map(function(x, i){ return carte(x, 20 + i); }).join("") + "</details>" : '<h3 class="ecarter">À écarter, même si c\'est plus rare</h3>' + urBas.map(function(x, i){ return carte(x, urHaut.length + topList.length + i); }).join("")) : "") +
-      '<p class="petit">Repères d\'information, pas un diagnostic médical. Une douleur qui dure plus de quelques semaines, qui réveille la nuit ou qui fait perdre de la force se montre à un médecin ou à un kinésithérapeute.</p>';
-    U.ajuster(rs);
+    pz.dire(Z[mem.z][0]); ep.hidden = rs.hidden = false;
+    var filtre = [mem.q, mem.t, mem.e, mem.c].filter(Boolean).length, cx = Object.keys(CTX).filter(function(k){ return CTX[k][1].indexOf(mem.z) >= 0; }).map(function(k){ return [k, CTX[k][0]]; }), XL = exos();
+    ep.innerHTML = '<div class="dm-u">' + A.Mal.urgence(mem.z) + "</div>" + '<details class="plis dm-pr"' + (preciser ? " open" : "") + "><summary><span>Préciser" + (filtre ? " <i>" + filtre + "</i>" : "") + "</span></summary>" + mots(T, "t", "Ça fait quoi") + mots(QUAND, "q", "Quand") + (XL.length ? '<h3>Sur quel exercice</h3><button type="button" class="dep dm-ex" data-l="e" aria-haspopup="listbox">' + (mem.e ? esc(nomExo(mem.e)) : "Tous") + "</button>" : "") + (cx.length ? mots(cx, "c", "En dehors de la salle") : "") + "</details>";
+    U.$("details", ep).addEventListener("toggle", function(){ preciser = this.open; });
+    /* Trois pistes, le reste replié ; les urgences ne passent devant que si les réponses y mènent. */
+    var P = pistes(), haut = P.filter(function(x){ return x.d.urgent && x.redFlag; }), bas = P.filter(function(x){ return x.d.urgent && !x.redFlag; }), n = P.filter(function(x){ return !x.d.urgent; }), top = n.slice(0, 3), autres = n.slice(3);
+    if (mem.ouv){ var o = P.filter(function(x){ return x.d.id === mem.ouv; })[0]; if (o){ [haut, bas, top, autres].forEach(function(l){ var i = l.indexOf(o); if (i >= 0) l.splice(i, 1); }); top.unshift(o); } }
+    allumer(mem.ouv || (haut[0] || top[0] || {d: {}}).d.id);
+    rs.innerHTML = "<h2>Ce que ça peut être</h2>" + haut.concat(top).map(piste).join("") + (autres.length ? '<details class="plis dm-suite"><summary>Moins probable (' + autres.length + ")</summary>" + autres.map(piste).join("") + "</details>" : "") + (bas.length ? '<details class="plis dm-suite grave"><summary>À ne pas rater (' + bas.length + ")</summary>" + bas.map(piste).join("") + "</details>" : "") +
+      '<p class="dm-fin">Un repère, pas un diagnostic. Si ça dure plus de deux semaines, réveille la nuit ou fait perdre de la force : médecin ou kiné.</p>';
   }
-  bt.addEventListener("click", function(){ mem.v = mem.v === "face" ? "dos" : "face"; K.vue(mem.v); if (!U.calme() && K.el.animate) K.el.animate([{transform: "perspective(900px) rotateY(70deg)", opacity: .2}, {transform: "none", opacity: 1}], {duration: 420, easing: "cubic-bezier(.2,.8,.2,1)"}); tout(); });
-  U.$(".do-d", h).addEventListener("click", function(ev){
-    var b = ev.target.closest("button"); if (!b || b.classList.contains("rg-fl")) return;
-    if (b.dataset.qz){ choisirZone(b.dataset.qz, false, "pendant"); return; }
-    if (b.dataset.z){ choisirZone(b.dataset.z); return; }
-    if (b.dataset.l === "z"){ U.deplier(b, ZK.map(function(k){ return {t: Z[k][0], v: k, actif: k === mem.z}; }), function(c){ choisirZone(c.v); }); return; }
-    if (b.dataset.q){ mem.q = mem.q === b.dataset.q ? null : b.dataset.q; mem.ouv = null; tout(); return; }
-    if (b.dataset.t){ mem.t = mem.t === b.dataset.t ? null : b.dataset.t; mem.ouv = null; tout(); return; }
-    if (b.dataset.c){ mem.c = mem.c === b.dataset.c ? null : b.dataset.c; mem.ouv = null; tout(); avancer(rs); return; }
-    if (b.dataset.e){ mem.e = mem.e === b.dataset.e ? null : b.dataset.e; mem.ouv = null; var chx = U.$(".choix", e3), sl = chx ? chx.scrollLeft : 0; tout(); if (U.$(".choix", e3)) U.$(".choix", e3).scrollLeft = sl; avancer(rs); }
+  function allumer(id){ var d = DL.filter(function(q){ return q.id === id; })[0], al = {}; if (d) (d.muscles || []).forEach(function(m){ al[m] = .6; }); K.allumer(al); }
+  bt.addEventListener("click", function(){ mem.v = mem.v === "face" ? "dos" : "face"; K.vue(mem.v); if (!U.calme() && K.el.animate) K.el.animate([{transform: "perspective(900px) rotateY(70deg)", opacity: .2}, {transform: "none", opacity: 1}], {duration: 420, easing: "cubic-bezier(.2,.8,.2,1)"}); bt.textContent = mem.v === "face" ? "De dos" : "De face"; foyer(); });
+  rs.addEventListener("toggle", function(e){ var c = e.target; if (!c.classList || !c.classList.contains("dm-c")) return; if (c.open) allumer(c.id.slice(6)); }, true);
+  U.$(".dm-d", h).addEventListener("click", function(ev){
+    var b = ev.target.closest("button"); if (!b || b.classList.contains("rg-fl")) return; var k = ["t", "q", "c"].filter(function(x){ return b.dataset[x]; })[0];
+    if (b.dataset.z) choisirZone(b.dataset.z);
+    else if (b.dataset.l === "z") U.deplier(b, ZK.map(function(k){ return {t: Z[k][0], v: k, actif: k === mem.z}; }), function(c){ choisirZone(c.v); });
+    else if (b.dataset.l === "e") U.deplier(b, [{t: "Tous", v: null, actif: !mem.e}].concat(exos().map(function(k){ return {t: nomExo(k), v: k, actif: k === mem.e}; })), function(c){ mem.e = c.v; mem.ouv = null; tout(); });
+    else if (k){ mem[k] = mem[k] === b.dataset[k] ? null : b.dataset[k]; mem.ouv = null; tout(); }
   });
-  tout(); U.ajuster(h);
-  if (arg) setTimeout(function(){ var q = document.getElementById("piste-" + arg); if (q) window.scrollTo({top: q.getBoundingClientRect().top + window.scrollY - 80, behavior: U.calme() ? "auto" : "smooth"}); }, 200);
+  tout();
+  if (arg && mem.z){ var q = mem.ouv && document.getElementById("piste-" + mem.ouv); setTimeout(function(){ if (h.isConnected) avancer(q || ez); }, 60); }
   return {detruire: function(){}};
 };
 A.ZONES = Z;

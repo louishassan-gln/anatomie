@@ -1,11 +1,8 @@
-/* Pièces d'interface d'Atlas : boutons, listes qui sortent d'un mot, réglette, chiffres dont la hauteur est la valeur. */
+/* Pièces d'interface d'Atlas : boutons, listes qui sortent d'un mot, titres ajustés à la largeur. */
 (function(){
 "use strict";
 var A = window.ATLAS, U = A.U, esc = U.esc;
-U.rouler = function(t){ return '<b class="roule">' + esc(t) + "</b>"; };
 U.bt = function(t, o){ o = o || {}; var k = o.h ? "a" : "button"; return "<" + k + (o.h ? ' href="' + o.h + '"' : ' type="button"') + ' class="bt ' + (o.c || "") + '"' + (o.a || "") + "><span>" + esc(t) + "</span></" + k + ">"; };
-U.geste2 = function(t, o){ o = o || {}; var k = o.h ? "a" : "button"; return "<" + k + (o.h ? ' href="' + o.h + '"' : ' type="button"') + ' class="ge ' + (o.c || "") + '"' + (o.a || "") + ">" + esc(t) + "</" + k + ">"; };
-U.onglets = function(L, ici, o){ return '<div class="ong ' + ((o && o.c) || "") + '" role="tablist"' + ((o && o.x) ? ' data-x="' + o.x + '"' : "") + ">" + L.map(function(l){ return '<button type="button" role="tab" data-v="' + l[0] + '" aria-selected="' + (l[0] === ici) + '">' + esc(l[1]) + "</button>"; }).join("") + "</div>"; };
 /* Largeur d'un texte à un pixel de corps : sert à choisir une taille qui tient, sans couper. */
 var cx = document.createElement("canvas").getContext("2d");
 U.large = function(t, g, e){ cx.font = (g || 700) + " 100px Montserrat, system-ui"; return cx.measureText(t).width / 100 + Array.from(t).length * (e == null ? -.03 : e); };
@@ -26,13 +23,6 @@ U.deplier = function(anc, choix, prendre){
 };
 window.addEventListener("hashchange", function(){ fermer(); });
 
-/* ---------- Chiffre : sa hauteur est sa valeur ----------
-   La capitale de Montserrat fait sept dixièmes du corps : on étire le caractère jusqu'à la hauteur voulue. */
-U.chiffre = function(t, h, o){ o = o || {}; var f = o.f || 64; return '<span class="chf ' + (o.c || "") + '" style="--h:' + Math.max(1, h).toFixed(1) + "px;--f:" + f + "px;--e:" + (Math.max(1, h) / (f * .7)).toFixed(4) + (o.i != null ? ";--i:" + o.i : "") + '"><b>' + U.demi(t) + "</b></span>"; };
-U.etirer = function(el, t, h){ var f = parseFloat(el.style.getPropertyValue("--f")) || 64; el.style.setProperty("--h", Math.max(1, h).toFixed(1) + "px"); el.style.setProperty("--e", (Math.max(1, h) / (f * .7)).toFixed(4)); if (t != null) el.firstChild.innerHTML = U.demi(t); };
-/* 10,5 s'écrit 10 et un demi : la virgule étirée se lisait mal. */
-U.demi = function(t){ return U.esc(String(t)).replace(/,5$/, "<sup>½</sup>"); };
-U.nb = function(x){ return String(Math.round(x * 10) / 10).replace(".", ","); };
 /* Titre ajusté à la largeur disponible : data-aj="corps minimal, corps maximal". */
 U.ajuster = function(r){ U.$$("[data-aj]", r || document).forEach(function(e){
   var m = e.dataset.aj.split(","), pa = e.parentNode, cs = getComputedStyle(pa), w = pa.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (!pa.clientWidth) return;
@@ -53,8 +43,4 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function()
 /* ---------- Révéler : ce qui porte .rv attend d'entrer à l'écran ---------- */
 var io = window.IntersectionObserver ? new IntersectionObserver(function(l){ l.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("vu"); io.unobserve(e.target); } }); }, {rootMargin: "0px 0px -12% 0px"}) : null;
 U.reveler = function(r){ U.$$(".rv:not(.vu)", r).forEach(function(e){ if (io && !U.calme()) io.observe(e); else e.classList.add("vu"); }); };
-/* Le client ne veut ni faisceau ni brume derrière les pages : le fond reste nu, la lumière n'est que sur le corps. */
-U.lumiere = function(){ return null; };
-/* Le bloc type de l'app : un grand nombre, un filet, une indication au point rouge, une phrase. */
-U.vn = function(t, c){ return '<span class="vn ' + (c || "") + '"><b>' + esc(t) + "</b></span>"; };
 })();

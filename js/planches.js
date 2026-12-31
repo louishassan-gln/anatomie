@@ -49,10 +49,12 @@ A.Coupes = function(M, id, cote, yaw){
   /* Retirer tout un groupe : un plan le balaie jusqu'au bout. */
   function sansJambes(){ ["R", "L"].forEach(function(c){ os("cuisse" + c, "cuisse" + c, "jambe" + c, -.9, -1, MJ[c], .16, 1.4); }); }
   function sansBras(l){ (l || ["R", "L"]).forEach(function(c){ os("bras" + c, "bras" + c, "avantbras" + c, -.9, -1, MB[c], .12, 1.1); }); }
+  /* Le tronc tranché au milieu : l'épaule et le bras prennent toute la place. */
+  function moitie(){ var s = C === "R" ? -1 : 1; L.push({id: "moitie", n: nrm([s, 0, VZ * .14]), p: [-s * .004, 0, 0], os: "thorax", g: 1, r: .30, fuite: .5}); }
   function balai(g, sens){ L.push({id: "balai", n: [sens, 0, 0], p: [sens * .7, 0, 0], os: "bassin", g: g, r: 1.2, fuite: 1.4}); }
   if (id === "torse" || id === "dos") id = "buste";
   if (id === "tete_cou"){ tronc("bas", 1.348, 1, "thorax", .10, 7, 1.4); sansJambes(); }
-  else if (id === "epaule_bras"){ cou(); tronc("bas", 1.10, 1, "lombaire"); avant(C, .52); bras(D, .36); sansJambes(); }
+  else if (id === "epaule_bras"){ cou(); tronc("bas", 1.10, 1, "lombaire"); avant(C, .52); sansBras([D]); moitie(); sansJambes(); }
   else if (id === "avantbras_main"){ os("hum" + C, "bras" + C, "avantbras" + C, .60, 1, MB[C], .12, .7); balai(31 & ~MB[C], C === "R" ? -1 : 1); }
   else if (id === "buste"){ cou(); bras("R", .56); bras("L", .56); cuisse("R", .32); cuisse("L", .32); }
   else if (id === "bassin_hanche"){ tronc("haut", 1.125, -1, "lombaire"); cuisse("R", .52); cuisse("L", .52); sansBras(); }

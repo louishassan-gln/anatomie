@@ -1,537 +1,241 @@
-/* Exos, Muscles et fiche d'exercice v7 (consultation rapide en salle, zéro carnet de séance, 100 % cardless).
-   80 exercices (58 animés WebGL2 haute netteté + 22 substitutions/préhab avec carte 2D interactive) + 4 cardio,
-   filtre instantané inline, 4 profils globaux 1-tap (Volume, Force, Résistance, Renforcement), placements, variantes et gêne en direct. */
+/* Exos : la liste par muscle, la page Muscles, et la fiche d'un exercice en quatre volets (Placer, Combien, Mal, Autre). */
 (function(){
 "use strict";
 var A = window.ATLAS, U = A.U, esc = U.esc;
 
+/* Quatre activités cardio, montrées si le réglage « Avec cardio » est choisi (la recherche les trouve toujours). */
 var ENDU = {
-  course: {
-    n: "Course sur route", mat: "Endurance", ev: "B",
-    cue: "Petites foulées sous le bassin, buste haut, cadence vive.",
-    r: [
-      ["Mollets", ["gastro_med", "gastro_lat", "soleaire"], "P", "Le soléaire encaisse jusqu'à 6 à 8 fois le poids du corps à chaque appui."],
-      ["Quadriceps", ["vaste_lateral", "vaste_medial", "vaste_intermediaire"], "P", "Freine l'écrasement à chaque réception de foulée."],
-      ["Fessiers, ischios", ["grand_fessier", "bf_long", "semi_tendineux", "semi_membraneux"], "S", "Propulsent le bassin vers l'avant en fin d'appui."],
-      ["Moyen fessier", ["moyen_fessier"], "T", "Tient le bassin horizontal sur un pied et empêche le genou de rentrer vers l'intérieur (prévention essuie-glace)."]
-    ],
-    regl: [
-      "Poser le pied presque sous le centre de gravité plutôt que loin devant jambe tendue.",
-      "Viser une cadence proche de 165 à 180 pas/min (+5 à +10 % réduit la charge pic sur le genou et la bandelette ilio-tibiale).",
-      "Garder 24 à 48 h d'écart après une grosse séance jambes avant une sortie rapide ou longue."
-    ],
-    fais: [
-      "Augmenter le kilométrage hebdomadaire progressivement, en gardant 80 % du volume à allure d'aisance respiratoire.",
-      "Entretenir l'endurance du moyen fessier (marche latérale élastique) et du soléaire (mollets assis) pour protéger genou externe et Achille."
-    ],
-    evite: [
-      "Allonger la foulée en attaquant talon loin devant le bassin : freinage brutal qui surcharge rotule, tibia et bandelette ilio-tibiale.",
-      "Doubler d'un coup le volume ou le dénivelé la même semaine : première cause de périostite tibiale et de tendinopathie d'Achille."
-    ],
-    variantes: [
-      ["Cadence +5 à +10 % (foulée plus courte)", "Diminue immédiatement la contrainte fémoro-patellaire et la traction du tenseur du fascia lata au genou externe."],
-      ["Côte douce (2 à 4 %)", "Réduit le choc d'impact excentrique tout en recrutant davantage mollets et chaîne postérieure."]
-    ],
-    alt: ["marche_elastique_fessier", "mollets_assis"],
-    altRaison: {
-      marche_elastique_fessier: "Renforce l'endurance du moyen fessier en appui debout pour prévenir le syndrome de l'essuie-glace.",
-      mollets_assis: "Consolide le soléaire, muscle clé de l'amorti tendineux en course à pied."
-    },
-    src: ["balsalobre2016", "nielsen2014", "willy2019"]
-  },
-  trail: {
-    n: "Trail et montée", mat: "Endurance", ev: "B",
-    cue: "En montée pousser dans les hanches ; en descente petits pas rapides.",
-    r: [
-      ["Quadriceps", ["vaste_lateral", "vaste_medial", "vaste_intermediaire", "droit_femoral"], "P", "Freine le corps en s'allongeant à chaque pas de descente : source majeure de courbatures."],
-      ["Fessiers", ["grand_fessier"], "P", "Hissent le centre de gravité dans les pentes raides."],
-      ["Mollets, tibial antérieur", ["gastro_med", "gastro_lat", "soleaire", "tibial_anterieur"], "S", "Absorbent la pente et relèvent la pointe de pied au-dessus des racines."],
-      ["Moyen fessier, fibulaires", ["moyen_fessier", "fibulaire_long"], "T", "Verrouillent le bassin et protègent la cheville contre l'entorse en dévers."]
-    ],
-    regl: [
-      "Serrer le laçage au cou-de-pied pour éviter que les orteils ne butent à l'avant en descente.",
-      "Régler les bâtons légèrement plus courts en montée, plus longs ou rangés en descente technique."
-    ],
-    fais: [
-      "Multiplier les appuis courts et légers en descente en gardant les genoux souples au-dessus des pieds.",
-      "Alterner marche active mains sur les cuisses et course dès que la pente dépasse 12 à 15 %."
-    ],
-    evite: [
-      "Descendre à grandes enjambées jambes raides : pic de cisaillement rotulien, tension de la bandelette ilio-tibiale et casse musculaire du quadriceps.",
-      "Attaquer un gros dénivelé négatif sans entraînement excentrique progressif préalable."
-    ],
-    variantes: [
-      ["Avec bâtons en montée", "Décharge 15 à 20 % de l'effort des quadriceps vers le grand dorsal et les triceps."],
-      ["Montée sèche", "Développe le moteur cardio et les fessiers avec très peu de stress articulaire au genou."]
-    ],
-    alt: ["fente_arriere_halteres", "marche_elastique_fessier"],
-    altRaison: {
-      fente_arriere_halteres: "Prépare la tolérance excentrique des quadriceps et fessiers aux descentes raides.",
-      marche_elastique_fessier: "Protège le genou contre l'essuie-glace sur les longues descentes techniques."
-    },
-    src: ["balsalobre2016", "aderem2015", "martin2021ankle"]
-  },
-  natation: {
-    n: "Natation, crawl", mat: "Endurance", ev: "B",
-    cue: "Faire rouler tout le buste, ancrer le coude haut, ne jamais croiser l'axe.",
-    r: [
-      ["Grand dorsal", ["grand_dorsal", "grand_rond"], "P", "Tire le corps par-dessus l'appui de la main dans l'eau."],
-      ["Pectoral", ["pec_stern"], "S", "Stabilise et amorce la prise d'appui sous l'eau."],
-      ["Épaule, coiffe", ["delt_ant", "delt_moy", "sus_epineux", "sous_epineux"], "S", "Guident le retour aérien et centrent la tête humérale à chaque coup de bras."],
-      ["Dentelé, abdos", ["dentele_anterieur", "droit_abdomen", "transverse"], "T", "Plaquent l'omoplate et maintiennent le corps horizontal à fleur d'eau."]
-    ],
-    regl: [
-      "Entrer la main dans l'eau dans le prolongement exact de l'épaule (à 11 h et 13 h), jamais au-delà de la ligne médiane du nez.",
-      "Respirer des deux côtés (tous les 3 ou 5 temps) pour équilibrer la rotation cervicale et le travail des deux épaules."
-    ],
-    fais: [
-      "Pivoter les hanches et les épaules de 45° autour de l'axe longitudinal pour dégager l'espace sous-acromial.",
-      "Garder un battement de jambes tonique issu des hanches pour éviter que le bassin ne coule."
-    ],
-    evite: [
-      "Multiplier les longueurs avec grandes plaquettes (paddles) sur une épaule fatiguée : bras de levier doublé sur le tendon du sus-épineux.",
-      "Entrer le pouce vers le bas en croisant devant la tête : pincement sous-acromial répété à chaque cycle."
-    ],
-    variantes: [
-      ["Respiration bilatérale (3 temps)", "Supprime l'asymétrie cervicale et répartit la charge sur les deux coiffes des rotateurs."],
-      ["Nage avec tuba frontal", "Permet de nager nuque parfaitement neutre en cas de raideur cervicale."]
-    ],
-    alt: ["face_pull", "pull_over_poulie"],
-    altRaison: {
-      face_pull: "Renforce la coiffe postérieure pour prévenir l'épaule du nageur.",
-      pull_over_poulie: "Reproduit l'extension d'épaule du crawl hors de l'eau."
-    },
-    src: ["natation2023", "has2023epaule"]
-  },
-  rando: {
-    n: "Randonnée avec sac", mat: "Endurance", ev: "B",
-    cue: "80 % du poids du sac sur la ceinture du bassin, presque rien sur les épaules.",
-    r: [
-      ["Quadriceps, fessiers", ["vaste_lateral", "vaste_medial", "grand_fessier"], "P", "Portent et déplacent la masse combinée du corps et du sac."],
-      ["Mollets", ["gastro_med", "gastro_lat", "soleaire"], "S", "Stabilisent la cheville et propulsent le pas sur plusieurs heures."],
-      ["Lombaires, trapèze", ["erecteurs", "trap_sup", "transverse"], "S", "Empêchent le tronc de plier sous le porte-à-faux arrière du sac."],
-      ["Moyen fessier", ["moyen_fessier"], "T", "Tient le bassin stable sous charge asymétrique à chaque franchissement."]
-    ],
-    regl: [
-      "Serrer d'abord fermement la ceinture ventrale sur les crêtes iliaques, puis régler les bretelles juste pour plaquer le sac au dos.",
-      "Placer les objets lourds (eau, réchaud) contre la colonne, au milieu du dos, jamais tout en bas ni loin derrière."
-    ],
-    fais: [
-      "Utiliser deux bâtons réglés à 90° de coude en descente pour soulager rotules et chevilles.",
-      "Desserrer légèrement la sangle pectorale en forte montée pour libérer l'expansion des côtes."
-    ],
-    evite: [
-      "Porter un sac lourd bretelles lâches sans ceinture de hanches : cisaille le trapèze supérieur, comprime le plexus brachial et creuse la nuque vers l'avant.",
-      "Enchaîner une longue descente raide jambes verrouillées avec sac lourd."
-    ],
-    variantes: [
-      ["Double bâton actif", "Répartit l'effort de stabilisation entre train inférieur, grand dorsal et triceps."],
-      ["Sac allégé (< 10–12 % du poids de corps)", "Divise fortement l'apparition des douleurs cervicales, lombaires et plantaires."]
-    ],
-    alt: ["fente_arriere_halteres", "pallof_press"],
-    altRaison: {
-      fente_arriere_halteres: "Prépare les genoux et les fessiers aux longues descentes chargées.",
-      pallof_press: "Renforce la ceinture anti-rotation sollicitée sous charge dorsale."
-    },
-    src: ["vanleeuwen2016", "blanpied2017"]
-  }
+  course: {n: "Course sur route", mat: "Endurance", ev: "B", src: ["balsalobre2016", "nielsen2014", "willy2019"], alt: ["marche_elastique_fessier", "mollets_assis"],
+    r: [["Mollets", ["gastro_med", "gastro_lat", "soleaire"], "P", "Le soléaire encaisse jusqu'à 6 à 8 fois le poids du corps à chaque appui."], ["Quadriceps", ["vaste_lateral", "vaste_medial", "vaste_intermediaire"], "P", "Freine l'écrasement à chaque réception de foulée."], ["Fessiers, ischios", ["grand_fessier", "bf_long", "semi_tendineux", "semi_membraneux"], "S", "Propulsent le bassin vers l'avant en fin d'appui."], ["Moyen fessier", ["moyen_fessier"], "T", "Tient le bassin horizontal sur un pied et empêche le genou de rentrer vers l'intérieur (prévention essuie-glace)."]],
+    variantes: [["Cadence +5 à +10 % (foulée plus courte)", "Diminue immédiatement la contrainte fémoro-patellaire et la traction du tenseur du fascia lata au genou externe."], ["Côte douce (2 à 4 %)", "Réduit le choc d'impact excentrique tout en recrutant davantage mollets et chaîne postérieure."]],
+    cons: {p: [["Pied", "se pose sous le bassin, pas loin devant"], ["Buste", "haut, regard loin"], ["Bras", "coudes pliés, épaules basses"], ["Rythme", "petits pas rapides, presque sans bruit"]], non: "grandes foulées talon loin devant", sent: "les mollets, puis les fessiers", autre: [["marche_elastique_fessier", "tient le bassin, soulage le genou"], ["mollets_assis", "mollets plus solides"]], ens: []},
+    dose: [["Allure", "pouvoir parler sans s'essouffler, 8 fois sur 10"], ["Avancer", "un peu plus chaque semaine, jamais le double"], ["Repos", "24 à 48 h après une grosse séance de jambes"]]},
+  trail: {n: "Trail et montée", mat: "Endurance", ev: "B", src: ["balsalobre2016", "aderem2015", "martin2021ankle"], alt: ["fente_arriere_halteres", "marche_elastique_fessier"],
+    r: [["Quadriceps", ["vaste_lateral", "vaste_medial", "vaste_intermediaire", "droit_femoral"], "P", "Freine le corps en s'allongeant à chaque pas de descente : source majeure de courbatures."], ["Fessiers", ["grand_fessier"], "P", "Hissent le centre de gravité dans les pentes raides."], ["Mollets, tibial antérieur", ["gastro_med", "gastro_lat", "soleaire", "tibial_anterieur"], "S", "Absorbent la pente et relèvent la pointe de pied au-dessus des racines."], ["Moyen fessier, fibulaires", ["moyen_fessier", "fibulaire_long"], "T", "Verrouillent le bassin et protègent la cheville contre l'entorse en dévers."]],
+    variantes: [["Avec bâtons en montée", "Décharge 15 à 20 % de l'effort des quadriceps vers le grand dorsal et les triceps."], ["Montée sèche", "Développe le moteur cardio et les fessiers avec très peu de stress articulaire au genou."]],
+    cons: {p: [["Lacets", "serrés au cou-de-pied"], ["Montée", "pousser dans les hanches, mains sur les cuisses"], ["Descente", "petits pas rapides, genoux souples"], ["Regard", "trois pas devant, pas sur les pieds"]], non: "grandes enjambées jambes raides en descente", sent: "les cuisses en descente, les fessiers en montée", autre: [["fente_arriere_halteres", "prépare les cuisses aux descentes"], ["marche_elastique_fessier", "protège l'extérieur du genou"]], ens: []},
+    dose: [["Allure", "marcher dès que la pente devient raide"], ["Avancer", "ajouter la descente peu à peu"], ["Repos", "24 à 48 h après une grosse séance de jambes"]]},
+  natation: {n: "Natation, crawl", mat: "Endurance", ev: "B", src: ["natation2023", "has2023epaule"], alt: ["face_pull", "pull_over_poulie"],
+    r: [["Grand dorsal", ["grand_dorsal", "grand_rond"], "P", "Tire le corps par-dessus l'appui de la main dans l'eau."], ["Pectoral", ["pec_stern"], "S", "Stabilise et amorce la prise d'appui sous l'eau."], ["Épaule, coiffe", ["delt_ant", "delt_moy", "sus_epineux", "sous_epineux"], "S", "Guident le retour aérien et centrent la tête humérale à chaque coup de bras."], ["Dentelé, abdos", ["dentele_anterieur", "droit_abdomen", "transverse"], "T", "Plaquent l'omoplate et maintiennent le corps horizontal à fleur d'eau."]],
+    variantes: [["Respiration bilatérale (3 temps)", "Supprime l'asymétrie cervicale et répartit la charge sur les deux coiffes des rotateurs."], ["Nage avec tuba frontal", "Permet de nager nuque parfaitement neutre en cas de raideur cervicale."]],
+    cons: {p: [["Main", "entre dans l'eau face à l'épaule"], ["Coude", "reste haut sous l'eau"], ["Buste", "roule d'un côté puis de l'autre"], ["Tête", "regard vers le fond, nuque longue"], ["Souffle", "à droite et à gauche, tous les 3 bras"]], non: "main qui croise devant la tête", sent: "le dos, sous les bras", autre: [["face_pull", "renforce l'arrière de l'épaule"], ["pull_over_poulie", "le même geste, hors de l'eau"]], ens: []},
+    dose: [["Allure", "garder le même geste jusqu'au bout"], ["Avancer", "quelques longueurs de plus par semaine"], ["Repos", "s'arrêter quand l'épaule fatigue"]]},
+  rando: {n: "Randonnée avec sac", mat: "Endurance", ev: "B", src: ["vanleeuwen2016", "blanpied2017"], alt: ["fente_arriere_halteres", "pallof_press"],
+    r: [["Quadriceps, fessiers", ["vaste_lateral", "vaste_medial", "grand_fessier"], "P", "Portent et déplacent la masse combinée du corps et du sac."], ["Mollets", ["gastro_med", "gastro_lat", "soleaire"], "S", "Stabilisent la cheville et propulsent le pas sur plusieurs heures."], ["Lombaires, trapèze", ["erecteurs", "trap_sup", "transverse"], "S", "Empêchent le tronc de plier sous le porte-à-faux arrière du sac."], ["Moyen fessier", ["moyen_fessier"], "T", "Tient le bassin stable sous charge asymétrique à chaque franchissement."]],
+    variantes: [["Double bâton actif", "Répartit l'effort de stabilisation entre train inférieur, grand dorsal et triceps."], ["Sac allégé (< 10–12 % du poids de corps)", "Divise fortement l'apparition des douleurs cervicales, lombaires et plantaires."]],
+    cons: {p: [["Ceinture", "serrée sur les hanches : elle porte le sac"], ["Bretelles", "juste assez pour plaquer le sac"], ["Lourd", "contre le dos, au milieu du sac"], ["Bâtons", "coudes à angle droit"]], non: "tout le poids sur les épaules", sent: "les cuisses et les fessiers", autre: [["fente_arriere_halteres", "prépare les genoux aux descentes"], ["pallof_press", "ventre solide sous le sac"]], ens: []},
+    dose: [["Sac", "rester sous 12 % du poids du corps"], ["Avancer", "d'abord plus long, ensuite plus lourd"], ["Repos", "une pause avant que le pas devienne lourd"]]}
 };
 Object.keys(ENDU).forEach(function(k){
-  var e = ENDU[k], m = {};
-  e.id = k; e.cat = "Endurance";
-  e.r.forEach(function(r){ r[1].forEach(function(i){ if (!m[i]) m[i] = r[2]; }); });
-  e.m = m; e.hv = "cardio course endurance"; e.endu = 1;
+  var e = ENDU[k], m = {}; e.id = k; e.cat = "Endurance"; e.hv = "cardio course endurance"; e.endu = 1;
+  e.r.forEach(function(r){ r[1].forEach(function(i){ if (!m[i]) m[i] = r[2]; }); }); e.m = m;
 });
 A.ENDU = ENDU;
 
-/* Ensemble des exercices utilisés en Renforcement & Prévention (pour le filtre 1-tap sur #exos). */
-function renfoSet(){
-  var m = {};
-  if (A.RENFO){
-    (A.RENFO.fragilites || []).forEach(function(f){ f.phases.forEach(function(ph){ ph.exos.forEach(function(x){ m[x.id] = 1; }); }); });
-    (A.RENFO.sports || []).forEach(function(s){ s.routine_15min.forEach(function(x){ m[x.id] = 1; }); });
-  }
-  return m;
-}
-
 function trouver(id){ return A.EXOS[id] || ENDU[id]; }
-function est2D(e){ return !e || !!e.endu || !!e.hors3d || !A.GESTES[e.id]; }
-function groupe1(e){ for (var i = 0; i < e.r[0][1].length; i++){ var g = U.groupeDe[e.r[0][1][i]]; if (g) return g; } return "autre"; }
-function serieCourt(S){ return S[0][0].replace(" à ", "–") + " × " + S[1][0].replace(" à ", "–"); }
-function couperNom(n){ var i = n.indexOf(", "); return i < 0 ? [n, ""] : [n.slice(0, i), n.slice(i + 2)]; }
+function est2D(e){ return !!e.endu || !!e.hors3d || !A.GESTES[e.id]; }
+function groupe1(e){ for (var i = 0; i < e.r[0][1].length; i++){ var g = U.groupeDe[e.r[0][1][i]]; if (g) return g; } return "pecs"; }
+function maj1(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+/* Le nom court, unique, puis la précision : ["Développé haltères", "Haltères"]. */
+A.nomExo = function(e){ var n = decouper(e), c = consigne(e); return [c && c.court || n[0], n[1]]; };
+function decouper(e){ var i = e.n.indexOf(", "), n = i < 0 ? [e.n, ""] : [e.n.slice(0, i), e.n.slice(i + 2)], p = /^(.+?) \(([^)]+)\)$/.exec(n[0]); if (p && !n[1]) n = [p[1], p[2]]; return [n[0], n[1] ? maj1(n[1]) : e.mat === "Endurance" ? "Cardio" : e.mat]; }
+function consigne(e){ return e.cons || A.CONSIGNES && A.CONSIGNES[e.id] || null; }
 
-/* La ligne d'agenda pure : repères du profil actif, zéro suivi de carnet. */
-A.ligneExo = function(e, o){
-  o = o || {};
-  var c = couperNom(e.n), S = e.endu ? null : (A.Seance ? A.Seance.reperesExo(e) : null), d = c[1] || (e.uni ? e.mat + ", un côté" : e.mat);
-  var vis = est2D(e) ? '<span class="fx-badge-2d" aria-hidden="true">' + (e.endu ? "Cardio" : "Fiche 2D") + "</span>" : '<i class="geste" data-b="img/gestes/' + e.id + U.suf() + '.webp" aria-hidden="true"></i>';
-  return '<a class="ag" href="#exo-' + U.lien(e.id) + '" data-id="' + e.id + '"><span class="vn" aria-hidden="true"><b>' + ("0" + (o.num || 1)).slice(-2) + '</b></span><i class="fil"></i><span class="ag-t"><small class="pt">' + esc(e.r[0][0]) + "</small><b>" + esc(c[0]) + "</b><small>" + esc(d.charAt(0).toUpperCase() + d.slice(1)) + (S ? ', <span class="nb">' + esc(serieCourt(S)) + "</span>" : "") + "</small></span>" + vis + "</a>";
+/* Les trois dernières fiches vues, la plus récente d'abord : « Reprendre ». */
+A.vus = function(){ return (U.P.vus || []).map(trouver).filter(Boolean); };
+function voir(e){ U.garder("vus", [e.id].concat((U.P.vus || []).filter(function(x){ return x !== e.id; })).slice(0, 3)); }
+
+/* Recherche d'un exercice : le nom exact d'abord, puis le nom usuel, puis le muscle. o : {flou, syn, brut} ; rend [{e, s}] sur 100. */
+A.chercherExos = function(q, o){
+  o = o || {}; function M(t){ return U.plat(t || "").split(/[^a-z0-9]+/).filter(Boolean); }
+  function s1(w){ return w.length > 3 && /[sx]$/.test(w) ? w.slice(0, -1) : w; }
+  function k(T, w){ for (var i = 0; i < T.length; i++) if (T[i].indexOf(w) === 0 || o.flou && A.proche(w, T[i])) return i; return -1; }
+  var W = M(q).map(s1), but = W.join(" ");
+  return U.EX.concat(Object.keys(ENDU).map(function(id){ return ENDU[id]; })).map(function(e){
+    var c = consigne(e), tete = M(decouper(e)[0]).map(s1), n = M(e.n + " " + (c && c.court || "")), v = M((e.hv || "") + " " + e.mat + " " + (o.syn && o.syn[e.id] || "")), g = U.G[groupe1(e)], m = M(e.r[0][0] + " " + (g ? g.n : "")), s = 0;
+    for (var i = 0; i < W.length; i++){ var x = k(n, W[i]), p = x === 0 ? 10 : x > 0 ? 8 : k(v, W[i]) >= 0 ? 6 : k(m, W[i]) >= 0 ? 3 : 0; if (!p) return null; s += p; }
+    s = 44 + 2.4 * s / W.length; var t = tete.join(" "), sy = M(o.syn && o.syn[e.id]).join(" ");
+    if (c && c.court && M(c.court).map(s1).join(" ") === but) s += 36; else if (t === but) s += 30; else if (sy.indexOf(but) >= 0 && but.length > 1) s += 14; else if (t.indexOf(but) === 0) s += 6;
+    return {e: e, s: s - n.length * .5 - (e.hors3d || e.endu ? 5 : 0) + (e.moi ? 1.5 : 0) + (U.estFav(e.id) ? 2 : 0)};
+  }).filter(Boolean).sort(function(a, b){ return b.s - a.s; });
 };
 
-var ioi = window.IntersectionObserver ? new IntersectionObserver(function(l){ l.forEach(function(q){ if (q.isIntersecting){ peindreG(q.target); ioi.unobserve(q.target); } }); }, {rootMargin: "600px 0px"}) : null;
-function peindreG(g){ if (g && g.dataset && g.dataset.b){ g.style.backgroundImage = "url(" + g.dataset.b + ")"; delete g.dataset.b; } }
-A.imagesExo = function(r){ U.$$(".geste[data-b]", r).forEach(function(g){ if (ioi) ioi.observe(g); else peindreG(g); }); };
-A.tuileExo = function(e){
-  if (est2D(e)) return '<a class="tu" href="#exo-' + U.lien(e.id) + '"><span class="fx-badge-2d">' + (e.endu ? "Cardio" : "Variante 2D") + "</span><b>" + esc(e.n) + "</b></a>";
-  return '<a class="tu" href="#exo-' + U.lien(e.id) + '">' + U.geste(e.id) + "<b>" + esc(e.n) + "</b></a>";
-};
-
-/* Recherche instantanée dans les 80 exercices et les 4 activités cardio. */
-A.chercherExos = function(q){
-  function M(t){ return U.plat(t).split(/[^a-z0-9]+/).filter(Boolean); }
-  function k(T, w){ return T.map(function(x){ return x.indexOf(w) === 0; }).indexOf(true); }
-  var mots = M(q), TOUT = U.EX.concat(Object.keys(ENDU).map(function(id){ return ENDU[id]; }));
-  return TOUT.map(function(e){
-    var n = M(e.n), v = M((e.hv || "") + " " + e.mat), m1 = M(e.r[0][0] + " " + e.r[0][1].map(function(i){ return (U.M[i] ? U.M[i].fr + " " + (U.M[i].al || []).join(" ") : ""); }).join(" ") + " " + (U.G[groupe1(e)] || {n: ""}).n), m2 = M(e.r.slice(1).map(function(r){ return r[2] === "T" ? "" : r[0]; }).join(" ")), s = 0;
-    var ok = mots.every(function(w){ var i = k(n, w), p = i === 0 ? 9 : i > 0 ? 7 : k(v, w) >= 0 ? 5 : k(m1, w) >= 0 ? 4 : k(m2, w) >= 0 ? 1.5 : 0; s += p; return p; });
-    return ok ? {e: e, s: s + (U.estFav(e.id) ? 1 : 0)} : null;
-  }).filter(Boolean).sort(function(a, b){ return b.s - a.s; }).map(function(x){ return x.e; });
-};
-
+/* ---------- Une ligne : le nom, la précision, le geste au bout ---------- */
+var ioi = window.IntersectionObserver ? new IntersectionObserver(function(l){ l.forEach(function(q){ if (q.isIntersecting){ peindreG(q.target); ioi.unobserve(q.target); } }); }, {rootMargin: "400px 0px"}) : null;
+function peindreG(g){ if (g.dataset.b){ g.style.backgroundImage = "url(" + g.dataset.b + ")"; delete g.dataset.b; } }
+function images(r){ U.$$(".geste[data-b]", r).forEach(function(g){ if (ioi) ioi.observe(g); else peindreG(g); }); }
+function vignette(e){ return est2D(e) ? "" : '<i class="geste" data-b="img/gestes/' + e.id + U.suf() + '.webp" aria-hidden="true"></i>'; }
+function ligne(e, sous){ var n = A.nomExo(e); return '<a class="lx" href="#exo-' + U.lien(e.id) + '" data-id="' + e.id + '"><span><b>' + esc(n[0]) + "</b><small>" + esc(sous || n[1]) + "</small></span>" + vignette(e) + "</a>"; }
+A.ligneExo = ligne; A.imagesExo = images;
+A.tuileExo = function(e){ return '<a class="tu" href="#exo-' + U.lien(e.id) + '">' + (est2D(e) ? "" : U.geste(e.id)) + "<b>" + esc(A.nomExo(e)[0]) + "</b></a>"; };
 /* Appui long : le geste joue dans la ligne. */
 document.addEventListener("pointerdown", function(ev){
-  var a = ev.target.closest(".ag, .tu"); if (!a) return;
-  var g = U.$(".geste", a); if (!g) return;
+  var a = ev.target.closest(".lx, .tu"), g = a && U.$(".geste", a); if (!g) return;
   var t = setTimeout(function(){ g.classList.add("joue"); }, 260), f = function(){ clearTimeout(t); setTimeout(function(){ g.classList.remove("joue"); }, 200); document.removeEventListener("pointerup", f); document.removeEventListener("pointercancel", f); };
   document.addEventListener("pointerup", f); document.addEventListener("pointercancel", f);
 });
 
-/* ---------- Exos : répertoire rapide par muscle + filtre instantané + 4 profils 1-tap ---------- */
-var mem = {qui: "tout", mat: "", id: "", q: ""};
-var MAT = {"Poulie": "À la poulie", "Machine": "Sur machine", "Haltères": "Aux haltères", "Barre": "À la barre", "Poids du corps": "Au poids du corps", "Élastique": "À l'élastique"};
-function famille(m){ return /poulie/i.test(m) ? "Poulie" : /halt/i.test(m) ? "Haltères" : /machine|presse|guid|smith/i.test(m) ? "Machine" : /^barre/i.test(m) ? "Barre" : /elast/i.test(m) ? "Élastique" : /endurance/i.test(m) ? "Dehors" : "Poids du corps"; }
-A.listeExos = [];
-
-function carteMuscles(host, e, focusIds){
-  host.innerHTML = '<div class="fx-carte2d"></div>';
-  var z = host.firstChild, et = {};
-  Object.keys(e.m || {}).forEach(function(m){
-    if (focusIds){ if (focusIds.indexOf(m) >= 0) et[m] = 1; }
-    else et[m] = e.m[m] === "P" ? 1 : e.m[m] === "S" ? .45 : .2;
-  });
-  var K = ["face", "dos"].map(function(v){ var c = U.Carte(z, {vue: v}); c.allumer(et); return c; });
-  return {
-    seul: function(ids){
-      var et2 = {};
-      Object.keys(e.m || {}).forEach(function(m){
-        if (ids){ if (ids.indexOf(m) >= 0) et2[m] = 1; }
-        else et2[m] = e.m[m] === "P" ? 1 : e.m[m] === "S" ? .45 : .2;
-      });
-      K.forEach(function(c){ c.allumer(et2); });
-    }
-  };
+/* Le corps de face et de dos, muscles allumés : à la place de la figure animée quand il n'y a pas de geste dessiné. */
+function carteMuscles(host, e){
+  host.innerHTML = '<div class="fx-carte2d"></div>'; var K = ["face", "dos"].map(function(v){ return U.Carte(host.firstChild, {vue: v}); });
+  function seul(ids){ var et = {}; if (ids) ids.forEach(function(m){ et[m] = 1; }); else Object.keys(e.m || {}).forEach(function(m){ et[m] = e.m[m] === "P" ? 1 : e.m[m] === "S" ? .45 : .2; }); K.forEach(function(c){ c.allumer(et); }); }
+  seul(null); return {seul: seul};
 }
 
-A.PageExos = function(h){
-  var RSET = renfoSet();
-  h.innerHTML = '<h1 class="cache">Exos</h1>' +
-    '<div class="ex-h" data-x="phrase">' +
-      '<div class="ex-qbar"><input type="search" class="ex-q" placeholder="Exo, muscle, machine…" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(mem.q) + '"><button type="button" class="ex-qx" aria-label="Effacer le filtre"' + (mem.q ? "" : " hidden") + '>×</button></div>' +
-      '<div class="ex-fbar"><div class="mots ex-sc" role="tablist" aria-label="Filtre de liste">' +
-        '<button type="button" role="tab" data-qui="tout">Tous</button>' +
-        '<button type="button" role="tab" data-qui="renfo">Renforcement</button>' +
-        '<button type="button" role="tab" data-qui="moi">Favoris</button>' +
-      '</div><button type="button" class="dep" data-k="mat" aria-haspopup="listbox"></button></div>' +
-      '<div class="mots ex-prf" role="tablist" aria-label="Profil d\'entraînement">' +
-        (A.Seance ? A.Seance.ORDRE_P.map(function(pid){ var p = A.Seance.PROFILS[pid]; return '<button type="button" role="tab" data-prof="' + pid + '" title="' + esc(p.n) + '">' + esc(p.court) + "</button>"; }).join("") : "") +
-      '</div>' +
-    '</div>' +
-    '<nav class="ex-pl" aria-label="Muscles" data-x="groupes-ex"></nav>' +
-    '<div class="p-exos" data-x="liste"></div>' +
-    '<div class="ex-gr" aria-hidden="true"></div>';
+/* ---------- Exos : un muscle à la fois, choisi en bas sous le pouce ---------- */
+var mem = {s: null, mat: "", repris: false};
+var MAT = ["Machine", "Poulie", "Haltères", "Barre", "Poids du corps", "Élastique"];
+function famille(m){ return /poulie/i.test(m) ? "Poulie" : /halt/i.test(m) ? "Haltères" : /machine|presse|guid|smith/i.test(m) ? "Machine" : /^barre( ez)?$/i.test(m) ? "Barre" : /elast|élast/i.test(m) ? "Élastique" : "Poids du corps"; }
+function groupes(){ return (U.favoris().some(trouver) ? [{id: "gardes", n: "Gardés", s: []}] : []).concat(U.GR, U.P.sport === "endurance" ? [{id: "cardio", n: "Cardio", s: []}] : []); }
+A.listeDe = function(){ var v = A.vus()[0]; return "exos-" + (v ? v.endu ? "cardio" : groupe1(v) : U.P.groupe); };
 
-  var ro = U.$(".p-exos", h), pl = U.$(".ex-pl", h), gr = U.$(".ex-gr", h), qi = U.$(".ex-q", h), qx = U.$(".ex-qx", h);
-  var L = [], S = [], R = [], ici = null, sec = null, raf = 0, survol = null, exLec = null, grId = "";
+A.PageExos = function(h, arg){
+  var G = groupes(), k = 0, sens = 0, exLec = null, grId = "", minuteur = 0;
+  function rang(id){ for (var i = 0; i < G.length; i++) if (G[i].id === id) return i; return -1; }
+  function viser(a){ k = Math.max(0, rang(a) >= 0 ? rang(a) : rang(U.P.groupe) >= 0 ? rang(U.P.groupe) : rang("pecs")); }
+  viser(arg);
+  h.innerHTML = '<div class="ex"><h1 class="cache"></h1><nav class="ex-m" aria-label="Muscles"></nav><div class="ex-c"><div class="ex-t mots" data-x="parties"></div><div class="ex-r"></div><div class="ex-l" data-x="liste"></div></div>' +
+    '<div class="ex-s" data-x="muscle"><div class="ex-g"></div><button type="button" class="dep ex-k" aria-haspopup="listbox"></button></div><div class="ex-gr" aria-hidden="true"></div></div>';
+  var l = U.$(".ex-l", h), t = U.$(".ex-t", h), g = U.$(".ex-g", h), mt = U.$(".ex-k", h), nav = U.$(".ex-m", h), gr = U.$(".ex-gr", h), rp = U.$(".ex-r", h);
 
-  function base(sans){
-    var X = mem.q.trim() ? A.chercherExos(mem.q.trim()) : U.EX.concat(U.P.sport === "endurance" ? Object.keys(ENDU).map(function(k){ return ENDU[k]; }) : []);
-    if (sans !== "qui"){
-      if (mem.qui === "moi") X = X.filter(function(e){ return U.estFav(e.id) || e.endu; });
-      else if (mem.qui === "renfo") X = X.filter(function(e){ return RSET[e.id]; });
-    }
-    if (sans !== "mat" && mem.mat) X = X.filter(function(e){ return famille(e.mat) === mem.mat; });
-    return X;
+  function exos(id, s){
+    if (id === "cardio") return Object.keys(ENDU).map(trouver); if (id === "gardes") return U.favoris().map(trouver).filter(Boolean);
+    var q = U.G[id]; return U.exosPour(s == null || !q.s[s] ? q.ids : q.s[s][1]).un.map(function(x){ return x.e; });
   }
-  function gn(id){ return id === "endu" ? "Endurance" : U.G[id] ? U.G[id].n : "Autres"; }
-
   function rendre(){
-    var par = {}, profId = U.P.profil || "volume", B = base();
-    L = [];
-    if (mem.q.trim()){
-      if (B.length) L = [{g: "res", n: "Résultats", l: B}];
-    } else {
-      B.forEach(function(e){ var g = e.endu ? "endu" : groupe1(e); (par[g] = par[g] || []).push(e); });
-      U.GR.map(function(g){ return g.id; }).concat("autre", "endu").forEach(function(g){ if (par[g]) L.push({g: g, n: gn(g), l: par[g]}); });
-    }
-    A.listeExos = [].concat.apply([], L.map(function(x){ return x.l.map(function(e){ return e.id; }); }));
-    ici = sec = null;
-    U.$$(".ex-sc button", h).forEach(function(b){ b.setAttribute("aria-selected", b.dataset.qui === mem.qui ? "true" : "false"); });
-    U.$$(".ex-prf button", h).forEach(function(b){ b.setAttribute("aria-selected", b.dataset.prof === profId ? "true" : "false"); });
-    U.$('[data-k="mat"]', h).textContent = MAT[mem.mat] || "Tout le matériel";
-    qx.hidden = !mem.q;
-
-    ro.innerHTML = L.length ? L.map(function(x, i){
-      return '<section class="gx" data-i="' + i + '"><h2 class="gx-t"><button type="button" class="' + (L.length > 1 ? "dep-g" : "") + '" aria-label="' + esc(x.n) + ', choisir un autre muscle"><span>' + esc(x.n) + "</span><small>" + x.l.length + (x.l.length > 1 ? " exos" : " exo") + "</small></button></h2>" +
-        x.l.map(function(e, k){ return A.ligneExo(e, {num: k + 1}); }).join("") + "</section>";
-    }).join("") : '<p class="vide">Aucun exo avec ces filtres. Effacer la recherche ou élargir le matériel.</p>';
-
-    pl.innerHTML = L.length > 1 ? L.map(function(x, i){ return '<button type="button" data-i="' + i + '">' + esc(x.n) + "</button>"; }).join("") : "";
-    S = U.$$(".gx", ro); R = U.$$(".ag", ro); A.imagesExo(ro); if (A.G && A.G.voir) A.G.voir(ro); suivre();
+    var o = G[k], T = exos(o.id, mem.s), L = mem.mat ? T.filter(function(e){ return famille(e.mat) === mem.mat; }) : T, plus = o.s.length > 1;
+    U.garder("groupe", o.id); U.$("h1", h).textContent = "Exos : " + o.n;
+    t.innerHTML = plus ? ['<button type="button" data-s="" aria-pressed="' + (mem.s == null) + '">Tout</button>'].concat(o.s.map(function(x, i){ return '<button type="button" data-s="' + i + '" aria-pressed="' + (mem.s === i) + '">' + esc(x[0]) + "</button>"; })).join("") : "";
+    po.v.innerHTML = "<b>" + esc(o.n) + "</b> <small>" + L.length + "</small>"; po.el.setAttribute("aria-label", "Muscle : " + o.n + ", " + L.length + (L.length > 1 ? " exercices" : " exercice") + ". Entrée : choisir dans la liste"); mt.textContent = mem.mat || "Tout matériel";
+    nav.innerHTML = G.map(function(x, i){ return '<button type="button" data-g="' + i + '"' + (i === k ? ' aria-current="true"' : "") + ">" + esc(x.n) + "</button>"; }).join("");
+    l.innerHTML = L.map(function(e){ return ligne(e); }).join("") || '<p class="vide">Rien avec ce matériel. <button type="button" class="ex-0">Voir tout le matériel</button></p>'; images(l);
+    if (!U.calme() && sens && l.animate){ po.v.firstChild.animate([{opacity: 0, transform: "translateX(" + 22 * sens + "px)"}, {opacity: 1, transform: "none"}], {duration: 180, easing: "ease-out"}); l.animate([{opacity: .2}, {opacity: 1}], {duration: 180}); } sens = 0;
+    if (L.length) montrer(L[0]);
   }
+  function ecrire(i){ i = (i + G.length) % G.length; if (i === k) return; sens = i > k ? 1 : -1; if (Math.abs(i - k) === G.length - 1) sens = -sens; k = i; mem.s = null; rendre(); scrollTo(0, 0); var a = "exos-" + G[k].id; try { history.replaceState(null, "", "#" + a); A.icih(a); } catch (e){} }
+  /* Le nom du muscle se maintient et se glisse ; le toucher ouvre les 12 muscles. */
+  var x0 = 0, dx = 0; g.addEventListener("pointerdown", function(e){ x0 = e.clientX; dx = 0; }); g.addEventListener("pointermove", function(e){ if (e.buttons || e.pointerType === "touch") dx = Math.max(dx, Math.abs(e.clientX - x0)); });
+  var po = A.Curseur.poignee(g, {c: "mot", nom: "Muscle", lire: function(){ return k; }, ecrire: ecrire, px: 64, prec: "Muscle précédent", suiv: "Muscle suivant"});
+  po.el.addEventListener("click", function(e){ if (!e.target.closest(".rg-fl") && dx <= 8) A.vers("muscles"); }); po.el.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target === po.el) A.vers("muscles"); });
+  h.addEventListener("click", function(ev){
+    var b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.s != null){ mem.s = b.dataset.s === "" ? null : +b.dataset.s; rendre(); scrollTo(0, 0); var bs = U.$$("button", t), on = bs[mem.s == null ? 0 : mem.s + 1]; if (on) on.focus({preventScroll: true}); }
+    else if (b.dataset.g != null) ecrire(+b.dataset.g);
+    else if (b.classList.contains("ex-0")){ mem.mat = ""; rendre(); }
+    else if (b === mt){ var T = exos(G[k].id, mem.s); U.deplier(b, [{t: "Tout matériel", s: T.length, v: "", actif: !mem.mat}].concat(MAT.map(function(v){ return {t: v, s: T.filter(function(e){ return famille(e.mat) === v; }).length, v: v, actif: mem.mat === v}; }).filter(function(c){ return c.s; })), function(c){ mem.mat = c.v; rendre(); scrollTo(0, 0); }); }
+  });
+  /* À l'ouverture du site : reprendre la dernière fiche en un toucher. */
+  var der = A.vus()[0]; if (!mem.repris && der) rp.innerHTML = '<a href="#exo-' + U.lien(der.id) + '"><small>Reprendre</small><b>' + esc(A.nomExo(der)[0]) + "</b></a>"; mem.repris = true;
 
-  /* Sur ordinateur : rendu WebGL2 natif pleine définition ou carte 2D pour les variantes hors-3D. */
+  /* Sur ordinateur, la ligne survolée joue en grand à droite. */
   function montrer(e){
-    if (U.tel() || !e || grId === e.id) return;
-    grId = e.id;
-    if (est2D(e)){
-      if (exLec){ exLec.detruire(); exLec = null; }
-      gr.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center"></div>';
-      carteMuscles(gr.firstChild, e);
-      return;
-    }
-    if (A.Scene && A.Scene.possible()){
-      if (exLec){ exLec.vers(e.id, e); return; }
-      gr.innerHTML = '<div class="stage" style="height:100%"></div>';
-      exLec = A.Scene.Lecteur(gr.firstChild, e.id, {ex: e, haut: 60, bas: 60});
-      return;
-    }
-    gr.innerHTML = '<i class="geste" data-id="' + e.id + '" style="background-image:url(img/gestes/' + e.id + U.suf() + '.webp)"></i>';
+    if (U.tel() || !e || grId === e.id) return; grId = e.id;
+    if (est2D(e)){ if (exLec){ exLec.detruire(); exLec = null; } gr.innerHTML = "<div></div>"; carteMuscles(gr.firstChild, e); return; }
+    if (A.Scene.possible()){ if (exLec){ exLec.vers(e.id, e); return; } gr.innerHTML = '<div class="stage"></div>'; exLec = A.Scene.Lecteur(gr.firstChild, e.id, {ex: e, haut: 60, bas: 60}); return; }
+    gr.innerHTML = U.geste(e.id, "joue");
+  }
+  l.addEventListener("pointerover", function(e){ var a = e.pointerType === "mouse" && e.target.closest(".lx"); if (!a) return; clearTimeout(minuteur); minuteur = setTimeout(function(){ montrer(trouver(a.dataset.id)); }, 120); });
+  l.addEventListener("focusin", function(e){ var a = e.target.closest(".lx"); if (a) montrer(trouver(a.dataset.id)); });
+  rendre();
+  return {aller: function(a){ viser(a); mem.s = null; rendre(); scrollTo(0, 0); }, detruire: function(){ clearTimeout(minuteur); if (exLec) exLec.detruire(); }};
+};
+
+/* ---------- Muscles : le corps et les 12 noms ; toucher l'un ou l'autre ouvre ses exercices ---------- */
+A.PageMuscles = function(h){
+  h.innerHTML = '<div class="pm"><h1 class="cache">Choisir un muscle</h1><div class="pm-c" data-x="carte"></div><ul class="pm-l" data-x="noms-g">' + U.GR.map(function(g){ return '<li><a href="#exos-' + g.id + '" data-g="' + g.id + '"' + (g.id === U.P.groupe ? ' aria-current="true"' : "") + ">" + esc(g.n) + "</a></li>"; }).join("") + "</ul></div>";
+  var K = ["face", "dos"].map(function(v){ return U.Carte(U.$(".pm-c", h), {vue: v, toucher: function(id){ var g = U.groupeDe[id]; if (g){ allumer(g); setTimeout(function(){ prendre(g); }, 200); } }}); });
+  function allumer(g){ var et = {}; if (U.G[g]) U.G[g].ids.forEach(function(i){ et[i] = 1; }); K.forEach(function(c){ c.allumer(et); }); U.$$("[data-g]", h).forEach(function(a){ a.classList.toggle("on", a.dataset.g === g); }); }
+  function prendre(g){ mem.s = null; A.vers("exos-" + g, true); }
+  var ul = U.$(".pm-l", h);
+  ["pointerdown", "pointerover", "focusin"].forEach(function(n){ ul.addEventListener(n, function(e){ var a = e.target.closest("a"); if (a && (n !== "pointerover" || e.pointerType === "mouse")) allumer(a.dataset.g); }); });
+  ul.addEventListener("click", function(e){ var a = e.target.closest("a"); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); prendre(a.dataset.g); });
+  allumer(U.G[U.P.groupe] ? U.P.groupe : "pecs"); return {detruire: function(){}};
+};
+
+/* L'endroit d'une douleur → les muscles à rougir sur la figure. */
+var FL = ["flechisseurs_doigts", "flechisseur_radial_carpe", "flechisseur_ulnaire_carpe"], EX = ["extenseurs_radiaux_carpe", "extenseur_doigts", "extenseur_ulnaire_carpe", "brachio_radial"], QU = ["vaste_lateral", "vaste_medial", "vaste_intermediaire", "droit_femoral"], MO = ["gastro_med", "gastro_lat", "soleaire"], TR = ["triceps_long", "triceps_lat", "triceps_med"], AD = ["long_adducteur", "court_adducteur", "grand_adducteur", "gracile", "pectine"];
+var LIEU = {nuque: ["trap_sup", "splenius", "elevateur_scapula"], trapeze: ["trap_sup"], haut_dos: ["trap_moyen", "rhomboides"], epaule_avant: ["delt_ant"], epaule_cote: ["delt_moy"], epaule_arriere: ["delt_post"], pectoral: ["pec_clav", "pec_stern", "pec_abd"], cotes: ["oblique_externe", "dentele_anterieur"], biceps: ["biceps_long", "biceps_court"], triceps: TR, coude_int: FL, coude_ext: EX, coude_arriere: TR, avant_bras: FL.concat(EX), poignet: FL.concat(EX), main: FL.concat(EX), abdomen: ["droit_abdomen"], aine: AD, bas_dos: ["erecteurs", "multifides"], hanche_cote: ["moyen_fessier"], fesse: ["grand_fessier"], cuisse_avant: QU, cuisse_int: AD, cuisse_arriere: ["bf_long", "bf_court", "semi_tendineux", "semi_membraneux"], genou_avant: QU, tibia: ["tibial_anterieur"], mollet: MO, achille: MO};
+
+/* ---------- La fiche : la figure reste, seul le bas change ---------- */
+var VOLETS = {placer: "Se placer", combien: "Combien", mal: "Mal", autre: "Autre exercice"};
+A.PageExo = function(h, arg){
+  var p = (arg || "").split("/"), e = trouver(p[0]), v = VOLETS[p[1]] ? p[1] : "placer";
+  if (!e){ setTimeout(function(){ A.vers("exos", true); }); return null; }
+  var plat = est2D(e), J = null, C2 = null, vol = null, seul = -1, joue = false, ph = 0, anim = 0, mort = false;
+  h.innerHTML = '<article class="fx' + (plat ? " plat" : "") + '"><div class="fx-g" data-x="geste">' + (plat ? '<div class="stage-2d"></div>' : '<div class="stage"></div><div class="fx-gl" role="slider" tabindex="0" aria-label="Le geste : glisser pour avancer, toucher pour arrêter ou lancer" aria-valuemin="0" aria-valuemax="100"></div><span class="jp" aria-hidden="true"><i></i><i></i></span>') +
+    '<button type="button" class="fx-k" data-x="garder"></button><i class="fx-p" aria-hidden="true"><i></i></i></div><div class="fx-d"><header class="fx-n" data-x="nom-exo"><h1></h1><p></p></header><section class="fx-v" aria-live="off"></section></div></article>';
+  var st = U.$(".stage", h), d = U.$(".fx-v", h), gl = U.$(".fx-gl", h), fil = U.$(".fx-p i", h), bj = U.$(".jp", h), bk = U.$(".fx-k", h);
+
+  /* ---------- la figure ---------- */
+  function trace(t){ ph = t; fil.style.transform = "scaleX(" + t.toFixed(3) + ")"; if (gl) gl.setAttribute("aria-valuenow", Math.round(t * 100)); }
+  function jouer(x){ if (!J) return; cancelAnimationFrame(anim); joue = J.jouer(x); bj.classList.toggle("lit", joue); if (joue) lache(); }
+  function lache(){ U.$$('.cs [aria-pressed="true"]', d).forEach(function(b){ b.setAttribute("aria-pressed", "false"); }); }
+  function poser(t){ if (!J) return; joue = false; bj.classList.remove("lit"); t = Math.max(0, Math.min(1, t)); J.a(t); trace(t); }
+  /* Aller doucement jusqu'à un moment du geste (0 : début, 1 : fin de l'effort). */
+  function phase(t){ if (!J) return; cancelAnimationFrame(anim); if (U.calme()){ poser(t); return; } var t0 = ph, d0 = performance.now(); (function f(n){ if (mort) return; var q = Math.min(1, Math.max(0, (n - d0) / 420)); poser(t0 + (t - t0) * A.Scene.adou(q)); if (q < 1) anim = requestAnimationFrame(f); })(d0); }
+  function isoler(ids){ if (J) J.seul(ids); else if (C2) C2.seul(ids); }
+  if (gl){
+    var g = null;
+    gl.addEventListener("pointerdown", function(ev){ if (ev.button) return; g = {x: ev.clientX, t: ph, ok: false}; });
+    gl.addEventListener("pointermove", function(ev){ if (!g) return; var dx = ev.clientX - g.x; if (!g.ok){ if (Math.abs(dx) < 6) return; g.ok = true; g.x = ev.clientX; dx = 0; g.t = ph; cancelAnimationFrame(anim); lache(); try { gl.setPointerCapture(ev.pointerId); } catch (x){} } poser(g.t + dx / Math.min(300, gl.clientWidth * .7)); });
+    gl.addEventListener("pointerup", function(){ if (g && !g.ok) jouer(); g = null; }); gl.addEventListener("pointercancel", function(){ g = null; });
+    gl.addEventListener("keydown", function(ev){ var q = {ArrowLeft: -.05, ArrowDown: -.05, ArrowRight: .05, ArrowUp: .05}[ev.key]; if (q){ ev.preventDefault(); lache(); poser(ph + q); } else if (ev.key === " " || ev.key === "Enter"){ ev.preventDefault(); jouer(); } });
   }
 
-  function suivre(){
-    raf = 0; if (!R.length) return;
-    var tel = U.tel(), y = innerHeight * (tel ? .44 : .46), b = null, d = 1e9;
-    R.forEach(function(r){ var q = r.getBoundingClientRect(), z = Math.abs((q.top + q.bottom) / 2 - y); if (z < d){ d = z; b = r; } });
-    if (scrollY < 40) b = R[0]; else if (scrollY > document.documentElement.scrollHeight - innerHeight - 30) b = R[R.length - 1];
-    if (b !== ici){ if (ici) eteindre(ici); ici = b; mem.id = b.dataset.id; allumer(b); montrer(trouver(b.dataset.id)); }
-    var c = b.closest(".gx");
-    if (c && c !== sec){ if (sec) sec.classList.remove("ici"); sec = c; c.classList.add("ici"); U.$$("button", pl).forEach(function(x){ x.classList.toggle("on", x.dataset.i === c.dataset.i); }); }
+  /* ---------- les volets ---------- */
+  function placer(){
+    var c = consigne(e), L = c ? c.p : (e.regl || []).slice(0, 2).map(function(x, i){ return [i ? "" : "Réglage", x]; }).concat((e.fais || []).slice(0, 2).map(function(x, i){ return [i ? "" : "Geste", x]; }));
+    if (!L.length) L = [["Geste", e.cue]]; var non = c ? c.non : (e.evite || [])[0];
+    d.innerHTML = '<ol class="cs" data-x="placer">' + L.map(function(x){ var tag = J && x[2] != null ? "button" : "div"; return "<li><" + tag + (tag === "button" ? ' type="button" aria-pressed="false" data-p="' + x[2] + '"' : "") + "><em>" + esc(x[0]) + "</em><span>" + esc(maj1(x[1])) + "</span></" + tag + "></li>"; }).join("") +
+      (non ? '<li class="non"><div><em>Non</em><span>' + esc(maj1(non)) + "</span></div></li>" : "") + "</ol>" + savoir();
   }
-  function allumer(r){ r.classList.add("lu"); var g = U.$(".geste", r); peindreG(g); if (g && U.tel()) g.classList.add("joue"); }
-  function eteindre(r){ r.classList.remove("lu"); var g = U.$(".geste", r); if (g) g.classList.remove("joue"); }
-  function defile(){ if (!raf) raf = requestAnimationFrame(suivre); }
-  function aller(i, net){ var s = S[i]; if (!s) return; scrollTo({top: Math.max(0, s.getBoundingClientRect().top + scrollY - (U.tel() ? parseFloat(getComputedStyle(ro).paddingTop) - 1 : 40)), behavior: net || U.calme() ? "auto" : "smooth"}); }
-
-  qi.addEventListener("input", function(){ mem.q = qi.value; mem.id = ""; rendre(); scrollTo(0, 0); });
-  qx.addEventListener("click", function(){ mem.q = ""; qi.value = ""; qi.focus(); rendre(); });
+  function savoir(){
+    var N = {P: ["1", "travaille en premier"], S: ["½", "vient en aide"], T: ["0", "stabilise"]};
+    return '<details class="plis sv" data-x="savoir"><summary>En savoir plus</summary>' +
+      '<h3>Muscles</h3><ol class="sv-m" data-x="rang">' + e.r.map(function(r, i){ return '<li><button type="button" data-r="' + i + '" aria-pressed="false"><em>' + N[r[2]][0] + "</em><span><b>" + esc(r[0]) + "</b><small>" + esc(r[3]) + "</small></span></button></li>"; }).join("") + '</ol><p class="petit">Ce que compte une série pour chaque muscle : 1 s\'il travaille en premier, ½ s\'il aide, 0 s\'il stabilise.</p>' +
+      (e.variantes && e.variantes.length ? '<h3>Variantes</h3><ul class="sv-l" data-x="variantes">' + e.variantes.map(function(x){ return "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("") + "</ul>" : "") +
+      (e.sci ? '<div data-x="science"><h3>Pourquoi</h3><p class="sv-t">' + e.sci.l.map(esc).join("</p><p class=\"sv-t\">") + "</p></div>" : "") +
+      U.preuve(e.ev || "B") + U.sources(e.src || []) + "</details>";
+  }
+  function combien(){
+    if (e.endu){ d.innerHTML = '<ol class="cs">' + e.dose.map(function(x){ return "<li><div><em>" + esc(x[0]) + "</em><span>" + esc(maj1(x[1])) + "</span></div></li>"; }).join("") + "</ol>"; return; }
+    if (A.Combien && A.Combien.monter) vol = A.Combien.monter(d, {exo: e}); else d.innerHTML = '<div class="lns"><a href="#methode">Séries, répétitions et repos</a></div>';
+  }
+  function mal(){
+    if (A.Mal && A.Mal.monter && !e.endu){ vol = A.Mal.monter(d, {exo: e, figure: {zone: function(z){ var L = LIEU[z] || /^genou/.test(z || "") && QU || []; isoler(plat && L.length || L.some(function(m){ return e.m[m]; }) ? L : null); }}}); return; }
+    var P = A.DOULEURS.filter(function(x){ return x.exos.indexOf(e.id) >= 0 && x.types.indexOf("courbature") < 0; }).sort(function(a, b){ return b.freq - a.freq; }).slice(0, 4);
+    d.innerHTML = '<div class="lns">' + P.map(function(x){ return '<a href="#douleur-' + U.lien(x.id) + '">' + esc(x.nom) + "</a>"; }).join("") + '<a href="#douleurs">Montrer où ça fait mal</a></div>';
+  }
+  function autre(){
+    var c = consigne(e), L = (c && c.autre || (e.alt || []).slice(0, 3).map(function(a){ return [a, ""]; })).filter(function(x){ return trouver(x[0]); }), E = (c && c.ens || []).filter(function(x){ return trouver(x[1]); });
+    d.innerHTML = '<h2 class="fx-t">' + (e.endu ? "Pour s'y préparer" : "Machine prise") + '</h2><div data-x="prise">' + L.map(function(x){ return ligne(trouver(x[0]), x[1] && maj1(x[1])); }).join("") + "</div>" + (c && c.libre ? '<p class="fx-l"><b>' + esc(c.libre[0]) + "</b> " + esc(c.libre[1]) + "</p>" : "") +
+      (E.length ? '<div class="fx-e" data-x="ensuite">' + E.map(function(x){ return '<a href="#exo-' + U.lien(x[1]) + '"><small>Ensuite : ' + esc(x[0].toLowerCase()) + "</small><b>" + esc(A.nomExo(trouver(x[1]))[0]) + "</b></a>"; }).join("") + "</div>" : ""); images(d);
+  }
+  function volet(n, sansTrace){
+    if (vol && vol.detruire) vol.detruire(); vol = null; seul = -1; v = n; isoler(null); d.innerHTML = ""; d.dataset.v = n; h.firstChild.dataset.v = n; d.setAttribute("aria-label", VOLETS[n]);
+    ({placer: placer, combien: combien, mal: mal, autre: autre})[n]();
+    if (!U.calme() && d.animate) d.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 200, easing: "ease-out"});
+    if (scrollY) scrollTo(0, 0); if (J && !joue && !U.calme()) jouer(true);
+    var a = "exo-" + U.lien(e.id) + (n === "placer" ? "" : "/" + n); A.dock("exo", {id: e.id, v: n, volet: function(x){ if (x === v) scrollTo({top: 0, behavior: U.calme() ? "auto" : "smooth"}); else volet(x); }}); document.title = e.n + (n === "placer" ? "" : ", " + VOLETS[n].toLowerCase()) + " · Atlas";
+    if (!sansTrace){ try { history.replaceState(null, "", "#" + a); } catch (x){} A.icih(a); U.dire(VOLETS[n]); }
+  }
+  function garde(){ var on = U.estFav(e.id); bk.textContent = on ? "Gardé" : "Garder"; bk.setAttribute("aria-pressed", on ? "true" : "false"); }
+  function tete(){ var n = A.nomExo(e), c = consigne(e); U.$(".fx-n h1", h).textContent = n[0]; U.$(".fx-n p", h).innerHTML = "<span>" + esc(n[1]) + "</span> <b>" + esc((c && c.sent || e.r[0][0]).toLowerCase()) + "</b>"; garde(); voir(e); }
 
   h.addEventListener("click", function(ev){
     var b = ev.target.closest("button"); if (!b) return;
-    if (b.closest(".ex-pl")){ aller(+b.dataset.i); return; }
-    if (b.dataset.qui){ mem.qui = b.dataset.qui; mem.id = ""; rendre(); scrollTo(0, 0); return; }
-    if (b.dataset.prof && A.Seance){ A.Seance.changerProfil(b.dataset.prof); rendre(); U.toast("Profil : " + A.Seance.profil().n); return; }
-    if (b.classList.contains("dep-g")){ var cs = +b.closest(".gx").dataset.i; U.deplier(b, L.map(function(x, i){ return {t: x.n, s: x.l.length, v: i, actif: i === cs}; }), function(c){ aller(c.v); }); return; }
-    if (b.dataset.k === "mat"){
-      var B = base("mat"), C = [{t: "Tout le matériel", s: B.length, v: "", actif: !mem.mat}].concat(Object.keys(MAT).map(function(v){ return {t: MAT[v], s: B.filter(function(e){ return famille(e.mat) === v; }).length, v: v, actif: mem.mat === v}; }).filter(function(c){ return c.s; }));
-      U.deplier(b, C, function(c){ var g = sec && L[+sec.dataset.i] && L[+sec.dataset.i].g; mem.mat = c.v; mem.id = ""; rendre(); var i = L.map(function(x){ return x.g; }).indexOf(g); scrollTo(0, 0); if (i > 0) aller(i, true); });
-    }
+    if (b === bk){ U.basculerFav(e.id); garde(); U.toast(U.estFav(e.id) ? "Ajouté aux exos gardés" : "Retiré des exos gardés"); }
+    else if (b.dataset.p != null){ if (b.getAttribute("aria-pressed") === "true"){ jouer(true); return; } lache(); b.setAttribute("aria-pressed", "true"); phase(+b.dataset.p); }
+    else if (b.dataset.r != null){ var i = +b.dataset.r; seul = seul === i ? -1 : i; U.$$("[data-r]", d).forEach(function(x, k){ x.setAttribute("aria-pressed", k === seul ? "true" : "false"); }); isoler(seul < 0 ? null : e.r[seul][1]); }
   });
 
-  ro.addEventListener("pointerover", function(e){ if (e.pointerType !== "mouse") return; var a = e.target.closest(".ag"); if (a && a !== survol){ survol = a; montrer(trouver(a.dataset.id)); } });
-  ro.addEventListener("focusin", function(e){ var a = e.target.closest(".ag"); if (a) montrer(trouver(a.dataset.id)); });
-  addEventListener("scroll", defile, {passive: true}); addEventListener("resize", defile);
-  var avant = mem.id; rendre();
-  if (avant){ var r0 = R.filter(function(r){ return r.dataset.id === avant; })[0]; if (r0 && r0 !== R[0]) requestAnimationFrame(function(){ var q = r0.getBoundingClientRect(); scrollTo({top: q.top + scrollY - innerHeight * .44 + q.height / 2, behavior: "instant"}); }); }
-  return {detruire: function(){ if (raf) cancelAnimationFrame(raf); if (exLec){ exLec.detruire(); exLec = null; } removeEventListener("scroll", defile); removeEventListener("resize", defile); }};
-};
-
-/* ---------- Muscles : des noms en grand, le corps s'allume ---------- */
-var mg = null, ms = null;
-A.PageMuscles = function(h, arg){
-  if (arg && U.G[arg]){ mg = arg; ms = null; }
-  h.innerHTML = '<div class="p pm"><div class="pm-c" data-x="carte"></div><div class="pm-d"><h1 class="cache">Muscles</h1><p class="eti pm-e"><span>Toucher un muscle</span><span>Exos</span></p><ul class="noms-g" data-x="noms-g">' + U.GR.map(function(g){ var n = U.exosPour(g.ids).un.length; return '<li><button type="button" data-g="' + g.id + '"><b>' + esc(g.n) + "</b><small>" + n + "</small></button></li>"; }).join("") + '</ul><div class="pm-x"></div></div></div>';
-  var d = U.$(".pm-c", h), x = U.$(".pm-x", h), ul = U.$(".noms-g", h), bs = U.$$("button", ul), vu = -1, raf = 0, sy = 0;
-  var K = ["face", "dos"].map(function(v){
-    return U.Carte(d, {vue: v, glisser: true, toucher: function(id){
-      var g = U.groupeDe[id]; if (!g) return;
-      var k = null; U.G[g].s.forEach(function(s, i){ if (s[1].indexOf(id) >= 0 && U.G[g].s.length > 1) k = i; });
-      choisir(g, k, true);
-    }});
-  });
-  function allumer(g, s){ var G = U.G[g], et = {}; if (G) G.ids.forEach(function(i){ et[i] = s == null || G.s[s][1].indexOf(i) >= 0 ? 1 : .35; }); K.forEach(function(c){ c.allumer(et); }); }
-  function viser(k){ if (k === vu) return; if (bs[vu]) bs[vu].classList.remove("on"); vu = k; bs[k].classList.add("on"); allumer(bs[k].dataset.g, null); }
-  function suivre(){ raf = 0; if (mg) return; var m = document.documentElement.scrollHeight - innerHeight; viser(m > 40 ? Math.round(Math.max(0, Math.min(1, scrollY / m)) * (bs.length - 1)) : Math.max(0, vu)); }
-  function defile(){ if (!raf) raf = requestAnimationFrame(suivre); }
-  function choisir(g, s, haut){
-    if (g && !mg) sy = scrollY; mg = g; ms = s == null ? null : s; var G = U.G[g]; ul.hidden = !!G; x.hidden = !G; h.firstChild.classList.toggle("un", !!G); if (!G){ vu = -1; suivre(); return; } allumer(g, ms);
-    var ids = ms == null ? G.ids : G.s[ms][1], r = U.exosPour(ids); A.listeExos = r.un.concat(r.aussi).map(function(q){ return q.e.id; });
-    x.innerHTML = '<button type="button" class="ret" data-r>Tous les muscles</button>' + U.affiche(G.n, {b: "h2", n: 2, max: 96}) + (G.s.length > 1 ? '<div class="ong">' + '<button type="button" data-s="" aria-selected="' + (ms == null) + '">Tout</button>' + G.s.map(function(q, i){ return '<button type="button" data-s="' + i + '" aria-selected="' + (ms === i) + '">' + esc(q[0]) + "</button>"; }).join("") + "</div>" : "") +
-      '<section class="gm libre"><h3 class="eti"><span>Travaille en premier</span><span>' + r.un.length + (r.un.length > 1 ? " exos" : " exo") + '</span></h3>' + (r.un.map(function(q, i){ return A.ligneExo(q.e, {num: i + 1}); }).join("") || '<p class="vide">Aucun exo ne le vise en premier.</p>') + "</section>" + (r.aussi.length ? '<section class="gm libre"><h3 class="eti"><span>Vient en aide</span><span>' + r.aussi.length + (r.aussi.length > 1 ? " exos" : " exo") + '</span></h3>' + r.aussi.map(function(q, i){ return A.ligneExo(q.e, {num: i + 1}); }).join("") + "</section>" : "") + U.bt("Ouvrir sa fiche", {h: "#muscle-" + U.lien(ids[0]), c: "sec"});
-    U.ajuster(x); A.imagesExo(x); if (haut) window.scrollTo({top: 0, behavior: "instant"}); try { history.replaceState(null, "", "#muscles-" + g); A.icih("muscles-" + g); } catch (e){}
-  }
-  ul.addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) choisir(b.dataset.g, null, true); });
-  ul.addEventListener("pointerover", function(e){ var b = e.target.closest("button"); if (b && e.pointerType === "mouse") viser(bs.indexOf(b)); });
-  x.addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-r")){ choisir(null); try { history.replaceState(null, "", "#muscles"); A.icih("muscles"); } catch (er){} window.scrollTo({top: sy, behavior: "instant"}); } else if (b.dataset.s != null) choisir(mg, b.dataset.s === "" ? null : +b.dataset.s); });
-  addEventListener("scroll", defile, {passive: true}); mg = arg ? mg : null; choisir(mg, null);
-  return {detruire: function(){ if (raf) cancelAnimationFrame(raf); removeEventListener("scroll", defile); }};
-};
-
-/* ---------- La fiche d'un exo : consultation rapide 100 % cardless, 4 profils 1-tap, placements, variantes et gêne ---------- */
-A.PageExo = function(h, id){
-  var e = trouver(id); if (!e){ setTimeout(function(){ A.vers("exos"); }); return null; } id = e.id;
-  var sans3d = est2D(e);
-  h.innerHTML = '<article class="fx">' +
-    (sans3d ? '<div class="fx-g"><div class="stage-2d" data-x="geste"></div></div>'
-      : '<div class="fx-g"><div class="stage" data-x="geste"></div><div class="fx-c" data-x="commandes"><button type="button" class="jp" data-a="jouer"><i></i><i></i></button><div class="fx-r"></div><button type="button" class="vt" data-a="vit" aria-label="Vitesse">×1</button></div></div>') +
-    '<div class="fx-d"></div></article>';
-  var st = U.$(".stage", h), st2 = U.$(".stage-2d", h), d = U.$(".fx-d", h), bj = U.$('[data-a="jouer"]', h), vit = 1, seul = -1, J = null, C2 = null, rg = null;
-  if (!sans3d){
-    rg = A.Curseur.regle(U.$(".fx-r", h), {min: 0, max: 100, pas: 1, val: 0, c: "vif", nom: "Position dans le geste", noms: [[0, "Étiré"], [100, "Contracté"]], dire: function(v){ return v < 4 ? "Étiré" : v > 96 ? "Contracté" : v + " %"; }, sur: function(v){ if (J){ J.a(v / 100); etatJ(false); } }});
-  } else {
-    C2 = carteMuscles(st2, e);
-  }
-  function li(x){ return "<li>" + esc(x) + "</li>"; }
-  function bref(arr){
-    var s = (arr && arr[0]) || "";
-    if (s.length > 68) s = s.split(/\s*[;:—]\s*/)[0];
-    if (s.length > 78) s = s.slice(0, 76).replace(/\s+\S*$/, "") + "…";
-    return s.replace(/\.$/, "");
-  }
-
-  function corps(){
-    var prof = A.Seance ? A.Seance.profil() : null;
-    var S = !e.endu && A.Seance ? A.Seance.reperesExo(e, prof) : null;
-    var P = A.DOULEURS.filter(function(x){ return x.exos.indexOf(e.id) >= 0 && x.types.indexOf("courbature") < 0; }).sort(function(a, b){ return b.freq - a.freq; }).slice(0, 5);
-    var CP = {P: 1, S: .5, T: 0}, fav = U.estFav(e.id);
-    var alts = (e.alt || []).filter(function(a){ return A.EXOS[a]; });
-    var hors3d = (e.altHors3d || []).filter(Boolean);
-    var vars = e.variantes || [];
-
-    d.innerHTML = '<header class="fx-n" data-x="nom-exo"><h1>' + esc(e.n) + "</h1><strong>" + esc(e.r[0][0]) + "</strong>" + (e.hors3d ? '<p class="fx-badge-2d">Fiche 2D · ' + esc(e.mat) + "</p>" : "") + "</header>" +
-      '<div class="mots act fx-b">' +
-        '<button type="button" data-a="gene" data-x="gene">Gêne ?</button>' +
-        (alts.length ? '<button type="button" data-a="prise" data-x="prise">Remplacer</button>' : "") +
-        (vars.length ? '<button type="button" data-a="vars">Variantes</button>' : "") +
-        ((e.regl && e.regl.length) || (e.fais && e.fais.length) ? '<button type="button" data-a="geste">Se placer</button>' : "") +
-        '<button type="button" data-a="fav" data-x="etoile" aria-pressed="' + fav + '" aria-label="Garder en favori">' + (fav ? "Favori" : "Garder") + "</button>" +
-      '</div><p class="dit" role="status" hidden></p>' +
-
-      ((e.regl && e.regl.length) || (e.fais && e.fais.length) || (e.evite && e.evite.length) ? '<dl class="fx-5s" data-x="5s">' +
-        (e.regl && e.regl.length ? "<div><dt>Placer</dt><dd>" + esc(bref(e.regl)) + "</dd></div>" : "") +
-        (e.fais && e.fais.length ? "<div><dt>Sentir</dt><dd>" + esc(bref(e.fais)) + "</dd></div>" : "") +
-        (e.evite && e.evite.length ? "<div><dt>Stop si</dt><dd>" + esc(bref(e.evite)) + "</dd></div>" : "") +
-      "</dl>" : "") +
-
-      (S && prof ? '<section class="rv s-r" data-x="series">' +
-        '<div class="eti"><span>Repères · ' + esc(prof.sous) + '</span><span>Tempo ' + esc(prof.tempo) + '</span></div>' +
-        '<div class="ong fx-p4" role="tablist" aria-label="Choisir le profil">' + A.Seance.ORDRE_P.map(function(pid){
-          var p0 = A.Seance.PROFILS[pid];
-          return '<button type="button" role="tab" data-prof="' + pid + '" aria-selected="' + (pid === prof.id) + '">' + esc(p0.court) + "</button>";
-        }).join("") + "</div>" +
-        '<dl class="rep4' + (e.ty === "tenue" ? " deux" : "") + '">' + S.map(function(x){
-          return '<div><dt class="vn"><b>' + esc(x[0].replace(" à ", "–").replace(/ (min|s)$/, "")) + "</b></dt><dd>" + esc((/ min$/.test(x[0]) ? "min " : / s$/.test(x[0]) ? "s " : "") + x[1]) + "</dd></div>";
-        }).join("") + "</dl>" +
-        '<p class="fx-exec"><b>' + esc(prof.court) + " :</b> " + esc(prof.exec) + "</p>" +
-        '<p class="note">Moment le plus dur pour le muscle n°1 : ' + esc(e.et === "régulier" ? "tout le long" : e.et) + ". " + esc(prof.note) + ' <a href="#methode">Comprendre les repères</a></p></section>' : "") +
-
-      '<section class="rv" data-x="consigne">' + U.affiche(e.cue, {n: 4, max: 62, haut: 260}) + "</section>" +
-
-      '<section class="rv gr"><h2>' + (e.endu ? "Muscles sollicités" : "Une série compte") + '</h2><ol class="rg-m" data-x="rang">' + e.r.map(function(r, i){
-        var c = CP[r[2]];
-        return '<li class="' + (i ? "" : "n1 ") + r[2] + '"><button type="button" data-r="' + i + '" aria-expanded="false"><em>' + (c === 1 ? "1" : c ? "½" : "0") + '</em><i class="fil"></i><span><b>' + esc(r[0]) + "</b>" + A.G.peigne(48, c ? c * 48 : 8, {i: i, c: "large"}) + "</span></button><p>" + esc(r[3]) + ' <a href="#muscle-' + U.lien(r[1][0]) + '">Voir sa fiche (' + esc(U.nomComplet(r[1][0], true)) + ")</a></p></li>";
-      }).join("") + '</ol><p class="petit">1 : travaille en premier. ½ : vient en aide. 0 : stabilise et protège l\'articulation (toucher un muscle l\'isole sur le corps).</p></section>' +
-
-      (e.regl && e.regl.length ? '<section data-x="reglage" class="placer rv"><h2>Se placer (pieds → tête)</h2><ul class="trait rt">' + e.regl.map(li).join("") + "</ul></section>" : "") +
-      (e.fais && e.fais.length ? '<section class="rv"><h2>Exécuter &amp; sentir</h2><ul class="oui rt">' + e.fais.map(li).join("") + "</ul></section>" : "") +
-      (e.evite && e.evite.length ? '<section class="rv"><h2>' + (e.endu ? "Surveiller" : "Éviter (et risques)") + '</h2><ul class="non rt">' + e.evite.map(li).join("") + "</ul></section>" : "") +
-
-      (vars.length ? '<section class="rv" id="fx-var" data-x="variantes"><h2>Variantes sur ce poste</h2><ul class="trait var-l rt">' + vars.map(function(v){
-        return "<li><b>" + esc(v[0]) + ".</b> " + esc(v[1]) + "</li>";
-      }).join("") + "</ul></section>" : "") +
-
-      (e.sci ? '<section class="rv sci" data-x="science"><h2>' + esc(e.sci.t) + '</h2><div class="rt">' + e.sci.l.map(function(t, i){ return "<p" + (i ? "" : ' class="gros"') + ">" + esc(t) + "</p>"; }).join("") + U.preuve(e.sci.ev || e.ev || "B") + "</div></section>" : "") +
-
-      (alts.length || hors3d.length ? '<section class="rv"><h2>À la place</h2>' +
-        (alts.length ? '<div class="bande rt">' + alts.map(function(a){ return A.tuileExo(A.EXOS[a]); }).join("") + "</div>" : "") +
-        '<div class="alt-l rt">' +
-          alts.map(function(a){
-            var ax = A.EXOS[a], raison = (e.altRaison && e.altRaison[a]) || ("Même cible principale (" + ax.r[0][0].toLowerCase() + ") sur " + ax.mat.toLowerCase() + ".");
-            return '<a href="#exo-' + U.lien(ax.id) + '"><b>' + esc(ax.n) + "</b><em>" + esc(ax.mat) + (ax.hors3d ? " · fiche 2D" : "") + "</em><small>" + esc(raison) + "</small></a>";
-          }).join("") +
-          hors3d.map(function(hx){
-            var hMat = hx.length > 2 ? hx[1] + " · hors 3D" : "Variante", hDesc = hx.length > 2 ? hx[2] : hx[1];
-            return '<a href="#exos" data-h3d="1"><b>' + esc(hx[0]) + "</b><em>" + esc(hMat) + "</em><small>" + esc(hDesc || "") + "</small></a>";
-          }).join("") +
-        "</div></section>" : "") +
-
-      (P.length ? '<section class="rv"><h2>En cas de douleur</h2><div class="lns rt">' + P.map(function(p){ return '<a href="#douleur-' + U.lien(p.id) + '">' + esc(p.nom) + "</a>"; }).join("") + "</div></section>" : "") +
-      U.preuve(e.ev || "B") + U.sources(e.src || []);
-
-    U.ajuster(d); U.reveler(d); if (A.G && A.G.voir) A.G.voir(d);
-    document.title = e.n + " · Atlas"; dock();
-  }
-
-  function dock(){
-    var L = A.listeExos.indexOf(e.id) >= 0 ? A.listeExos : U.EX.map(function(x){ return x.id; });
-    L = L.filter(function(q){ var y = trouver(q); return y && (e.endu ? y.endu : groupe1(y) === groupe1(e)); });
-    if (L.indexOf(e.id) < 0) L = [e.id];
-    var k = Math.max(0, L.indexOf(e.id));
-    A.dock("exos", A.sensDock, {t: e.n, s: k + 1 + "/" + L.length, pas: function(s){ A.sensDock = s; var n = trouver(L[(k + s + L.length) % L.length]); passer(n); chaine = [n.id]; kk = 0; }});
-    A.sensDock = 0;
-  }
-
-  function passer(n){
-    if (est2D(e) !== est2D(n)){ A.vers("exo-" + U.lien(n.id)); return; }
-    e = n; mem.id = n.id; seul = -1; corps();
-    if (J){ J.vers(n.id, n); etatJ(true); J.jouer(true); }
-    else if (st2){ C2 = carteMuscles(st2, n); }
-    try { history.replaceState(null, "", "#exo-" + U.lien(n.id)); A.icih("exo-" + U.lien(n.id)); } catch (er){}
-    if (U.tel()) scrollTo({top: 0, behavior: U.calme() ? "auto" : "smooth"});
-  }
-
-  mem.id = e.id; corps();
-  function etatJ(v){ if (!bj) return; bj.classList.toggle("lit", v); bj.setAttribute("aria-label", v ? "Pause" : "Lire"); }
-  if (!sans3d){
-    J = A.Scene.Lecteur(st, id, {ex: e, haut: 40, bas: 30, surTemps: function(t){ if (rg) rg.val(Math.round(t * 100)); }});
-    etatJ(!U.calme());
-  }
-
-  h.addEventListener("click", function(ev){
-    var h3 = ev.target.closest("[data-h3d]");
-    if (h3){ ev.preventDefault(); U.toast("Appliquer les mêmes repères de placement corps entier sur cette variante."); return; }
-    var b = ev.target.closest("button"); if (!b) return;
-    if (b.dataset.prof && A.Seance){
-      seul = -1; if (J) J.seul(null); else if (C2) C2.seul(null);
-      A.Seance.changerProfil(b.dataset.prof); corps();
-      U.toast("Profil : " + A.Seance.profil().n);
-      return;
-    }
-    var a = b.dataset.a;
-    if (a === "fav"){ U.basculerFav(e.id); var on = U.estFav(e.id); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Favori" : "Garder"; U.toast(on ? "Ajouté aux favoris" : "Retiré des favoris"); }
-    else if (a === "gene" && A.Seance) A.Seance.ouvrirGene(e, passer);
-    else if (a === "jouer" && J) etatJ(J.jouer());
-    else if (a === "vit" && J){ vit = vit === 1 ? .5 : vit === .5 ? .25 : 1; J.vitesse(vit); b.textContent = "×" + (vit === 1 ? "1" : vit === .5 ? "½" : "¼"); }
-    else if (a === "prise") prise();
-    else if (a === "vars"){ var vr = U.$("#fx-var", d); if (vr) scrollTo({top: vr.getBoundingClientRect().top + scrollY - 40, behavior: U.calme() ? "auto" : "smooth"}); }
-    else if (a === "geste"){ var pl = U.$(".placer", d) || U.$("section", d); scrollTo({top: pl.getBoundingClientRect().top + scrollY - 40, behavior: U.calme() ? "auto" : "smooth"}); }
-    else if (b.dataset.r != null){
-      var i = +b.dataset.r; seul = seul === i ? -1 : i;
-      U.$$(".rg-m li", d).forEach(function(l, k){ l.classList.toggle("ouvert", k === seul); l.classList.toggle("eteint", seul >= 0 && k !== seul); U.$("button", l).setAttribute("aria-expanded", k === seul ? "true" : "false"); });
-      var focusM = seul < 0 ? null : e.r[seul][1];
-      if (J) J.seul(focusM); else if (C2) C2.seul(focusM);
-    }
-  });
-
-  var chaine = [id], kk = 0;
-  function prise(){
-    var av = A.EXOS[chaine[0]]; if (!av || !av.alt.length) return;
-    var L = av.alt.filter(function(a){ return A.EXOS[a]; }).sort(function(a, b){ return (A.EXOS[a].mat === av.mat) - (A.EXOS[b].mat === av.mat); });
-    var n = A.EXOS[kk < L.length ? L[kk] : chaine[0]], av2 = e;
-    kk = (kk + 1) % (L.length + 1);
-    if (n === av2 && L.length) n = A.EXOS[L[0]];
-    if (est2D(e) !== est2D(n)){
-      U.toast(n.n + " · " + ((av.altRaison && av.altRaison[n.id]) || n.mat));
-      A.vers("exo-" + U.lien(n.id));
-      return;
-    }
-    passer(n);
-    var dit = U.$(".dit", d), raison = av.altRaison && av.altRaison[n.id];
-    if (dit){
-      dit.hidden = false;
-      dit.innerHTML = n === av ? "Retour au premier choix (" + esc(av.n) + ")."
-        : "<b>" + esc(n.mat) + "</b> au lieu de " + esc(av.mat.toLowerCase()) + ". " + esc(raison || ("Même cible principale : " + n.r[0][0].toLowerCase() + "."));
-    }
-  }
-  return {detruire: function(){ if (J) J.detruire(); }};
+  if (plat) C2 = carteMuscles(U.$(".stage-2d", h), e);
+  else { J = A.Scene.Lecteur(st, e.id, {ex: e, haut: 16, bas: 14, surTemps: function(t){ if (joue) trace(t); }}); joue = !U.calme(); bj.classList.toggle("lit", joue); }
+  tete(); volet(v, true);
+  return {
+    /* Passer à un autre exercice : le corps se transforme sous les yeux. Rend faux s'il faut refaire la page. */
+    aller: function(a){ var q = (a || "").split("/"), n = trouver(q[0]), w = VOLETS[q[1]] ? q[1] : "placer"; if (!n || est2D(n) !== plat) return false; if (n !== e){ e = n; if (J){ J.vers(n.id, n); trace(0); jouer(true); } else C2 = carteMuscles(U.$(".stage-2d", h), n); tete(); } volet(w, true); },
+    detruire: function(){ mort = true; cancelAnimationFrame(anim); if (vol && vol.detruire) vol.detruire(); if (J) J.detruire(); }
+  };
 };
 })();
