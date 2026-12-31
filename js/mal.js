@@ -1,7 +1,7 @@
 /* Mal : le volet douleur d'une fiche. Signes d'arrêt, endroit, note sur 10, une seule consigne.
-   A.Mal.monter(hote, {exo, figure}) → {detruire}     figure.seul(muscles | null), si elle existe, éclaire l'endroit sur le dessin.
+   A.Mal.monter(hote, {exo, figure}) → {detruire}     figure.zone(z | null), ou figure.seul(muscles | null), éclaire l'endroit sur le dessin.
    A.Mal.zones(exo) → [{z, n, fais, autre, p}]        A.GENE[id] ; sinon déduit de A.DOULEURS.
-   A.Mal.verdict(d) → {r: "Continuer" | "Alléger" | "Arrêter", t, appel}   la réponse d'une piste (page Mal).
+   A.Mal.verdict(d) → {r: "Continuer" | "Alléger" | "Arrêter", t, appel, reprise}   la réponse d'une piste (page Mal).
    A.Mal.aLaPlace(d, exo) → fiches à faire à la place. */
 (function(){
 "use strict";
@@ -10,7 +10,11 @@ var A = window.ATLAS, U = A.U, esc = U.esc;
 var COEUR = {pectoral: 1, cotes: 1, epaule_avant: 1, epaule_cote: 1, haut_dos: 1, biceps: 1};
 var APPEL = {douleur_thoracique_urgente: 1, queue_de_cheval: 1, cephalee_effort: 1};
 var LONG = {elongation_haut_dos: 1, elongation_pectoral: 1, elongation_grand_dorsal: 1, elongation_oblique_abdo: 1, intercostal: 1};
+/* La réponse écrite dans la piste (d.rep) fait foi ; la règle déduite ne sert qu'en secours. */
+var REP = {continuer: "Continuer", alleger: "Alléger", arreter: "Arrêter", urgence: "Arrêter"};
 function verdict(d){
+  var p = d.rep;
+  if (p && REP[p.v] && p.l) return {r: REP[p.v], t: p.l, appel: p.v === "urgence", reprise: p.reprise};
   var t = d.types[0];
   if (APPEL[d.id]) return {r: "Arrêter", t: "Appeler le 15 ou le 112 maintenant.", appel: true};
   if (d.urgent) return {r: "Arrêter", t: "Ne pas retester. Voir un médecin rapidement."};
@@ -60,7 +64,7 @@ function monter(h, o){
   h.appendChild(z);
   if (!L.length) z.classList.add("sans");
   var p = A.Curseur.poignee(U.$(".ml-n", z), {c: "geant", x: "note", nom: "Douleur sur 10", px: 22, prec: "Moins mal", suiv: "Plus mal", lire: function(){ return note; }, ecrire: function(n){ n = Math.max(0, Math.min(10, n)); if (n !== note){ note = n; peindre(); } }});
-  function montrer(){ var g = L[ici]; if (F && F.seul) try { var d = g && A.DOULEURS.filter(function(q){ return q.id === (g.p || [])[0]; })[0], m = d && d.muscles.filter(function(q){ return U.M[q]; }); F.seul(m && m.length ? m.slice(0, 2) : null); } catch (x){} }
+  function montrer(){ var g = L[ici]; if (F && F.zone) F.zone(g ? g.z : null); else if (F && F.seul) try { var d = g && A.DOULEURS.filter(function(q){ return q.id === (g.p || [])[0]; })[0], m = d && d.muscles.filter(function(q){ return U.M[q]; }); F.seul(m && m.length ? m.slice(0, 2) : null); } catch (x){} }
   function peindre(){
     var g = L[ici], a = g && A.EXOS[g.autre] ? A.EXOS[g.autre] : !g && e && A.EXOS[(e.alt || [])[0]], k = note > 5 ? 2 : note > 2 ? 1 : 0;
     p.dire(note, note + " sur 10"); z.dataset.k = k;

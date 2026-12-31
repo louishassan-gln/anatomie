@@ -202,7 +202,7 @@ A.PageExo = function(h, arg){
     if (A.Combien && A.Combien.monter) vol = A.Combien.monter(d, {exo: e}); else d.innerHTML = '<div class="lns"><a href="#methode">Séries, répétitions et repos</a></div>';
   }
   function mal(){
-    if (A.Mal && A.Mal.monter && !e.endu){ vol = A.Mal.monter(d, {exo: e, figure: {zone: function(z){ var L = LIEU[z] || /^genou/.test(z || "") && QU || []; isoler(plat && L.length || L.some(function(m){ return e.m[m]; }) ? L : null); }}}); return; }
+    if (A.Mal && A.Mal.monter && !e.endu){ vol = A.Mal.monter(d, {exo: e, figure: {zone: function(z){ var L = LIEU[z] || /^genou/.test(z || "") && QU || []; isoler(L.length ? L : null); }}}); return; }
     var P = A.DOULEURS.filter(function(x){ return x.exos.indexOf(e.id) >= 0 && x.types.indexOf("courbature") < 0; }).sort(function(a, b){ return b.freq - a.freq; }).slice(0, 4);
     d.innerHTML = '<div class="lns">' + P.map(function(x){ return '<a href="#douleur-' + U.lien(x.id) + '">' + esc(x.nom) + "</a>"; }).join("") + '<a href="#douleurs">Montrer où ça fait mal</a></div>';
   }

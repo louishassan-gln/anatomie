@@ -122,7 +122,7 @@ A.PageDouleurs = function(h, arg){
   function piste(x){
     var d = x.d, v = A.Mal.verdict(d), st = d.stabilisateur, R = A.Mal.aLaPlace(d, mem.e), mu = d.muscles.filter(function(m){ return U.M[m]; }).slice(0, 3);
     var src = d.srcKeys && d.srcKeys.length ? U.sources(d.srcKeys) : d.src && d.src.length ? '<p class="dm-src">Source : ' + d.src.map(function(s){ return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a>"; }).join(" ; ") + "</p>" : "";
-    return '<details class="dm-c" data-r="' + v.r + '" id="piste-' + d.id + '"' + (mem.ouv === d.id ? " open" : "") + "><summary><i>" + v.r + "</i><b>" + esc(d.nom) + "</b><span>" + esc(d.sent) + '</span></summary><div class="dm-o"><p class="dm-v">' + (v.appel ? '<a href="tel:112">' + esc(v.t) + "</a>" : esc(v.t)) + "</p>" +
+    return '<details class="dm-c" data-r="' + v.r + '" id="piste-' + d.id + '"' + (mem.ouv === d.id ? " open" : "") + "><summary><i>" + v.r + "</i><b>" + esc(d.nom) + "</b><span>" + esc(d.sent) + '</span></summary><div class="dm-o"><p class="dm-v">' + (v.appel ? '<a href="tel:112">' + esc(v.t) + "</a>" : esc(v.t)) + "</p>" + (v.reprise ? '<p class="dm-rp"><b>Reprendre :</b> ' + esc(v.reprise) + "</p>" : "") +
       (d.urgent ? '<p class="dm-m">' + esc(d.consulter) + "</p>" : "") +
       (d.changer.length && !(v.appel && d.urgent) ? "<h3>" + (d.urgent ? "En attendant" : "Quoi changer") + "</h3><ul>" + d.changer.slice(0, 3).map(function(c){ return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") +
       (R.length && !d.urgent && v.r !== "Continuer" ? '<h3>À la place</h3><div class="lns">' + R.map(function(e){ return '<a href="#exo-' + U.lien(e.id) + '">' + esc(e.n) + "</a>"; }).join("") + "</div>" : "") +

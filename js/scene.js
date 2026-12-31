@@ -44,7 +44,8 @@ S.Lecteur = function(h, id, o){
   o = o || {}; var G = A.GESTES[id], ex = A.EXOS[id] || o.ex, vit = 1, joue = !U.calme(), s = 0, t = 0, dernier = 0, raf = 0, mort = false, e = null, g = null, visible = true, yaw = 0, focus = null, morph = null;
   h.classList.add("lecteur"); h.innerHTML = U.geste(id, joue ? "joue" : "") + '<div class="lec-etat" data-x="phase"><b></b></div>';
   var post = h.firstChild, et = h.querySelector(".lec-etat b"), io = window.IntersectionObserver ? new IntersectionObserver(function(l){ visible = l[0].isIntersecting; if (visible) lancer(); }, {threshold: .05}) : null; if (io) io.observe(h);
-  function m(){ if (!focus) return ex.m; var r = {}; Object.keys(ex.m).forEach(function(k){ if (focus.indexOf(k) >= 0) r[k] = "P"; }); return r; }
+  /* Focus : les muscles demandés s'allument, même hors de l'exercice (poignet au chest press). */
+  function m(){ if (!focus) return ex.m; var r = {}; focus.forEach(function(k){ r[k] = "P"; }); return r; }
   function teinte(){ e.style("cine"); e.cine(A.Schema.lampeGeste(U.jour())); e.palette({jour: U.jour(), roles: A.Schema.roles(m()), uni: G.uni}); }
   /* Noms des régions : un point sur le muscle, un trait, le nom au bord. */
   var et2 = [], cote = null;

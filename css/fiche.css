@@ -11,7 +11,7 @@
 @media(hover:hover){.dk-a:hover{color:var(--encre)} .dk-i:hover{color:var(--rouge)}}
 #dk-menu{position:relative} #dk-menu i{position:absolute; left:50%; top:50%; width:24px; height:2.6px; margin:-1.3px 0 0 -12px; background:currentColor; transition:transform .22s var(--doux),opacity .16s} #dk-menu i:nth-child(1){transform:translateY(-7px)} #dk-menu i:nth-child(3){transform:translateY(7px) scaleX(.62); transform-origin:0 50%} #dk-menu[aria-expanded=true] i:nth-child(1){transform:rotate(45deg)} #dk-menu[aria-expanded=true] i:nth-child(2){opacity:0} #dk-menu[aria-expanded=true] i:nth-child(3){transform:rotate(-45deg); transform-origin:50% 50%}
 body:is(.clavier,.recherche-ouverte):not(.menu-ouvert) .dk-b,.recherche-ouverte .dk-b{transform:translateY(110%)}
-#dk-guide{position:fixed; z-index:60; top:max(4px,env(safe-area-inset-top,0px)); right:calc(var(--m) - 18px); width:48px; height:48px; display:grid; place-items:center; font-size:21px; font-weight:800; color:var(--gris); transition:color .16s,opacity .16s} #dk-guide:active{color:var(--rouge)} .menu-ouvert #dk-guide{opacity:0; pointer-events:none} @media(hover:hover){#dk-guide:hover{color:var(--encre)}}
+#dk-guide{position:absolute; z-index:60; top:max(4px,env(safe-area-inset-top,0px)); right:calc(var(--m) - 18px); width:48px; height:48px; display:grid; place-items:center; font-size:21px; font-weight:800; color:var(--gris); transition:color .16s,opacity .16s} #dk-guide:active{color:var(--rouge)} .menu-ouvert #dk-guide{opacity:0; pointer-events:none} @media(hover:hover){#dk-guide:hover{color:var(--encre)}}
 /* Le « ? » garde sa place au bout du premier titre. */
 :is(.p,.lecon)>h1.aff:first-child,.quiz .eti{margin-right:44px}
 body.menu-ouvert{overflow:hidden}

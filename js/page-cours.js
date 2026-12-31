@@ -1,7 +1,7 @@
 /* Leçons, quiz, études, glossaire. La méthode (séries, semaine, ordre, décharge) vit dans js/combien.js ; #methode y mène. */
 (function(){
 "use strict";
-var A = window.ATLAS, U = A.U, G = A.G, D = A.D, esc = U.esc;
+var A = window.ATLAS, U = A.U, D = A.D, esc = U.esc;
 
 var TAB = [["methode", "Méthode"], ["lecons", "Leçons"], ["quiz", "Quiz"], ["reperes", "Études"], ["glossaire", "Glossaire"]];
 A.PageCours = function(h, quoi, arg){
@@ -39,7 +39,7 @@ function lecon(h, id){
     au.addEventListener("timeupdate", function(){ if (au.duration) rg.val(Math.round((k + au.currentTime / au.duration) / N * T)); });
     au.addEventListener("ended", function(){ if (++k < N){ au.src = "voice/mp3/" + p.f[k] + ".mp3"; au.play(); } else k = 0; });
   }
-  U.ajuster(h); G.voir(h); return {detruire: function(){ if (au) au.pause(); }};
+  U.ajuster(h); return {detruire: function(){ if (au) au.pause(); }};
 }
 
 /* ---------- Quiz : des cas concrets et « qui travaille en premier ? » ---------- */
@@ -78,7 +78,6 @@ function reperes(z){
   z.innerHTML = '<p class="petit">Trois traits, preuve élevée. Deux, modérée. Un, faible ou consensus clinique.</p><div class="rep">' + D.reperes.map(function(r){
     return "<article>" + U.preuve(r.ev) + "<h2>" + esc(r.p) + "</h2><p>" + esc(r.r) + "</p>" + U.sources(r.src) + "</article>";
   }).join("") + "</div>";
-  G.voir(z);
 }
 
 function glossaire(z){
