@@ -88,3 +88,6 @@ body.menu-ouvert{overflow:hidden}
   .pm{flex-direction:row} .pm-c .carte{width:min(40%,40svh)} .pm-l{flex:1} .mn-l{display:grid; grid-template-columns:1fr 1fr; gap:0 6vw} .mn-l span{display:none}}
 /* Une fiche sans dessin animé garde un chevron : la ligne se touche. */
 .lx-c{width:15px; height:15px; background:var(--rouge); -webkit-mask:var(--chev) center/contain no-repeat; mask:var(--chev) center/contain no-repeat; transform:rotate(-90deg)}
+
+/* « Garder » reste lisible quand un montant passe derrière. */
+.fx-k{text-shadow:0 0 3px var(--plan),0 0 3px var(--plan),0 0 5px var(--plan),0 0 8px var(--plan),0 0 8px var(--plan)}

@@ -11,7 +11,7 @@ Object.assign(A.SRC2, {
   battie2009: {a: "Battié et al., 2009 (Twin Spine Study)", t: "Lumbar disc degeneration: epidemiology and genetic influences", r: "Spine J · jumeaux identiques, part génétique 50–74 % vs tolérance", u: "https://pubmed.ncbi.nlm.nih.gov/19111259/"},
   hayden2021: {a: "Hayden et al., 2021", t: "Exercise therapy for chronic low back pain", r: "Cochrane Database Syst Rev (249 essais)", u: "https://pubmed.ncbi.nlm.nih.gov/34580864/"},
   steffens2016: {a: "Steffens et al., 2016", t: "Prevention of low back pain: systematic review and meta-analysis", r: "JAMA Intern Med · exercice réduit fortement les récidives", u: "https://pubmed.ncbi.nlm.nih.gov/26752509/"},
-  smith2017: {a: "Smith et al., 2017", t: "Should exercises be painful in the management of chronic musculoskeletal pain?", r: "Br J Sports Med · seuil douleur <= 3/10 < 24 h", u: "https://pubmed.ncbi.nlm.nih.gov/28596288/"},
+  smith2017: {a: "Smith et al., 2017", t: "Should exercises be painful in the management of chronic musculoskeletal pain?", r: "Br J Sports Med · revue et méta-analyse", u: "https://pubmed.ncbi.nlm.nih.gov/28596288/"},
   fransen2015: {a: "Fransen et al., 2015", t: "Exercise for osteoarthritis of the knee", r: "Cochrane Database Syst Rev", u: "https://pubmed.ncbi.nlm.nih.gov/25569281/"},
   enseki2023: {a: "Enseki et al., 2023", t: "Nonarthritic Hip Joint Pain — Clinical Practice Guidelines", r: "JOSPT", u: "https://doi.org/10.2519/jospt.2023.0302"},
   haroy2019: {a: "Harøy et al., 2019", t: "The Adductor Strengthening Programme prevents groin problems (−41 %)", r: "Br J Sports Med · essai randomisé Copenhague", u: "https://doi.org/10.1136/bjsports-2017-098937"},
@@ -31,9 +31,9 @@ Object.assign(A.SRC2, {
 
 A.RENFO = {
   regles: [
-    ["0–3/10", "Seuil de douleur toléré", "Une gêne légère (<= 3/10) pendant l'exercice est acceptable uniquement si elle redescend en moins de 24 h et sans raideur accrue le lendemain matin."],
+    ["0–2/10", "Seuil de douleur toléré", "Une gêne légère (2 sur 10 au plus) pendant l'exercice est acceptable uniquement si elle redescend en moins de 24 h et sans raideur accrue le lendemain matin."],
     ["2 × 15 min", "Dose minimale efficace", "Deux séances courtes par semaine (effort modéré 6–8/10, sans jamais aller à l'échec) suffisent à diviser nettement les blessures de surutilisation."],
-    ["3 paliers", "Progresser sans rechuter", "Valider deux séances propres avant de monter la difficulté : Calmer & réveiller -> Consolider -> Blinder (+5 à 10 % max par semaine)."]
+    ["3 paliers", "Progresser sans rechuter", "Valider deux séances propres avant de monter la difficulté : Calmer & réveiller -> Consolider -> Renforcer (+5 à 10 % max par semaine)."]
   ],
 
   fragilites: [
@@ -44,7 +44,7 @@ A.RENFO = {
       pour_qui: "Dos fragile de famille, ancienne hernie ou lumbago calmé, dos très creusé ou de travers, longues journées assis.",
       mecanisme: "L'usure des disques vient en bonne partie de l'hérédité, mais l'image ne dit pas la douleur. Renforcer peu à peu le ventre, le dos et les fessiers aide le dos à supporter la charge et limite les récidives.",
       regles_or: [
-        "Gêne jusqu'à 3 sur 10 permise si elle disparaît avant le lendemain et ne descend pas dans la jambe.",
+        "Gêne jusqu'à 2 sur 10 permise si elle disparaît avant le lendemain et ne descend pas dans la jambe.",
         "Pas de charge dos arrondi au réveil : attendre une heure et s'échauffer 5 minutes.",
         "Plier aux hanches, dos plat, plutôt que dans le bas du dos. Bien faire avant de charger."
       ],
@@ -68,7 +68,7 @@ A.RENFO = {
           ]
         },
         {
-          n: "3 · Blinder", duree: "Continu · 15–20 min · 2×/sem", mat: "Haltères / barre",
+          n: "3 · Renforcer", duree: "Continu · 15–20 min · 2×/sem", mat: "Haltères / barre",
           but: "Augmenter durablement la tolérance des tissus à la charge réelle et protéger contre les rechutes.",
           exos: [
             {id: "hip_thrust", dose: "3 × 10", note: "Force des hanches sans charge verticale sur le dos"},
@@ -118,7 +118,7 @@ A.RENFO = {
           ]
         },
         {
-          n: "3 · Blinder", duree: "Continu · 15 min · 2×/sem", mat: "Salle / poulie",
+          n: "3 · Renforcer", duree: "Continu · 15 min · 2×/sem", mat: "Salle / poulie",
           but: "Tenir la posture cervicale et scapulaire sous des charges dorsales réelles.",
           exos: [
             {id: "rowing_tbar_appui", dose: "3 × 10", note: "Appui poitrine complet, charge dorsale propre"},
@@ -146,7 +146,7 @@ A.RENFO = {
       regles_or: [
         "Bras un peu en avant du corps, jamais coudes en croix et en arrière.",
         "Trois séries de tirage pour deux de poussée, le temps de se renforcer.",
-        "Gêne jusqu'à 3 sur 10 permise si elle disparaît avant le lendemain. Aucun pincement vif sur le dessus de l'épaule."
+        "Gêne jusqu'à 2 sur 10 permise si elle disparaît avant le lendemain. Aucun pincement vif sur le dessus de l'épaule."
       ],
       phases: [
         {
@@ -168,7 +168,7 @@ A.RENFO = {
           ]
         },
         {
-          n: "3 · Blinder", duree: "Continu · 15–20 min · 2×/sem", mat: "Machine / poulie",
+          n: "3 · Renforcer", duree: "Continu · 15–20 min · 2×/sem", mat: "Machine / poulie",
           but: "Retrouver des poussées et élévations solides dans des trajectoires respectant l'épaule.",
           exos: [
             {id: "dc_machine_convergente", dose: "3 × 10", note: "Trajectoire convergente douce pour la capsule"},
@@ -195,7 +195,7 @@ A.RENFO = {
       mecanisme: "Cartilage et tendons se renforcent quand la charge monte peu à peu, et s'affaiblissent au repos. Renforcer ensemble le devant de la cuisse et le côté de la hanche garde le genou dans l'axe et soulage la rotule.",
       regles_or: [
         "Genou toujours vers les orteils, jamais vers l'intérieur.",
-        "Gêne jusqu'à 3 sur 10 permise, sans gonflement, si elle disparaît avant le lendemain.",
+        "Gêne jusqu'à 2 sur 10 permise, sans gonflement, si elle disparaît avant le lendemain.",
         "Descendre en 3 secondes, sans rebond. Pas de sauts avant d'être solide sur une jambe."
       ],
       phases: [
@@ -218,7 +218,7 @@ A.RENFO = {
           ]
         },
         {
-          n: "3 · Blinder", duree: "Continu · 20 min · 2×/sem", mat: "Salle / haltères",
+          n: "3 · Renforcer", duree: "Continu · 20 min · 2×/sem", mat: "Salle / haltères",
           but: "Encaisser escaliers, descentes de trail et appuis sportifs sans réveil douloureux.",
           exos: [
             {id: "presse", dose: "3 × 10", note: "Pieds mi-hauts, contrôle strict de l'axe"},
@@ -268,7 +268,7 @@ A.RENFO = {
           ]
         },
         {
-          n: "3 · Blinder", duree: "Continu · 20 min · 2×/sem", mat: "Haltères / banc",
+          n: "3 · Renforcer", duree: "Continu · 20 min · 2×/sem", mat: "Haltères / banc",
           but: "Stabiliser le bassin sous charge unilatérale et changements de direction.",
           exos: [
             {id: "fente_arriere_halteres", dose: "3 × 8 / jambe", note: "Amplitude arrêtée avant tout pincement d'aine"},
@@ -304,7 +304,7 @@ A.RENFO = {
           but: "Réveiller les capteurs d'équilibre et calmer le tendon par mise en tension douce.",
           exos: [
             {id: "equilibre_cheville", dose: "3 × 35–45 s / pied", note: "Pied nu, 3 points d'appui, puis yeux fermés"},
-            {id: "mollets_debout", dose: "4 × 30 s (tenir à mi-hauteur)", note: "Appui bilatéral sans douleur > 3/10"},
+            {id: "mollets_debout", dose: "4 × 30 s (tenir à mi-hauteur)", note: "Appui bilatéral sans douleur"},
             {id: "pont_fessier", dose: "3 × 12", note: "Chaîne postérieure sans impact au sol"}
           ]
         },
@@ -318,7 +318,7 @@ A.RENFO = {
           ]
         },
         {
-          n: "3 · Blinder", duree: "Continu · 15 min · 2×/sem", mat: "Presse / haltères",
+          n: "3 · Renforcer", duree: "Continu · 15 min · 2×/sem", mat: "Presse / haltères",
           but: "Encaisser des charges lourdes lentes puis la course et les appuis dynamiques.",
           exos: [
             {id: "mollets_presse", dose: "3 × 10–12 (lourd et lent)", note: "Amplitude contrôlée sans rebond en bas"},
@@ -346,7 +346,7 @@ A.RENFO = {
       regles_or: [
         "Poignet toujours droit sous la charge, jamais plié en arrière.",
         "Garder les paumes face à face, ou la barre coudée (EZ), tant que la barre droite fait mal.",
-        "Deux jours entre deux séances d'avant-bras. Gêne jusqu'à 3 sur 10 permise si elle disparaît avant la suivante."
+        "Deux jours entre deux séances d'avant-bras. Gêne jusqu'à 2 sur 10 permise si elle disparaît avant la suivante."
       ],
       phases: [
         {
@@ -368,7 +368,7 @@ A.RENFO = {
           ]
         },
         {
-          n: "3 · Blinder", duree: "Continu · 15 min · 2×/sem", mat: "Haltères / poulie",
+          n: "3 · Renforcer", duree: "Continu · 15 min · 2×/sem", mat: "Haltères / poulie",
           but: "Encaisser des tirages lourds et des appuis sans rechute tendineuse.",
           exos: [
             {id: "rowing_haltere", dose: "3 × 10 / côté", note: "Prise neutre solide, sans écraser excessivement"},
@@ -420,7 +420,7 @@ A.RENFO = {
           ]
         },
         {
-          n: "3 · Blinder", duree: "Continu · 35 min · 2–3×/sem", mat: "Salle / charges libres",
+          n: "3 · Renforcer", duree: "Continu · 35 min · 2–3×/sem", mat: "Salle / charges libres",
           but: "Stimuler durablement la force fonctionnelle et la solidité osseuse.",
           exos: [
             {id: "presse", dose: "3 × 8–10 (ou squat)", note: "Charge progressive des membres inférieurs"},
@@ -527,7 +527,7 @@ A.RENFO = {
       id: "muscu_force",
       court: "Muscu et force",
       titre: "Musculation, force & cross-training",
-      sous: "Blinder les maillons faibles (coiffe, caisson profond, hanches) pour charger sans casser.",
+      sous: "Renforcer les maillons faibles (coiffe, caisson profond, hanches) pour charger sans casser.",
       zones_exposees: ["Avant de l'épaule : trop de poussées, pas assez de tirages", "Bas du dos : le dos qui lâche sous une barre lourde", "Rotule, coude et hanche : tendons trop chargés"],
       routine_15min: [
         {id: "rotation_externe_epaule", dose: "3 × 15", note: "Équilibre de la coiffe et fixation scapulaire"},
@@ -555,10 +555,10 @@ A.RENFO = {
       seuil: "Passer au palier 3 quand toutes les séries passent bien, avec 2 ou 3 répétitions possibles en plus, et rien le lendemain."
     },
     {
-      n: "03", titre: "Blinder et entretenir", duree: "En continu",
+      n: "03", titre: "Entretenir", duree: "En continu",
       quand: "Zone sans douleur : la garder solide longtemps.",
       comment: "Charges qui montent peu à peu (5 à 10 % par semaine au plus) et exercices sur une jambe ou un bras, 2 séances de 15 à 20 minutes par semaine. Le but : garder de la marge.",
-      seuil: "Si la gêne dépasse 3 sur 10 ou dure plus d'un jour : revenir 5 à 7 jours au palier 1 ou 2, sans tout arrêter."
+      seuil: "Si la gêne dépasse 2 sur 10 ou dure plus d'un jour : revenir 5 à 7 jours au palier 1 ou 2, sans tout arrêter."
     }
   ]
 };

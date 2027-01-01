@@ -114,7 +114,7 @@ A.PageAccueil = function(h){
   function textes(){
     var i = Math.round(p);
     if (i !== cour){ cour = i; sec.forEach(function(s, k){ s.classList.toggle("la", k === i); s.inert = k !== i; }); h.dataset.sc = SC[i].id; }
-    var d = p - i, r = calme ? 1 : 1 - ad((Math.abs(d) - .22) / .2);
+    var d = p - i, r = calme ? 1 : 1 - ad((Math.abs(d) - .36) / .14);
     sec[i].style.opacity = r.toFixed(3); sec[i].style.transform = calme ? "" : "translate3d(0," + (-d * 70).toFixed(1) + "px,0)";
     if (calme){ actif(1, -1); actif(3, -1); if (but < 0) choisir(1); }
     else { actif(1, Math.min(2, Math.floor(local(1) * 3))); actif(3, Math.min(2, Math.floor(local(3) * 3))); choisir(Math.min(3, Math.floor(local(2) * 4))); }

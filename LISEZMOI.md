@@ -6,9 +6,12 @@ Ouvrir `index.html` (double-clic) ou https://louishassan-gln.github.io/anatomie/
 
 | Dossier | Contenu |
 |---|---|
-| `js/exos.js` | les exercices : nom, matériel, muscles dans l'ordre, consignes |
+| `js/consignes.js` | par exercice : les lignes « Placer », l'erreur à éviter, les remplaçants, la suite |
+| `js/gene.js` | par exercice : les zones qui font mal, la correction, le remplaçant |
+| `js/exos.js` | les exercices : nom, matériel, muscles dans l'ordre, « En savoir plus » |
+| `js/combien.js`, `js/mal.js` | les volets Combien et Mal |
 | `js/gestes.js`, `js/rig.js` | les gestes et les machines |
-| `js/douleurs.js` | les pistes de la page Douleurs et leurs sources |
+| `js/douleurs.js` | les pistes de la page Mal et leurs sources |
 | `js/page-*.js`, `js/menu.js`, `js/guide.js` | les pages, la barre du bas, le guide |
 | `js/moteur.js`, `js/schema.js`, `js/blocs.js` | le moteur 3D et le corps dessiné |
 | `outils/` | fabrication du corps, des images et du hors-ligne |

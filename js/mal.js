@@ -5,6 +5,8 @@
    A.Mal.aLaPlace(d, exo) → fiches à faire à la place. */
 (function(){
 "use strict";
+/* En « Continuer », la correction se lit sans « Alléger ». */
+function sansAlleger(f){ return f.replace(/^Alléger(?: et|,| pour) (.)/, function(x, c){ return c.toUpperCase(); }); }
 var A = window.ATLAS, U = A.U, esc = U.esc;
 /* Là où une douleur peut venir du cœur ou des poumons. */
 var COEUR = {pectoral: 1, cotes: 1, epaule_avant: 1, epaule_cote: 1, haut_dos: 1, biceps: 1};
@@ -72,7 +74,7 @@ function monter(h, o){
     U.$$(".ml-z button", z).forEach(function(b, i){ b.setAttribute("aria-pressed", String(i === ici)); });
     U.$(".ml-u", z).innerHTML = g ? urgence(g.z) : "";
     var fais = g ? esc(g.fais) : "Corriger le placement.";
-    U.$(".ml-r", z).innerHTML = "<b>" + ["Continuer", "Alléger", "Arrêter"][k] + "</b><p>" + (k === 2 ? "Laisser cet exercice aujourd'hui." : k ? "Un quart de charge en moins. " + fais : fais) + "</p>" + (a && k ? '<a href="#exo-' + U.lien(a.id) + '" class="ml-a' + (k === 2 ? " fort" : "") + '"><span>' + (k === 2 ? "À la place" : "Toujours mal") + "</span><b>" + esc(court(a)) + "</b></a>" : "");
+    U.$(".ml-r", z).innerHTML = "<b>" + ["Continuer", "Alléger", "Arrêter"][k] + "</b><p>" + (k === 2 ? "Laisser cet exercice aujourd'hui." : k ? (/^Alléger/.test(fais) ? fais.replace(/^Alléger/, "Enlever un quart de la charge") : "Un quart de charge en moins. " + fais) : sansAlleger(fais)) + "</p>" + (a && k ? '<a href="#exo-' + U.lien(a.id) + '" class="ml-a' + (k === 2 ? " fort" : "") + '"><span>' + (k === 2 ? "À la place" : "Toujours mal") + "</span><b>" + esc(court(a)) + "</b></a>" : "");
     var ps = g ? (g.p || []).map(function(q){ return A.DOULEURS.filter(function(d){ return d.id === q; })[0]; }).filter(Boolean) : [];
     U.$(".ml-l", z).innerHTML = ps[0] ? '<a href="#douleur-' + U.lien(ps[0].id) + '">Ce que ça peut être</a>' : g ? '<a href="#douleur-zone-' + U.lien(g.z) + '">Ce que ça peut être</a>' : '<a href="#douleurs">Ailleurs sur le corps</a>';
   }
