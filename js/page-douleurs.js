@@ -91,7 +91,7 @@ A.PageDouleurs = function(h, arg){
   DL = A.DOULEURS;
   if (arg && /^zone_/.test(arg) && Z[arg.slice(5)]){ mem = {z: arg.slice(5), q: null, t: null, e: null, c: null, v: Z[arg.slice(5)][1][0][0], p: null, ouv: null}; }
   else if (arg){ var d0 = DL.filter(function(d){ return d.id === arg; })[0]; if (d0) mem = {z: d0.zones[0], q: null, t: null, e: null, c: null, v: Z[d0.zones[0]][1][0][0], p: null, ouv: d0.id}; }
-  h.innerHTML = '<div class="p p-mal"><div class="dm-g"><h1>Où ça fait mal ?</h1>' + A.Mal.URG + '<div class="dm-carte" data-x="do-carte"></div><button type="button" class="dm-tour" data-x="tourner"></button></div><div class="dm-d"><section class="dm-z" data-x="do-zone"></section><section class="dm-p" data-x="do-type"></section><section class="dm-r" data-x="do-pistes" aria-live="polite"></section></div></div>';
+  h.innerHTML = '<div class="p p-mal"><div class="dm-g"><h1>Où ça fait mal ?</h1><div class="dm-u">' + A.Mal.URG + '</div><div class="dm-carte" data-x="do-carte"></div><button type="button" class="dm-tour" data-x="tourner"></button></div><div class="dm-d"><section class="dm-z" data-x="do-zone"></section><section class="dm-p" data-x="do-type"></section><section class="dm-r" data-x="do-pistes" aria-live="polite"></section></div></div>';
   var ca = U.$(".dm-carte", h), badge = U.el('<span class="foyer-nom" hidden></span>'), blob = U.el('<i class="foyer" hidden><b></b><b></b><b></b></i>');
   var K = U.Carte(ca, {vue: mem.v, glisser: true, toucherPoint: zoneA, finGlisser: function(){ badge.hidden = true; }});
   blob.appendChild(badge); K.el.appendChild(blob); K.el.classList.add("vise");
@@ -114,7 +114,8 @@ A.PageDouleurs = function(h, arg){
     var a = Z[k][1][0]; mem = {z: k, q: null, t: null, e: null, c: null, ouv: null, v: a[0], p: null};
     if (K.laVue() !== a[0]) K.vue(a[0]); tout(); if (!reste) avancer();
   }
-  function avancer(el){ if (U.tel()) setTimeout(function(){ window.scrollTo({top: (el || ez).getBoundingClientRect().top + window.scrollY - 56, behavior: U.calme() ? "auto" : "smooth"}); }, 180); }
+  /* Au premier choix, le corps rétrécit et reste là : la réponse arrive dessous, la zone se corrige sans remonter. */
+  function avancer(el){ if (!el){ if (scrollY) scrollTo({top: 0, behavior: U.calme() ? "auto" : "smooth"}); return; } if (U.tel()) setTimeout(function(){ window.scrollTo({top: (el || ez).getBoundingClientRect().top + window.scrollY - 56, behavior: U.calme() ? "auto" : "smooth"}); }, 180); }
   function foyer(){
     var a = mem.z && Z[mem.z][1].filter(function(q){ return q[0] === mem.v; })[0]; blob.hidden = !a; if (!a) return;
     var p = mem.p && mem.p.v === mem.v ? mem.p : {x: a[1], y: a[2]}; blob.style.left = p.x * 100 + "%"; blob.style.top = p.y * 100 + "%"; blob.dataset.t = mem.t || "";
@@ -125,10 +126,10 @@ A.PageDouleurs = function(h, arg){
     return '<details class="dm-c" data-r="' + v.r + '" id="piste-' + d.id + '"' + (mem.ouv === d.id ? " open" : "") + "><summary><i>" + v.r + "</i><b>" + esc(d.nom) + "</b><span>" + esc(d.sent) + '</span></summary><div class="dm-o"><p class="dm-v">' + (v.appel ? '<a href="tel:112">' + esc(v.t) + "</a>" : esc(v.t)) + "</p>" + (v.reprise ? '<p class="dm-rp"><b>Reprendre :</b> ' + esc(v.reprise) + "</p>" : "") +
       (d.urgent ? '<p class="dm-m">' + esc(d.consulter) + "</p>" : "") +
       (d.changer.length && !(v.appel && d.urgent) ? "<h3>" + (d.urgent ? "En attendant" : "Quoi changer") + "</h3><ul>" + d.changer.slice(0, 3).map(function(c){ return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") +
-      (R.length && !d.urgent && v.r !== "Continuer" ? '<h3>À la place</h3><div class="lns">' + R.map(function(e){ return '<a href="#exo-' + U.lien(e.id) + '">' + esc(e.n) + "</a>"; }).join("") + "</div>" : "") +
+      (R.length && !d.urgent && v.r !== "Continuer" ? '<h3>À la place</h3><div class="lns">' + R.map(function(e){ return '<a href="#exo-' + U.lien(e.id) + '">' + esc(A.Mal.court(e)) + "</a>"; }).join("") + "</div>" : "") +
       '<details class="plis dm-plus"><summary>En savoir plus</summary>' + (d.urgent ? "" : "<h3>Quand consulter</h3><p>" + esc(d.consulter) + "</p>") +
       (d.delai ? "<h3>Combien de temps</h3><p>" + esc(d.delai) + "</p>" : "") + "<h3>Ce qui se passe</h3><p>" + esc(d.pourquoi) + "</p>" + (d.exos.length && d.exoPourquoi ? "<p>" + esc(d.exoPourquoi) + "</p>" : "") + '<p class="dm-med">Nom médical : ' + esc(d.med) + "</p>" +
-      (st ? "<h3>Ce qui protège</h3><p>" + esc(st.texte) + "</p>" : "") + (st && st.exos || mu.length ? '<div class="lns">' + ((st && st.exos) || []).filter(function(id){ return A.EXOS[id]; }).slice(0, 2).map(function(id){ return '<a href="#exo-' + U.lien(id) + '">' + esc(A.EXOS[id].n) + "</a>"; }).join("") + mu.slice(0, 1).map(function(m){ return '<a href="#muscle-' + U.lien(m) + '">Voir le muscle</a>'; }).join("") + "</div>" : "") +
+      (st ? "<h3>Ce qui protège</h3><p>" + esc(st.texte) + "</p>" : "") + (st && st.exos || mu.length ? '<div class="lns">' + ((st && st.exos) || []).filter(function(id){ return A.EXOS[id]; }).slice(0, 2).map(function(id){ return '<a href="#exo-' + U.lien(id) + '">' + esc(A.Mal.court(A.EXOS[id])) + "</a>"; }).join("") + mu.slice(0, 1).map(function(m){ return '<a href="#muscle-' + U.lien(m) + '">Voir le muscle</a>'; }).join("") + "</div>" : "") +
       U.preuve(d.ev) + src + "</details></div></details>";
   }
   function mots(L, k, nom){ return '<h3>' + nom + '</h3><div class="mots" role="group" aria-label="' + nom + '">' + L.map(function(q){ return '<button type="button" data-' + k + '="' + q[0] + '" aria-pressed="' + (mem[k] === q[0]) + '">' + esc(q[1]) + "</button>"; }).join("") + "</div>"; }
@@ -138,7 +139,7 @@ A.PageDouleurs = function(h, arg){
   }
   function nomExo(k){ var e = A.EXOS[k] || A.ENDU[k]; return A.Mal.court(e); }
   function tout(){
-    bt.textContent = mem.v === "face" ? "De dos" : "De face"; h.firstChild.classList.toggle("choisi", !!mem.z); foyer();
+    bt.textContent = mem.v === "face" ? "De dos" : "De face"; h.firstChild.classList.toggle("choisi", !!mem.z); U.$(".dm-u", h).innerHTML = mem.z && A.Mal.urgence(mem.z) || A.Mal.URG; foyer();
     if (!mem.z){
       ep.hidden = rs.hidden = true;
       ez.innerHTML = '<p class="dm-aide">Glisser le doigt sur le corps, ou choisir.</p><div class="dm-q">' + QUICK_Z.map(function(q){ return '<button type="button" data-z="' + q[0] + '">' + esc(q[1]) + "</button>"; }).join("") + '</div><button type="button" class="dep dm-tz" data-l="z" aria-haspopup="listbox">Tous les endroits</button><div class="dm-tous">' + ZK.map(function(k){ return '<button type="button" data-z="' + k + '">' + esc(Z[k][0]) + "</button>"; }).join("") + "</div>"; return;
@@ -148,7 +149,7 @@ A.PageDouleurs = function(h, arg){
     }
     pz.dire(Z[mem.z][0]); ep.hidden = rs.hidden = false;
     var filtre = [mem.q, mem.t, mem.e, mem.c].filter(Boolean).length, cx = Object.keys(CTX).filter(function(k){ return CTX[k][1].indexOf(mem.z) >= 0; }).map(function(k){ return [k, CTX[k][0]]; }), XL = exos();
-    ep.innerHTML = '<div class="dm-u">' + A.Mal.urgence(mem.z) + "</div>" + '<details class="plis dm-pr"' + (preciser ? " open" : "") + "><summary><span>Préciser" + (filtre ? " <i>" + filtre + "</i>" : "") + "</span></summary>" + mots(T, "t", "Ça fait quoi") + mots(QUAND, "q", "Quand") + (XL.length ? '<h3>Sur quel exercice</h3><button type="button" class="dep dm-ex" data-l="e" aria-haspopup="listbox">' + (mem.e ? esc(nomExo(mem.e)) : "Tous") + "</button>" : "") + (cx.length ? mots(cx, "c", "En dehors de la salle") : "") + "</details>";
+    ep.innerHTML = '<details class="plis dm-pr"' + (preciser ? " open" : "") + "><summary><span>Préciser" + (filtre ? " <i>" + filtre + "</i>" : "") + "</span></summary>" + mots(T, "t", "Ça fait quoi") + mots(QUAND, "q", "Quand") + (XL.length ? '<h3>Sur quel exercice</h3><button type="button" class="dep dm-ex" data-l="e" aria-haspopup="listbox">' + (mem.e ? esc(nomExo(mem.e)) : "Tous") + "</button>" : "") + (cx.length ? mots(cx, "c", "En dehors de la salle") : "") + "</details>";
     U.$("details", ep).addEventListener("toggle", function(){ preciser = this.open; });
     /* Trois pistes, le reste replié ; les urgences ne passent devant que si les réponses y mènent. */
     var P = pistes(), haut = P.filter(function(x){ return x.d.urgent && x.redFlag; }), bas = P.filter(function(x){ return x.d.urgent && !x.redFlag; }), n = P.filter(function(x){ return !x.d.urgent; }), top = n.slice(0, 3), autres = n.slice(3);
@@ -168,7 +169,7 @@ A.PageDouleurs = function(h, arg){
     else if (k){ mem[k] = mem[k] === b.dataset[k] ? null : b.dataset[k]; mem.ouv = null; tout(); }
   });
   tout();
-  if (arg && mem.z){ var q = mem.ouv && document.getElementById("piste-" + mem.ouv); setTimeout(function(){ if (h.isConnected) avancer(q || ez); }, 60); }
+  if (arg && mem.z){ var q = mem.ouv && document.getElementById("piste-" + mem.ouv); setTimeout(function(){ if (h.isConnected) avancer(q); }, 60); }
   return {detruire: function(){}};
 };
 A.ZONES = Z;

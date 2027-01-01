@@ -7,7 +7,7 @@
 "use strict";
 var A = window.ATLAS, U = A.U, esc = U.esc, B = document.body, RD = document.documentElement;
 /* Les pages du sommaire : [adresse, nom, ce qu'on y trouve]. A.NOMS : les autres pages. */
-A.PAGES = [["exos", "Exos", "se placer, remplacer"], ["combien", "Combien", "séries, repos, charge"], ["douleurs", "Mal", "quoi faire, qui voir"], ["renfo", "Prévenir", "dos, genoux, sport"], ["planche", "Planche 2D", "muscles et os"], ["lecons", "Leçons", "cours et quiz"], ["guide", "Guide", "le site en images"]];
+A.PAGES = [["exos", "Exos", "se placer, remplacer"], ["combien", "Combien", "séries, repos, charge"], ["douleurs", "Mal", "quoi faire, qui voir"], ["renfo", "Prévenir", "dos, genoux, sport"], ["planche", "Corps", "muscles et os"], ["lecons", "Leçons", "cours et quiz"], ["guide", "Guide", "le site en images"]];
 A.NOMS = {accueil: "Accueil", muscles: "Muscles", methode: "Méthode", quiz: "Quiz", reperes: "Études", glossaire: "Glossaire", credits: "Crédits"};
 A.PAGES.forEach(function(p){ A.NOMS[p[0]] = p[1]; });
 var MERE = {exo: "exos", muscles: "exos", methode: "combien", douleur: "douleurs", lecon: "lecons", quiz: "lecons"}, HORS = [["#exos", "Exos", "exos"], ["#combien", "Combien", "combien"], ["#douleurs", "Mal", "douleurs"]];
@@ -50,10 +50,12 @@ var VIDES = "a au aux de des du d l le la les un une mon ma mes en et ou quand j
   MAL = /^(mal|maux|douleurs?|douloureu(x|se)|gene|pince|pincement|blesse|blessure|tendinite)$/,
   DOSE = "repos recuperation series repetitions reps combien charge poids kilos kg reserve echec objectif force volume masse hypertrophie resistance endurance powerlifting bodybuilding programme minutes".split(" "),
   AUTRE = /^(remplacer|remplacement|alternative|prise|occupee?|substitution)$/;
+/* Les mots qui mènent à une page sans être dans son nom. */
+var PS = {planche: "planche anatomie squelette os muscles", combien: "echauffement series", renfo: "prevention renforcer", lecons: "cours audio", reperes: "sources preuves", guide: "aide"}, CHAUFFE = /^(echauff|chauff|s?echauf)/;
 /* Les mots de tous les jours pour un endroit du corps, un groupe ou un exercice. */
 var ZS = {nuque: "cou cervicales", trapeze: "cou", haut_dos: "dos omoplate", bas_dos: "dos lombaires reins lumbago", epaule_avant: "epaule coiffe", epaule_cote: "epaule coiffe deltoide", epaule_arriere: "epaule coiffe", pectoral: "pectoraux pecs torse", cotes: "torse", biceps: "bras", triceps: "bras", coude_int: "coude golf", coude_ext: "coude tennis", abdomen: "abdos ventre", aine: "adducteurs hanche", fesse: "fessiers sciatique", hanche_cote: "hanche", cuisse_avant: "quadriceps cuisse jambe", cuisse_int: "adducteurs cuisse", cuisse_arriere: "ischios cuisse", genou_avant: "genou rotule", tibia: "periostite jambe", achille: "talon", main: "doigts paume", pied: "talon voute plante orteil"},
   GS = {pecs: "pecs poitrine torse", dos: "dorsaux lats", epaules: "deltoides", biceps: "bras", triceps: "bras", avbras: "grip", abdos: "abdominaux ventre gainage", fessiers: "fesses glutes", quadriceps: "cuisses jambes quads", ischios: "cuisses jambes", adducteurs: "cuisses jambes", mollets: "jambes"},
-  ES = {dc_barre: "bench dc couche", squat: "squat", souleve_de_terre: "sdt deadlift", tirage_poitrine: "tirage dos", ecarte_machine: "butterfly pec deck", tractions: "traction", rowing_assis: "rowing", presse: "presse", hip_thrust: "hip thrust", elev_lat_halteres: "elevation laterale", curl_barre: "curl biceps", triceps_corde: "triceps corde barre"};
+  ES = {dc_barre: "developpe couche bench dc", squat: "squat", souleve_de_terre: "sdt deadlift", tirage_poitrine: "tirage vertical dos lat pulldown", ecarte_machine: "butterfly pec deck", tractions: "traction", rowing_assis: "rowing", presse: "presse", hip_thrust: "hip thrust", elev_lat_halteres: "elevation laterale", curl_barre: "curl biceps", triceps_corde: "triceps corde barre"};
 function mots(x){ return U.plat(x || "").split(/[^a-z0-9]+/).filter(Boolean); }
 function sing(w){ return w.length > 3 && /[sx]$/.test(w) ? w.slice(0, -1) : w; }
 /* Une faute de frappe est permise sur les mots assez longs, seulement si rien ne correspond à la lettre. */
@@ -75,6 +77,7 @@ function chercher(texte){
   function tout(){
     X = [];
     if (dose.some(Boolean)){ if (sansDose.length) exos(sansDose, 40, "/combien", "Combien"); else met(exacte ? 120 : 62, ["Combien", "Repos, séries, charge", "", "combien"]); }
+    if (W.some(function(w){ return CHAUFFE.test(w); })) met(110, ["Combien", "Échauffement", "la ligne « Avant » de chaque exercice", "combien"]);
     if (autre && m.length) exos(m, 30, "/autre", "Autre");
     if (mal && !m.length) met(100, ["Mal", "Montrer où ça fait mal", "", "douleurs"]);
     var zs = []; Object.keys(A.ZONES || {}).forEach(function(k){ var nom = A.ZONES[k][0], n = note(nom, ZS[k]); if (n) zs.push({s: (mal ? 60 : 0) + (U.plat(nom) === brut ? 96 : n >= 3 ? 66 : n >= 2 ? 48 : 40), x: ["Mal", nom, "", "douleur-zone-" + U.lien(k)]}); });
@@ -85,7 +88,7 @@ function chercher(texte){
     if (A.RENFO) A.RENFO.fragilites.concat(A.RENFO.sports).forEach(function(f){ var n = note(f.titre + " " + f.court, (f.pour_qui || "") + " prevenir prevention renforcer renforcement"); met(n && 26 + n * 4, ["Prévenir", f.court, "", "renfo-" + U.lien(f.id)]); });
     A.D.muscles.forEach(function(x){ var n = note(x.fr, x.la + " " + (x.al || []).join(" ")); met(n && 18 + n * 4, ["Muscle", x.fr, "", "muscle-" + U.lien(x.id)]); });
     A.D.cours.forEach(function(c){ c.lecons.forEach(function(e){ var n = note(e.t); met(n && 10 + n * 4, ["Leçon", e.t, "", "lecon-" + U.lien(e.id)]); }); });
-    Object.keys(A.NOMS).forEach(function(k){ var n = note(A.NOMS[k]); met(n && k !== "exos" && 30 + n * 8, ["Page", A.NOMS[k], "", k]); });
+    Object.keys(A.NOMS).forEach(function(k){ var n = note(A.NOMS[k], PS[k]); met(n && k !== "exos" && (U.plat(A.NOMS[k]) === brut ? 99 : 30 + n * 8), ["Page", A.NOMS[k], "", k]); });
     var vu = {}; return X.sort(function(a, b){ return b.s - a.s; }).filter(function(q){ if (vu[q.x[3]] || vu[q.x[0] + q.x[1] + q.x[2]]) return false; return vu[q.x[3]] = vu[q.x[0] + q.x[1] + q.x[2]] = 1; }).slice(0, 4).map(function(q){ return q.x; });
   }
   var r = tout(); if (!r.length){ flou = true; r = tout(); } return r;

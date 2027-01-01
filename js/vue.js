@@ -129,7 +129,7 @@ function monter(host, env){
     lum.ts = 0; return false;
   }
   /* Un seul mouvement fluide, court. */
-  function duree(){ return env.reduit ? 0 : .7; }
+  function duree(){ return env.reduit ? 0 : .45; }
   function appliquer(anim){ if (!eng) return; var d = anim ? duree() : 0; montrerEns(false); eng.poser(poseDe(st.vue), d); cadrage(d); teintes(); legendes(); syncUI(); if (trois()){ clearTimeout(tEns); tEns = setTimeout(function(){ if (!mort && trois()){ dessinerEns(); montrerEns(true); legendes(); } }, d * 1000 + 40); } }
   var MEMBRE = /^(avantbras_main|cuisse_genou|jambe_pied)$/;
   /* La dernière couche ne garde que l'axe du corps : un membre n'y a plus rien à montrer, le corps entier revient. */
@@ -198,7 +198,7 @@ function monter(host, env){
      ni sortir de l'écran ; ils s'effacent dès que la scène bouge et se retracent au repos. */
   var lblT = 0, lblDu = false, mes = document.createElement("canvas").getContext("2d");
   function legendes(montrer){ clearTimeout(lblT); root.classList.remove("c3-lbl-on"); lblDu = false; if (!st.lbl || !eng || montrer === false) return; lblDu = true; eng.redessiner(); }
-  function repos(){ if (!lblDu || mort || !st.lbl) return; lblDu = false; clearTimeout(lblT); lblT = setTimeout(function(){ if (mort || !st.lbl || !eng) return; if (eng.actif()){ lblDu = true; return; } tracer(); }, 90); }
+  function repos(){ if (!lblDu || mort || !st.lbl) return; lblDu = false; clearTimeout(lblT); lblT = setTimeout(function(){ if (mort || !st.lbl || !eng) return; if (eng.actif()){ lblDu = true; return; } tracer(); }, 20); }
   function court(n){ return n.replace(/ \(.*?\)| brachial$| du carpe| de la main$| du doigt$/g, "").replace(/ brachial, chef /, ", ").replace("Pectoral majeur claviculaire", "Haut du pectoral").replace("Pectoral majeur sternocostale", "Milieu du pectoral").replace("Pectoral majeur abdominale", "Bas du pectoral").replace("Droit de l'abdomen", "Abdos"); }
   function lignes(t, w, f){ mes.font = "650 " + f + "px Montserrat, system-ui"; var M = t.split(" "), L = [], l = "", i; if (M.some(function(x){ return mes.measureText(x).width > w; })) M = t.replace(/-/g, "- ").split(" "); for (i = 0; i < M.length; i++){ var e = l ? l + (/-$/.test(l) ? "" : " ") + M[i] : M[i]; if (l && mes.measureText(e).width > w){ L.push(l); l = M[i]; } else l = e; } L.push(l); return {l: L, w: Math.ceil(Math.max.apply(null, L.map(function(x){ return mes.measureText(x).width; }))) + 2}; }
   function etiquetteDe(e){
@@ -222,7 +222,7 @@ function monter(host, env){
      le long de la figure. Les plus grands muscles d'abord, chacun au plus près de son point ; celui qui n'a pas de place se tait (son nom s'affiche
      quand on le touche). Aucun nom ne touche la figure ni un autre nom, et les traits d'une colonne ne se croisent pas. */
   function repartir(par, fig, pris, max, choisi){
-    var f = tel() ? 13 : 14, ih = tel() ? 15 : 17, esp = tel() ? 9 : 10, serre = tel() || trois(), S = fig.s, res = [], gap = tel() ? 9 : 16;
+    var f = 14, ih = tel() ? 16 : 17, esp = tel() ? 14 : 12, serre = tel() || trois(), S = fig.s, res = [], gap = tel() ? 9 : 16;
     function vide(c, y0, y1){ if (!serre) return c === "g" ? S.x0 - gap - fig.x0 : fig.x1 - S.x1 - gap; var a = Math.max(0, Math.floor((y0 - 5) / S.p)), b = Math.min(S.g.length - 1, Math.ceil((y1 + 5) / S.p)), m = c === "g" ? 1e9 : -1e9; for (; a <= b; a++) m = c === "g" ? Math.min(m, S.g[a]) : Math.max(m, S.d[a]); return Math.min(tel() ? fig.max : 1e9, c === "g" ? m - gap - fig.x0 : fig.x1 - m - gap); }
     /* Le trait de a passe-t-il sur le nom de b ? */
     function barre(a, b){ var xe = coude(a), x0 = b.c === "g" ? b.xi - b.w - 4 : b.xi - 4, x1 = x0 + b.w + 8, y0 = b.ly - b.h / 2 - 2, y1 = b.ly + b.h / 2 + 2; for (var i = 0; i <= 24; i++){ var x = a.x + (xe - a.x) * i / 24, y = a.y + (a.ly - a.y) * i / 24; if (x > x0 && x < x1 && y > y0 && y < y1) return true; } return false; }

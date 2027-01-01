@@ -60,16 +60,17 @@ function urgence(z){ return COEUR[z] ? URG : z === "nuque" ? TETE : z === "bas_d
 
 function monter(h, o){
   o = o || {}; var id = typeof o.exo === "string" ? o.exo : o.exo && o.exo.id, e = A.EXOS[id], L = zones(id), N = mots(L), ici = -1, note = 3, F = o.figure;
-  var z = U.el('<div class="ml">' + STOP + '<div class="ml-u"></div><p class="ml-q">Où ?</p><div class="ml-z" role="group" aria-label="Où ça fait mal">' + L.map(function(g, i){ return '<button type="button" data-z="' + i + '" aria-pressed="false">' + esc(N[i]) + "</button>"; }).join("") + '</div><div class="ml-n"></div><div class="ml-r" aria-live="polite"></div><p class="ml-d"><b>Encore là demain matin :</b> réduire à la prochaine séance.</p><div class="lns ml-l"></div></div>');
+  var z = U.el('<div class="ml">' + STOP + '<p class="ml-q">Où ?</p><div class="ml-z" role="group" aria-label="Où ça fait mal">' + L.map(function(g, i){ return '<button type="button" data-z="' + i + '" aria-pressed="false">' + esc(N[i]) + "</button>"; }).join("") + '</div><div class="ml-n"></div><div class="ml-r" aria-live="polite"></div><div class="ml-u"></div><p class="ml-d"><b>Encore là demain matin :</b> réduire à la prochaine séance.</p><div class="lns ml-l"></div></div>');
   h.appendChild(z);
-  if (!L.length) z.classList.add("sans");
+  var sans = !L.length; if (sans) U.$(".ml-q", z).hidden = true;
   var p = A.Curseur.poignee(U.$(".ml-n", z), {c: "geant", x: "note", nom: "Douleur sur 10", px: 22, prec: "Moins mal", suiv: "Plus mal", lire: function(){ return note; }, ecrire: function(n){ n = Math.max(0, Math.min(10, n)); if (n !== note){ note = n; peindre(); } }});
   function montrer(){ var g = L[ici]; if (F && F.zone) F.zone(g ? g.z : null); else if (F && F.seul) try { var d = g && A.DOULEURS.filter(function(q){ return q.id === (g.p || [])[0]; })[0], m = d && d.muscles.filter(function(q){ return U.M[q]; }); F.seul(m && m.length ? m.slice(0, 2) : null); } catch (x){} }
   function peindre(){
     var g = L[ici], a = g && A.EXOS[g.autre] ? A.EXOS[g.autre] : !g && e && A.EXOS[(e.alt || [])[0]], k = note > 5 ? 2 : note > 2 ? 1 : 0;
-    p.dire(note, note + " sur 10"); z.dataset.k = k;
+    /* Tant qu'aucun endroit n'est choisi : ni note, ni verdict, ni remplaçant. Après, rien ne bouge plus au-dessus de la réponse. */
+    var vu = !!g || sans; [".ml-n", ".ml-r", ".ml-u", ".ml-d"].forEach(function(s){ U.$(s, z).hidden = !vu; }); p.dire(note, note + " sur 10"); z.dataset.k = k;
     U.$$(".ml-z button", z).forEach(function(b, i){ b.setAttribute("aria-pressed", String(i === ici)); });
-    U.$(".ml-u", z).innerHTML = g ? urgence(g.z) : L.some(function(q){ return q.z === "pectoral" || q.z === "epaule_avant"; }) ? URG : "";
+    U.$(".ml-u", z).innerHTML = g ? urgence(g.z) : "";
     var fais = g ? esc(g.fais) : "Corriger le placement.";
     U.$(".ml-r", z).innerHTML = "<b>" + ["Continuer", "Alléger", "Arrêter"][k] + "</b><p>" + (k === 2 ? "Laisser cet exercice aujourd'hui." : k ? "Un quart de charge en moins. " + fais : fais) + "</p>" + (a && k ? '<a href="#exo-' + U.lien(a.id) + '" class="ml-a' + (k === 2 ? " fort" : "") + '"><span>' + (k === 2 ? "À la place" : "Toujours mal") + "</span><b>" + esc(court(a)) + "</b></a>" : "");
     var ps = g ? (g.p || []).map(function(q){ return A.DOULEURS.filter(function(d){ return d.id === q; })[0]; }).filter(Boolean) : [];

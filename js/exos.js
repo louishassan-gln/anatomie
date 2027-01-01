@@ -8,11 +8,11 @@ var CO = ["sus_epineux", "sous_epineux", "petit_rond", "sous_scapulaire"], TRI =
 var E = {
 /* ---------- Pousser ---------- */
 dc_halteres: {n: "Développé couché, haltères", hv: "bench press dumbbell dc", mat: "Haltères", cat: "Pousser", moi: 1, ty: "poly", et: "en bas",
-  r: [["Milieu du pectoral", ["pec_stern"], "P", "Il ramène le bras devant la poitrine. C'est tout le trajet de l'haltère."], ["Bas du pectoral", ["pec_abd"], "S", "Banc à plat, il pousse presque autant. Dès que le banc s'incline, il travaille moins."], ["Triceps", TRI, "S", "Il tend le coude, surtout sur la fin."], ["Épaule avant", ["delt_ant"], "S", "Il aide à lever le bras."], ["Haut du pectoral", ["pec_clav"], "S", "Plus on incline le banc, plus il prend le relais."], ["Dentelé, coiffe", ["dentele_anterieur"].concat(CO), "T", "Ils tiennent l'omoplate et l'épaule en place."]],
+  r: [["Milieu du pectoral", ["pec_stern"], "P", "Il ramène le bras devant la poitrine. C'est tout le trajet de l'haltère."], ["Bas du pectoral", ["pec_abd"], "S", "Banc à plat, il pousse presque autant. Dès que le banc s'incline, il travaille moins."], ["Triceps", TRI, "S", "Il tend le coude, surtout sur la fin."], ["Épaule avant", ["delt_ant"], "S", "Il aide à lever le bras."], ["Haut du pectoral", ["pec_clav"], "S", "Plus on incline le banc, plus il prend le relais."], ["Dentelé, petits muscles de l'épaule", ["dentele_anterieur"].concat(CO), "T", "Ils tiennent l'omoplate et l'épaule en place."]],
   cue: "Pousser avec la poitrine, pas avec les coudes.", regl: ["Banc à plat", "Haltères posés sur les cuisses avant de s'allonger"],
   fais: ["Omoplates serrées et basses avant de s'allonger.", "Descendre coudes à 45 à 60° du buste, 2 à 3 secondes.", "Pieds ancrés, fessiers contractés."], evite: ["Coudes ouverts à 90° sous charge lourde.", "Épaules qui avancent en haut."], alt: ["chest_machine", "dc_barre", "pompes"], src: ["stastny2017", "ridao2020"]},
 di_halteres: {n: "Développé incliné, haltères", hv: "incline bench press dumbbell couché incliné", mat: "Haltères", cat: "Pousser", moi: 1, ty: "poly", et: "en bas",
-  r: [["Haut du pectoral", ["pec_clav"], "P", "Le banc incliné aligne la poussée avec ses fibres, attachées à la clavicule."], ["Épaule avant", ["delt_ant"], "S", "Au-delà de 45°, il prend la place du pectoral."], ["Triceps", TRI, "S", "Il tend le coude."], ["Milieu du pectoral", ["pec_stern"], "S", "Il aide, moins qu'à plat."], ["Dentelé, coiffe", ["dentele_anterieur"].concat(CO), "T", "Ils stabilisent l'épaule."]],
+  r: [["Haut du pectoral", ["pec_clav"], "P", "Le banc incliné aligne la poussée avec ses fibres, attachées à la clavicule."], ["Épaule avant", ["delt_ant"], "S", "Au-delà de 45°, il prend la place du pectoral."], ["Triceps", TRI, "S", "Il tend le coude."], ["Milieu du pectoral", ["pec_stern"], "S", "Il aide, moins qu'à plat."], ["Dentelé, petits muscles de l'épaule", ["dentele_anterieur"].concat(CO), "T", "Ils stabilisent l'épaule."]],
   cue: "Monter vers le haut de la poitrine, pas vers le visage.", regl: ["Dossier à 30° ; au-delà de 45°, l'épaule domine", "Haltères tournés d'environ 45°, en V vus de dessus"],
   fais: ["Poignets droits, dans l'axe des avant-bras.", "Bomber la poitrine, garder un léger creux dans le bas du dos.", "Descendre jusqu'à sentir l'étirement sous la clavicule.", "Coudes un peu rentrés, environ 45 à 60° du buste."], evite: ["Banc trop vertical.", "Fesses qui décollent pour finir la série."], alt: ["chest_incline_machine", "chest_press_poulies_basses", "ecarte_incline_poulie"], src: ["ridao2020", "lauver2016"]},
 chest_press_poulies_basses: {n: "Chest press poulies basses, debout", hv: "développé incliné poulie low cable chest press low cable fly haut des pecs écarté poulie basse debout", mat: "Poulie", cat: "Pousser", moi: 1, ty: "poly", et: "régulier",
@@ -38,7 +38,7 @@ ecarte_incline_poulie: {n: "Écarté à la poulie vers le haut, sur banc", hv: "
   r: [["Haut du pectoral", ["pec_clav"], "P", "Du bas vers le haut et le centre : c'est le trajet de ses fibres."], ["Milieu du pectoral", ["pec_stern"], "S", "Il rapproche les bras."], ["Épaule avant", ["delt_ant"], "S", "Il lève le bras."], ["Biceps court, coraco-brachial", ["biceps_court", "coracobrachial"], "T", "Ils tiennent le coude au même angle."]],
   cue: "Dessiner un arc, des hanches vers le haut de la poitrine.", regl: ["Banc entre deux poulies basses, dossier presque droit (environ 60°)", "Poignées prises avant de s'adosser"], fais: ["Coudes légèrement pliés, toujours au même angle.", "Dos calé, poitrine ouverte.", "Une seconde mains rapprochées, devant le haut de la poitrine."], evite: ["Plier les coudes pour finir : le geste devient un développé.", "Charge trop lourde : le trajet change à chaque répétition."], alt: ["chest_press_poulies_basses", "ecarte_machine", "di_halteres"], src: ["ridao2020", "wolf2023"]},
 dc_barre: {n: "Développé couché, barre", hv: "bench press barbell", mat: "Barre", cat: "Pousser", ty: "poly", et: "en bas",
-  r: [["Milieu du pectoral", ["pec_stern"], "P", "Il ramène le bras devant la poitrine."], ["Bas du pectoral", ["pec_abd"], "S", "Barre posée sur le bas du sternum, il pousse presque autant."], ["Triceps", TRI, "S", "Autant sollicité que le pectoral quand c'est lourd."], ["Épaule avant", ["delt_ant"], "S", "Il aide au départ."], ["Haut du pectoral", ["pec_clav"], "S", "Il aide un peu."], ["Dentelé, coiffe", ["dentele_anterieur"].concat(CO), "T", "Ils tiennent l'épaule."]],
+  r: [["Milieu du pectoral", ["pec_stern"], "P", "Il ramène le bras devant la poitrine."], ["Bas du pectoral", ["pec_abd"], "S", "Barre posée sur le bas du sternum, il pousse presque autant."], ["Triceps", TRI, "S", "Autant sollicité que le pectoral quand c'est lourd."], ["Épaule avant", ["delt_ant"], "S", "Il aide au départ."], ["Haut du pectoral", ["pec_clav"], "S", "Il aide un peu."], ["Dentelé, petits muscles de l'épaule", ["dentele_anterieur"].concat(CO), "T", "Ils tiennent l'épaule."]],
   cue: "Barre sur le bas du sternum, sans rebond.", regl: ["Barre au-dessus des yeux au départ", "Sécurités ou pareur près de l'échec"], fais: ["Omoplates serrées et basses.", "Coudes à 45 à 70° du buste."], evite: ["Coudes à 90°.", "Rebond sur la poitrine."], alt: ["dc_halteres", "chest_machine"], src: ["stastny2017"]},
 pompes: {n: "Pompes", hv: "push up", mat: "Poids du corps", cat: "Pousser", ty: "poly", et: "en bas",
   r: [["Milieu du pectoral", ["pec_stern"], "P", "Il ramène les bras devant la poitrine."], ["Bas du pectoral", ["pec_abd"], "S", "Mains surélevées sur un banc, il prend plus de place. Pieds surélevés, moins."], ["Triceps", TRI, "S", "Il tend le coude, plus encore mains serrées."], ["Épaule avant", ["delt_ant"], "S", "Il accompagne."], ["Dentelé antérieur", ["dentele_anterieur"], "S", "L'omoplate est libre : il travaille plus qu'au banc."], ["Abdos", ["droit_abdomen", "transverse", "oblique_externe"], "T", "Ils gardent le corps droit."]],
@@ -75,7 +75,7 @@ tirage_poitrine: {n: "Tirage poitrine", hv: "lat pulldown tirage vertical dos la
   r: [["Grand dorsal", ["grand_dorsal"], "P", "Il ramène le bras vers le corps. C'est lui qui donne la largeur du dos."], ["Grand rond", ["grand_rond"], "S", "Il fait le même travail, en plus petit."], ["Biceps, brachial", BI.concat("brachial"), "S", "Ils plient le coude."], ["Trapèze bas et moyen, rhomboïdes", ["trap_inf", "trap_moyen", "rhomboides"], "S", "Ils abaissent et serrent les omoplates."], ["Épaule arrière", ["delt_post"], "T", "Il accompagne le coude."]],
   cue: "Descendre les coudes vers les hanches.", regl: ["Cuisses calées sous le boudin", "Paumes devant, un peu plus large que les épaules"], fais: ["Abaisser les épaules, puis tirer.", "Barre vers le haut de la poitrine.", "Remontée lente jusqu'à l'étirement."], evite: ["Élan du buste.", "Barre derrière la nuque."], alt: ["tractions", "tirage_serre", "tirage_uni"], src: ["lusk2010", "lehman2004"]},
 tirage_serre: {n: "Tirage poitrine, prise serrée", hv: "lat pulldown close grip neutre triangle", mat: "Poulie", cat: "Tirer", moi: 1, ty: "poly", et: "en haut",
-  r: [["Grand dorsal", ["grand_dorsal"], "P", "Coudes devant : il part d'une position très étirée."], ["Biceps, brachial, brachio-radial", BI.concat(["brachial", "brachio_radial"]), "S", "La prise neutre leur donne plus de force."], ["Grand rond", ["grand_rond"], "S", "Il accompagne."], ["Trapèze bas, rhomboïdes", ["trap_inf", "trap_moyen", "rhomboides"], "S", "Ils abaissent les omoplates."]],
+  r: [["Grand dorsal", ["grand_dorsal"], "P", "Coudes devant : il part d'une position très étirée."], ["Biceps, brachial, brachio-radial", BI.concat(["brachial", "brachio_radial"]), "S", "Paumes face à face, ils ont plus de force."], ["Grand rond", ["grand_rond"], "S", "Il accompagne."], ["Trapèze bas, rhomboïdes", ["trap_inf", "trap_moyen", "rhomboides"], "S", "Ils abaissent les omoplates."]],
   cue: "Coudes le long du corps, poitrine sortie.", regl: ["Poignée triangle ou prise neutre", "Cuisses calées"], fais: ["Laisser monter les épaules en haut, sans lâcher.", "Finir poignée au haut de la poitrine."], evite: ["Se balancer.", "Enrouler les épaules en bas."], alt: ["tirage_poitrine", "tirage_uni", "tractions"], src: ["lusk2010"]},
 tirage_uni: {n: "Tirage vertical, un bras", hv: "tirage poitrine un bras single arm pulldown", mat: "Poulie", uni: 1, cat: "Tirer", moi: 1, ty: "iso", et: "en haut",
   r: [["Grand dorsal", ["grand_dorsal"], "P", "Un seul côté : on peut l'étirer plus loin et le sentir mieux."], ["Grand rond", ["grand_rond"], "S", "Il accompagne."], ["Biceps, brachial", BI.concat("brachial"), "S", "Ils plient le coude."], ["Trapèze bas, rhomboïdes", ["trap_inf", "rhomboides"], "S", "Ils abaissent l'omoplate."], ["Obliques", ["oblique_externe", "oblique_interne"], "T", "Ils tiennent le buste droit."]],
@@ -87,14 +87,14 @@ rowing_uni: {n: "Rowing debout, un bras", hv: "rowing à la poulie single arm ca
   r: [["Grand dorsal", ["grand_dorsal"], "P", "Coude près du corps, tiré vers la hanche : il domine."], ["Grand rond", ["grand_rond"], "S", "Il accompagne."], ["Trapèze moyen, rhomboïdes", TM, "S", "Coude plus haut et écarté, ils passent devant."], ["Épaule arrière", ["delt_post"], "S", "Il tire le coude derrière."], ["Biceps, brachial", BI.concat("brachial"), "S", "Ils plient le coude."], ["Obliques, lombaires", ["oblique_externe", "oblique_interne", "erecteurs"], "T", "Ils empêchent le buste de tourner."]],
   cue: "Le coude va à la hanche, l'épaule reste loin de l'oreille.", regl: ["Poulie à hauteur du nombril", "Autre main en appui"], fais: ["Laisser l'épaule avancer sous contrôle.", "Paume vers le bas au départ, neutre à la fin."], evite: ["Tourner le buste.", "Tirer par à-coups."], alt: ["rowing_assis_uni", "rowing_haltere", "tirage_uni"], src: ["lehman2004"]},
 rowing_assis: {n: "Rowing assis à la poulie", hv: "seated cable row tirage horizontal rowing poulie assis prise large serrée", mat: "Poulie", cat: "Tirer", moi: 1, ty: "poly", et: "bras tendus",
-  r: [["Milieu du dos : trapèze moyen, rhomboïdes", TM, "P", "Ils serrent les omoplates. Prise large, coudes ouverts : encore plus."], ["Grand dorsal", ["grand_dorsal"], "P", "Prise serrée, coudes le long du corps : il passe premier."], ["Épaule arrière, grand rond", ["delt_post", "grand_rond"], "S", "Ils tirent le bras en arrière."], ["Biceps, brachial", BI.concat("brachial"), "S", "Ils plient le coude."], ["Lombaires", ["erecteurs"], "T", "Ils tiennent le buste droit."]],
+  r: [["Milieu du dos : trapèze moyen, rhomboïdes", TM, "P", "Ils serrent les omoplates. Prise large, coudes ouverts : encore plus."], ["Dos large", ["grand_dorsal"], "P", "Prise serrée, coudes le long du corps : il passe premier."], ["Épaule arrière, grand rond", ["delt_post", "grand_rond"], "S", "Ils tirent le bras en arrière."], ["Biceps, brachial", BI.concat("brachial"), "S", "Ils plient le coude."], ["Lombaires", ["erecteurs"], "T", "Ils tiennent le buste droit."]],
   cue: "Tirer vers le nombril, poitrine haute.", regl: ["Serrée ou neutre : plus de dorsal", "Large : plus de milieu du dos"], fais: ["Bras presque tendus devant, dos droit.", "Serrer une seconde."], evite: ["Se balancer d'avant en arrière.", "Monter la poignée vers la poitrine."], alt: ["rowing_assis_uni", "rowing_smith", "rowing_haltere"], src: ["lehman2004"]},
 rowing_assis_uni: {n: "Rowing assis un bras, main sur le dorsal", hv: "rowing à la poulie single arm seated cable row lats rowing un bras poulie connexion", mat: "Poulie", uni: 1, cat: "Tirer", moi: 1, ty: "poly", et: "bras tendu",
   r: [["Grand dorsal", ["grand_dorsal"], "P", "Coude près du corps, tiré vers la hanche. L'autre main, posée dessus, le sent se contracter."], ["Grand rond", ["grand_rond"], "S", "Il accompagne."], ["Milieu du dos : trapèze moyen, rhomboïdes", TM, "S", "Ils ramènent l'omoplate."], ["Épaule arrière", ["delt_post"], "S", "Il tire le coude derrière."], ["Biceps, brachial", BI.concat("brachial"), "S", "Ils plient le coude."], ["Obliques, lombaires", ["oblique_externe", "oblique_interne", "erecteurs"], "T", "Un seul bras tire : ils empêchent le buste de tourner."]],
   cue: "Tirer le coude vers la hanche et sentir le dorsal durcir sous la main.", regl: ["Poignée en D, poulie à hauteur du nombril", "Autre main à plat sur le flanc, sous l'aisselle du bras qui tire"], fais: ["Laisser l'épaule avancer au départ, sous contrôle.", "Poitrine haute, buste presque immobile.", "Une seconde coude derrière le corps."], evite: ["Appuyer ou pousser avec la main posée : elle sert de repère.", "Finir le geste avec le biceps.", "Tourner le buste."], alt: ["rowing_uni", "rowing_assis", "rowing_haltere"],
   sci: {t: "La main sur le dorsal", l: ["Au rowing assis, une consigne orale (« contracter le dos ») a augmenté l'activité du grand dorsal d'environ 15 % sur les premières répétitions, puis plus rien en fin de série. L'étude portait sur 20 débutants.", "Le toucher a été étudié sur d'autres muscles, les fessiers par exemple, avec des effets petits et variables. Sur le dorsal, au rowing, il n'est pas démontré.", "C'est donc un repère pour apprendre à sentir le muscle, sans risque ni promesse."], ev: "C", src: ["fujita2020", "lehecka2024"]}, src: ["lehman2004", "fujita2020", "lehecka2024"]},
 rowing_smith: {n: "Rowing penché, Smith", hv: "bent over row smith machine barre", mat: "Machine Smith", cat: "Tirer", moi: 1, ty: "poly", et: "bras tendus",
-  r: [["Milieu du dos : trapèze moyen, rhomboïdes", TM, "P", "Coudes écartés, ils serrent les omoplates."], ["Grand dorsal", ["grand_dorsal"], "S", "Il tire le bras en arrière. Barre vers le ventre : il travaille plus."], ["Épaule arrière, grand rond", ["delt_post", "grand_rond"], "S", "Ils accompagnent le coude."], ["Trapèze bas", ["trap_inf"], "S", "Buste moins penché, il se sent davantage."], ["Lombaires, fessiers, ischios", ["erecteurs", "grand_fessier"].concat(ISCH), "T", "Ils tiennent la position penchée."], ["Biceps", BI.concat("brachial"), "S", "Ils plient le coude."]],
+  r: [["Milieu du dos : trapèze moyen, rhomboïdes", TM, "P", "Coudes écartés, ils serrent les omoplates."], ["Dos large", ["grand_dorsal"], "S", "Il tire le bras en arrière. Barre vers le ventre : il travaille plus."], ["Épaule arrière, grand rond", ["delt_post", "grand_rond"], "S", "Ils accompagnent le coude."], ["Trapèze bas", ["trap_inf"], "S", "Buste moins penché, il se sent davantage."], ["Lombaires, fessiers, ischios", ["erecteurs", "grand_fessier"].concat(ISCH), "T", "Ils tiennent la position penchée."], ["Biceps", BI.concat("brachial"), "S", "Ils plient le coude."]],
   cue: "Pencher depuis les hanches, tirer vers le ventre.", regl: ["Buste entre 45° et l'horizontale", "Sécurités réglées sous la barre"], fais: ["Genoux souples, dos long.", "Garder 1 ou 2 répétitions en réserve."], evite: ["Dos rond.", "Se redresser pour finir."], alt: ["rowing_assis", "rowing_haltere"], src: ["lehman2004"]},
 rowing_haltere: {n: "Rowing haltère, un bras", hv: "dumbbell row", mat: "Haltères", uni: 1, cat: "Tirer", moi: 1, ty: "poly", et: "en bas",
   r: [["Grand dorsal", ["grand_dorsal"], "P", "Coude près du corps, tiré vers la hanche."], ["Trapèze moyen, rhomboïdes", TM, "S", "Ils serrent l'omoplate."], ["Grand rond, épaule arrière", ["grand_rond", "delt_post"], "S", "Ils accompagnent."], ["Biceps, brachial", BI.concat("brachial"), "S", "Ils plient le coude."], ["Lombaires, obliques", ["erecteurs", "oblique_externe"], "T", "Ils tiennent le dos plat."]],
@@ -125,7 +125,7 @@ curl_barre: {n: "Curl debout, barre", hv: "biceps curl barbell poulie haltère",
   r: [["Biceps", BI, "P", "Il plie le coude, paumes vers le haut."], ["Brachial", ["brachial"], "S", "Il plie le coude dans toutes les positions."], ["Brachio-radial", ["brachio_radial"], "S", "Il aide."], ["Avant-bras", FL, "T", "Ils tiennent la barre."]],
   cue: "Coudes contre les côtes.", regl: ["Haltères ou poulie : même geste", "Prise à largeur d'épaules"], fais: ["Monter sans avancer les coudes.", "Descendre en 2 à 3 secondes."], evite: ["Élan du dos.", "Demi-amplitude."], alt: ["curl_incline", "curl_pupitre_barre"], src: ["murray1995"]},
 curl_marteau: {n: "Curl marteau", hv: "hammer curl poulie corde élastique", mat: "Haltères", cat: "Bras", moi: 1, ty: "iso", et: "à mi-course",
-  r: [["Brachial, brachio-radial", ["brachial", "brachio_radial"], "P", "Prise neutre : le biceps est moins bien placé, ils prennent le relais."], ["Biceps", BI, "S", "Il aide toujours à plier le coude."], ["Avant-bras", EX, "T", "Ils gardent le poignet droit."]],
+  r: [["Brachial, brachio-radial", ["brachial", "brachio_radial"], "P", "Paumes face à face, le biceps est moins bien placé : ils prennent le relais."], ["Biceps", BI, "S", "Il aide toujours à plier le coude."], ["Avant-bras", EX, "T", "Ils gardent le poignet droit."]],
   cue: "Pouce vers le haut, coude fixe.", regl: ["Poulie basse avec corde : même geste", "Un bras à la fois si le dos triche"], fais: ["Poignet neutre.", "Descente contrôlée."], evite: ["Monter les épaules.", "Balancer."], alt: ["curl_inverse", "curl_barre"], src: ["murray1995", "murray2000"]},
 curl_inverse: {n: "Curl inversé à la poulie", hv: "reverse curl cable avant-bras", mat: "Poulie", cat: "Bras", moi: 1, ty: "iso", et: "à mi-course",
   r: [["Brachio-radial", ["brachio_radial"], "P", "Paumes vers le bas : c'est le muscle visible sur le dessus de l'avant-bras."], ["Brachial", ["brachial"], "P", "Il plie le coude quelle que soit la prise."], ["Extenseurs du poignet", EX, "S", "Ils empêchent le poignet de tomber."], ["Biceps", BI, "S", "Mal placé dans cette prise, il aide peu."]],
@@ -229,8 +229,8 @@ var V3 = {
       "Pousser l'arrière du crâne dans le banc ou casser les poignets en arrière : crispe la nuque et surcharge le dos du poignet."
     ],
     variantes: [
-      ["Haut des pectoraux", "Incliner le dossier de 15 à 30° (1 à 2 crans) et orienter les haltères légèrement en V à 45°."],
-      ["Épaule sensible", "Passer en prise neutre (paumes face à face), coudes à 45° du buste, et stopper la descente au ras du torse."]
+      ["Haut des pectoraux", "Relever le dossier d'un ou deux crans."],
+      ["Épaule sensible", "Paumes face à face, coudes en diagonale, s'arrêter au ras du torse."]
     ],
     altRaison: {
       chest_machine: "Le guidage mécanique supprime le besoin d'équilibrer la charge en fin de série ainsi que la bascule de mise en place.",
@@ -259,8 +259,8 @@ var V3 = {
       "Tenter un drop set continu à l'échec avec des haltères libres au-dessus du visage."
     ],
     variantes: [
-      ["Ciblage maximal claviculaire", "Banc à 30° strict, pause d'une seconde en bas dans l'étirement avant de remonter."],
-      ["Confort d'épaule", "Prise semi-neutre à 45°, coudes proches du buste."]
+      ["Plus de haut des pectoraux", "Dossier peu incliné, une seconde d'arrêt en bas."],
+      ["Épaule sensible", "Paumes presque face à face, coudes près du buste."]
     ],
     altRaison: {
       chest_press_poulies_basses: "Les câbles tirent de bas en haut dans l'axe exact du haut des pectoraux, avec moins d'instabilité qu'aux haltères.",
@@ -286,7 +286,7 @@ var V3 = {
     ],
     variantes: [
       ["Triceps et confort d'épaule", "Prise resserrée à largeur d'épaules, coudes frôlant les côtes : soulage nettement l'avant de l'épaule."],
-      ["Force maximale", "Pause nette d'une seconde sur le sternum avant la poussée pour supprimer tout rebond."]
+      ["Force", "Une seconde d'arrêt, barre posée sur la poitrine, puis pousser sans rebond."]
     ],
     altRaison: {
       dc_halteres: "Libère l'angle des poignets et permet de rentrer naturellement les coudes à 45° lorsque la barre droite blesse l'épaule.",
@@ -309,8 +309,8 @@ var V3 = {
     ev: "C",
     src: ["noteboom2024", "coleman2022"],
     variantes: [
-      ["Milieu et bas des pectoraux", "Régler le siège pour aligner les poignées avec le milieu/bas du sternum, prise horizontale."],
-      ["Épaule sensible et triceps", "Utiliser les poignées verticales (prise neutre), coudes plus bas près des côtes."]
+      ["Milieu et bas des pectoraux", "Siège réglé pour des poignées à mi-poitrine, prise horizontale."],
+      ["Épaule sensible et triceps", "Poignées verticales, paumes face à face, coudes plus bas."]
     ],
     altRaison: {
       dc_halteres: "Recrute davantage les muscles stabilisateurs de l'épaule à charge plus modérée.",
@@ -333,7 +333,7 @@ var V3 = {
       "Ajouter du lest lourd avant de maîtriser 12 répétitions fluides sans gêne sternale ni scapulaire."
     ],
     variantes: [
-      ["Bas des pectoraux dominant", "Pencher le buste de 20 à 30° vers l'avant, jambes légèrement ramenées devant, coudes modérément ouverts."],
+      ["Bas des pectoraux", "Pencher le buste en avant, coudes un peu ouverts."],
       ["Triceps dominant", "Garder le buste plus vertical, barres étroites et coudes serrés le long des côtes."]
     ],
     altRaison: {
@@ -382,7 +382,7 @@ var V3 = {
       "Arquer fortement le bas du dos en poussant la tête dans le dossier pour finir une répétition trop lourde."
     ],
     variantes: [
-      ["Épaule sensible", "Prise neutre (paumes face à face), coudes à 45° vers l'avant, arrêt à hauteur du menton."],
+      ["Épaule sensible", "Paumes face à face, coudes un peu en avant, s'arrêter à hauteur du menton."],
       ["Gainage complet", "Version debout à charge modérée, fessiers et abdos verrouillés (à éviter si lombaires fatigués)."]
     ],
     altRaison: {
@@ -430,8 +430,8 @@ var V3 = {
       "Donner un coup de reins pour soulever trop lourd (le deltoïde antérieur travaille déjà dans tous les développés)."
     ],
     variantes: [
-      ["Haut du pectoral en renfort", "Ramener légèrement la main vers l'axe du sternum en montant (trajectoire diagonale ascendant vers l'intérieur)."],
-      ["Strict sans élan", "Appuyer le dos contre le montant de la poulie ou un dossier vertical."]
+      ["Un peu de haut des pectoraux", "Monter la main en diagonale, vers le milieu du corps."],
+      ["Sans élan", "Dos appuyé contre la colonne ou un dossier droit."]
     ],
     altRaison: {
       dm_poulie: "Poussée polyarticulaire guidée ajoutant le triceps et le faisceau latéral.",
@@ -455,7 +455,7 @@ var V3 = {
     ],
     variantes: [
       ["Étirement maximal", "Faire passer le câble derrière les fesses plutôt que devant le bassin."],
-      ["Sangle au poignet / coude", "Utiliser une manchette attachée au poignet pour relâcher totalement la crispation de l'avant-bras et d'un coude sensible."]
+      ["Sangle au poignet", "Une manchette au poignet : l'avant-bras et le coude se reposent."]
     ],
     altRaison: {
       elev_lat_halteres: "Croissance du deltoïde moyen strictement équivalente (essai contrôlé 2025) ; plus rapide à installer en superset."
@@ -465,7 +465,7 @@ var V3 = {
     ev: "C",
     src: ["larsen2025", "schoenfeld2011"],
     variantes: [
-      ["Aucun élan du buste", "Exécuter assis au bout d'un banc, buste penché de 10° en avant, bras avançant de 25° dans le plan de l'omoplate."],
+      ["Sans élan", "Assis au bout d'un banc, buste à peine penché, bras un peu en avant."],
       ["Moitié haute contrôlée", "Marquer une demi-seconde à hauteur d'épaule sans hausser les trapèzes."]
     ],
     altRaison: {
@@ -488,7 +488,7 @@ var V3 = {
       "Tirer coudes hauts et poignets cassés vers le bas (rotation interne inverse à l'objectif)."
     ],
     variantes: [
-      ["Assis au sol / banc", "Bloque totalement l'élan des hanches et cible purement l'arrière d'épaule et la coiffe."],
+      ["Assis", "Au sol ou sur un banc : plus d'élan des hanches possible."],
       ["Finition en Y", "À charge très légère, monter légèrement les avant-bras en fin de tirage pour engager davantage le trapèze inférieur."]
     ],
     altRaison: {
@@ -512,8 +512,8 @@ var V3 = {
       "Se balancer en arrière à 45° ou enrouler les épaules en avant en fin de tirage."
     ],
     variantes: [
-      ["Grand dorsal (fibres basses)", "Prise neutre moyenne ou serrée, coudes tirés devant soi vers les hanches."],
-      ["Haut du dos et grand rond", "Prise pronation moyenne-large, coudes plus ouverts amenés dans le plan du buste."]
+      ["Bas du dos large", "Paumes face à face, coudes tirés vers les hanches."],
+      ["Haut du dos", "Paumes devant, mains plus larges, coudes ouverts."]
     ],
     altRaison: {
       tirage_serre: "Prise neutre plus douce pour les épaules sensibles, étirement longitudinal excellent du grand dorsal.",
@@ -537,7 +537,7 @@ var V3 = {
       "Tirer le menton en l'air en arquant le cou au lieu de monter le sternum."
     ],
     variantes: [
-      ["Biceps et bas du dorsal", "Prise supination (paumes vers soi) ou prise neutre à largeur d'épaules."],
+      ["Plus de biceps", "Paumes vers soi, mains à largeur d'épaules."],
       ["Délestage élastique ou machine", "Permet de garder 8 à 12 répétitions complètes et propres."]
     ],
     altRaison: {
@@ -562,7 +562,7 @@ var V3 = {
     ],
     variantes: [
       ["Grand dorsal dominant", "Poulie à hauteur de poitrine/épaule, tirer en diagonale descendante le coude collé contre la hanche."],
-      ["Milieu du dos (trapèze, rhomboïdes)", "Poulie à hauteur de coude, ouvrir le coude à 45° et laisser l'omoplate s'étirer puis se resserrer."]
+      ["Milieu du dos", "Poulie à hauteur de coude, coude un peu ouvert, omoplate qui avance puis se resserre."]
     ],
     altRaison: {
       rowing_assis: "Tirage symétrique à deux bras avec cales de pieds : supprime les compensations asymétriques du cou et ménage le sternum (aucun coussin sur la poitrine).",
@@ -585,8 +585,8 @@ var V3 = {
       "Transformer le tirage en balancier lombaire d'avant en arrière."
     ],
     variantes: [
-      ["Grand dorsal", "Triangle serré en prise neutre, coudes rasant la taille vers le nombril."],
-      ["Milieu du dos et arrière d'épaule", "Barre large en pronation, coudes ouverts à 45 à 60° tirés vers le bas du sternum."]
+      ["Grand dorsal", "Poignée triangle, paumes face à face, coudes au ras de la taille."],
+      ["Milieu du dos", "Barre large, paumes vers le bas, coudes ouverts, tirer sous la poitrine."]
     ],
     altRaison: {
       rowing_uni: "Version unilatérale permettant d'égaliser la force gauche/droite.",
@@ -612,8 +612,8 @@ var V3 = {
       "Continuer une série quand le bas du dos s'arrondit ou que le buste se redresse par à-coups (garder 1 à 2 répétitions en réserve)."
     ],
     variantes: [
-      ["Trapèze moyen et rhomboïdes", "Prise un peu plus large, coudes ouverts à 45 à 60°, barre amenée au haut de l'abdomen."],
-      ["Grand dorsal", "Prise à largeur d'épaules (voire supination modérée), coudes serrés tirés vers les hanches."]
+      ["Milieu du dos", "Mains plus larges, coudes ouverts, barre en haut du ventre."],
+      ["Grand dorsal", "Mains à largeur d'épaules, coudes serrés, tirer vers les hanches."]
     ],
     altRaison: {
       rowing_assis: "Retire le porte-à-faux lombaire sans comprimer la poitrine contre un coussin.",
@@ -637,7 +637,7 @@ var V3 = {
     ],
     variantes: [
       ["Grand dorsal", "Trajectoire en J vers la hanche, coude proche du flanc."],
-      ["Haut du dos / arrière d'épaule", "Coude ouvert à 45 à 60° tiré plus haut vers la poitrine avec charge plus légère."]
+      ["Haut du dos", "Coude ouvert, tirer plus haut vers la poitrine, plus léger."]
     ],
     altRaison: {
       rowing_assis_uni: "Câble continu assis, sans appui fort sur le poignet du bras opposé.",
@@ -662,7 +662,7 @@ var V3 = {
     ],
     variantes: [
       ["Quadriceps (vastes) dominants", "Placer les pieds plus bas sur le plateau (tant que les talons ne décollent pas), largeur de hanches."],
-      ["Fessiers, ischios et adducteurs", "Placer les pieds plus hauts sur le plateau, un peu plus écartés et pointes ouvertes à 20 à 30°."]
+      ["Plus de fessiers", "Pieds plus hauts et plus écartés, pointes un peu ouvertes."]
     ],
     altRaison: {
       squat: "Engage davantage le gainage du tronc et la coordination libre, mais charge directement la colonne.",
@@ -691,7 +691,7 @@ var V3 = {
     ],
     variantes: [
       ["Quadriceps dominants", "Barre haute sur les trapèzes, talons légèrement surélevés, buste redressé et flexion complète du genou."],
-      ["Chaîne postérieure et adducteurs", "Pieds un peu plus larges ouverts à 30°, barre un centimètre plus bas sur l'épine de l'omoplate, recul plus franc des hanches."]
+      ["Plus de fessiers et d'arrière des cuisses", "Pieds plus larges et ouverts, barre un peu plus bas sur le dos, hanches plus en arrière."]
     ],
     altRaison: {
       presse: "Supprime la barre sur le dos et la fatigue des érecteurs lombaires : permet de pousser les jambes près de l'échec en sécurité.",
@@ -746,8 +746,8 @@ var V3 = {
       "Relever la tête vers le miroir d'en face en bas du mouvement."
     ],
     variantes: [
-      ["Focus fessiers", "Plier un peu plus les genoux (~25 à 30°) en gardant le même recul horizontal maximal des hanches."],
-      ["Unilatéral (haltères, pied arrière en béquille)", "80 % du poids sur le pied avant, l'orteil arrière posé pour l'équilibre : double le travail du moyen fessier avec moitié moins de charge sur le dos."]
+      ["Plus de fessiers", "Plier un peu plus les genoux, hanches toujours loin derrière."],
+      ["Presque une jambe", "Aux haltères, le pied arrière posé juste pour l'équilibre : moins de charge sur le dos."]
     ],
     altRaison: {
       leg_curl_assis: "Étire fortement les ischio-jambiers hanche fléchie sans charger le bas du dos (croissance supérieure au leg curl allongé en étude).",
@@ -771,7 +771,7 @@ var V3 = {
     ],
     variantes: [
       ["Biais moyen fessier", "Ajouter un mini-élastique juste au-dessus des genoux en résistant légèrement vers l'extérieur."],
-      ["Tempo B-stance (1 jambe ½)", "Reculer un pied sur le talon en simple appui d'équilibre (20 %) pour surcharger la fesse opposée sans barre très lourde."]
+      ["Une jambe et demie", "Un pied avancé sur le talon, juste pour l'équilibre : l'autre fesse fait le travail."]
     ],
     altRaison: {
       fente_bulgare: "Charge le grand fessier dans sa position la plus étirée (complément idéal du hip thrust).",
@@ -795,7 +795,7 @@ var V3 = {
     ],
     variantes: [
       ["Quadriceps dominant", "Pas un peu plus court, buste redressé, laisser le genou avant avancer librement au-dessus des orteils."],
-      ["Grand fessier dominant", "Pas légèrement plus long, tibia avant quasi vertical et buste penché de 25° vers l'avant (dos plat)."]
+      ["Plus de fessiers", "Pas un peu plus long, buste penché en avant, dos plat."]
     ],
     altRaison: {
       presse: "Appui bilatéral stable si la région sacro-iliaque, l'aine ou l'équilibre de cheville est sensible.",
@@ -807,7 +807,7 @@ var V3 = {
     src: ["pedrosa2022", "willy2019"],
     variantes: [
       ["Étirement maximal du droit fémoral", "Reculer le dossier d'un à deux crans vers l'arrière pour ouvrir l'angle des hanches."],
-      ["Genou (rotule) sensible", "Travailler sur la moitié basse/moyenne indolore (90° à 45° de flexion) à tempo lent, sans verrouiller fort en haut."]
+      ["Rotule sensible", "Rester dans la moitié basse, lentement, sans tendre à fond."]
     ],
     altRaison: {
       presse: "Pieds bas sur le plateau : répartit la charge entre hanche et genou avec moins de cisaillement rotulien isolé."
@@ -818,7 +818,7 @@ var V3 = {
     src: ["maeo2021", "wolf2023"],
     variantes: [
       ["Étirement accru des ischios", "Pencher légèrement le buste droit vers l'avant à partir des hanches (si indolore sous la fesse)."],
-      ["Unilatéral", "Corrige un écart gauche/droite fréquent après une ancienne élongation."]
+      ["Une jambe à la fois", "Corrige un écart entre gauche et droite."]
     ],
     altRaison: {
       leg_curl_allonge: "Hanche étendue : supprime toute compression sur l'attache haute sous la fesse en cas de tendinopathie proximale ou de sciatique sensible.",
@@ -852,7 +852,7 @@ var V3 = {
       "Retirer les sécurités du chariot alors que seuls les avant-pieds retiennent le plateau."
     ],
     variantes: [
-      ["Accent moitié étirée", "Amplitude complète + pause 2 s en bas ; inutile d'ajouter du mollets assis si ce mouvement jambes tendues est déjà bien fait (le soléaire y progresse autant)."]
+      ["Plus d'étirement", "Deux secondes d'arrêt en bas. Suffit souvent sans ajouter de mollets assis."]
     ],
     altRaison: {
       mollets_debout: "Même mécanique jambes quasi tendues ; soulage les hanches si la presse est prise."
@@ -863,7 +863,7 @@ var V3 = {
     src: ["kinoshita2023", "kassiano2023"],
     variantes: [
       ["Un pied à la fois avec haltère", "Main libre en appui : permet un étirement complet de 2 secondes en bas sans charger la colonne."],
-      ["Tendon d'Achille sensible à l'insertion", "Arrêter la descente à l'horizontale du marchepied (sans descendre le talon sous le niveau des orteils) le temps que l'insertion se calme."]
+      ["Tendon d'Achille sensible", "Ne pas descendre le talon plus bas que la marche."]
     ],
     altRaison: {
       mollets_presse: "Supprime toute charge verticale sur les épaules et le bas du dos."
@@ -885,7 +885,7 @@ var V3 = {
       "Décoller les fesses ou soulever les coudes du pupitre pour tricher la remontée."
     ],
     variantes: [
-      ["Pupitre plus vertical (face inclinée à 70°)", "Moins dur tout en bas, là où le coude force le plus."]
+      ["Pupitre plus vertical", "Moins dur tout en bas, là où le coude force le plus."]
     ],
     altRaison: {
       curl_pupitre_haltere: "Un bras à la fois : l'angle du poignet s'adapte librement et la main libre peut sécuriser la remontée.",
@@ -933,7 +933,7 @@ var V3 = {
     ],
     variantes: [
       ["Épaule raide", "Incliner davantage le buste en avant face à une poulie plus haute : réduit l'élévation requise à l'épaule tout en gardant le chef long étiré."],
-      ["Coudes sensibles", "S'arrêter à 90 à 100° de flexion du coude sans aller en butée complète."]
+      ["Coudes sensibles", "S'arrêter quand le coude fait un angle droit."]
     ],
     altRaison: {
       triceps_corde: "Bras le long du corps : 0 contrainte sur l'épaule ni étirement du nerf ulnaire au coude.",
@@ -980,7 +980,7 @@ var V3 = {
     ],
     variantes: [
       ["Planche active RKC (30 s intenses)", "Contraction maximale simultanée fessiers + quadriceps + traction des coudes vers les pieds."],
-      ["Gainage latéral (carré des lombes & obliques)", "Sur un coude, corps aligné de profil 25 à 40 s par côté : excellent protecteur lombaire."]
+      ["Côtés du ventre", "Sur un coude, corps de profil : gainage latéral."]
     ],
     altRaison: {
       crunch_poulie: "Travail dynamique en flexion contre charge progressive pour l'hypertrophie du grand droit."
@@ -1024,7 +1024,7 @@ var V3 = {
       "Remonter d'un coup plus haut que l'alignement du corps en hyper-extension lombaire : pince les articulations postérieures du bas du dos."
     ],
     variantes: [
-      ["Focus fessiers et ischios", "Boudin bas sur le haut des cuisses, pointes de pieds légèrement ouvertes, dos strictement plat comme une planche, poussée par les fessiers."],
+      ["Plus de fessiers", "Coussin en haut des cuisses, pieds un peu ouverts, dos plat, pousser avec les fesses."],
       ["Endurance lombaire protectrice", "Poids du corps seul, séries contrôlées de 12 à 15 répétitions avec 1 seconde d'arrêt horizontal."]
     ],
     altRaison: {
@@ -1079,13 +1079,13 @@ Object.keys(E).forEach(function(k){
 var NEW_SUB_EXOS = {
   curl_poulie_haute_uni: {
     id: "curl_poulie_haute_uni", n: "Curl biceps unilatéral, poulie haute", hv: "curl poulie haute un bras hercule double biceps cable high curl",
-    mat: "Poulie", cat: "Bras", ty: "iso", et: "bras plié", uni: 1, ev: "C", hors3d: 1,
+    mat: "Poulie", cat: "Bras", ty: "iso", et: "bras plié", uni: 1, ev: "C",
     cue: "Coude vissé à hauteur d'épaule, ramener la poignée vers la tempe.",
     r: [
-      ["Biceps, chef court", ["biceps_court"], "P", "Bras élevé sur le côté en abduction : aligne le chef court avec tension constante jusqu'au pic raccourci."],
+      ["Biceps, chef court", ["biceps_court"], "P", "Bras à hauteur d'épaule : le biceps force du début à la fin."],
       ["Biceps, chef long", ["biceps_long"], "P", "Fléchit le coude et tourne la paume vers le visage."],
       ["Brachial", ["brachial"], "S", "Fléchit le coude quel que soit l'angle de l'épaule."],
-      ["Deltoïde moyen, coiffe", ["delt_moy", "sus_epineux", "sous_epineux"], "T", "Maintiennent le coude fixe à hauteur d'épaule contre la traction du câble."],
+      ["Deltoïde moyen, petits muscles de l'épaule", ["delt_moy", "sus_epineux", "sous_epineux"], "T", "Maintiennent le coude fixe à hauteur d'épaule contre la traction du câble."],
       ["Obliques, transverse", ["oblique_externe", "oblique_interne", "transverse"], "T", "Empêchent le buste de pencher."]
     ],
     regl: [
@@ -1104,7 +1104,7 @@ var NEW_SUB_EXOS = {
     ],
     variantes: [
       ["Contre-appui colonne", "Caler le pied opposé contre le montant ou s'asseoir sur banc vertical pour supprimer toute dérive du bassin."],
-      ["Prise supination stricte en fin de course", "Tenir 1 s en haut, paume face à la tempe."]
+      ["Arrêt en haut", "Tenir 1 seconde, paume face à la tempe."]
     ],
     alt: ["curl_dos_poulie", "curl_pupitre_haltere", "curl_incline"],
     altRaison: {
@@ -1116,14 +1116,14 @@ var NEW_SUB_EXOS = {
   },
   dc_machine_convergente: {
     id: "dc_machine_convergente", n: "Développé couché, machine convergente", hv: "converging chest press machine pectoraux bras indépendants",
-    mat: "Machine", cat: "Pousser", ty: "poly", et: "en bas", uni: 0, ev: "C", hors3d: 1,
+    mat: "Machine", cat: "Pousser", ty: "poly", et: "en bas", uni: 0, ev: "C",
     cue: "Omoplates collées au dossier, pousser les coudes l'un vers l'autre.",
     r: [
       ["Milieu du pectoral", ["pec_stern"], "P", "Les bras indépendants convergent vers l'axe : suit l'adduction horizontale naturelle du pectoral."],
       ["Bas du pectoral", ["pec_abd"], "S", "Participe fortement si les poignées démarrent au milieu/bas du sternum."],
       ["Triceps", ["triceps_lat", "triceps_med", "triceps_long"], "S", "Étend le coude sur la seconde moitié du trajet."],
       ["Épaule avant", ["delt_ant"], "S", "Accompagne la poussée sans contrainte d'équilibre."],
-      ["Dentelé, coiffe", ["dentele_anterieur", "sus_epineux", "sous_epineux", "petit_rond", "sous_scapulaire"], "T", "Centrent la tête humérale contre le dossier."]
+      ["Dentelé, petits muscles de l'épaule", ["dentele_anterieur", "sus_epineux", "sous_epineux", "petit_rond", "sous_scapulaire"], "T", "Gardent l'épaule en place contre le dossier."]
     ],
     regl: [
       "Siège réglé pour placer les poignées face au milieu du sternum (jamais au niveau des clavicules) ; utiliser la pédale de départ si présente.",
@@ -1140,8 +1140,8 @@ var NEW_SUB_EXOS = {
       "Lâcher les poignées d'un coup à la fin : les bras partent brutalement en arrière. Utiliser la pédale s'il y en a une."
     ],
     variantes: [
-      ["Unilatéral alterné", "Une main stabilisée en position haute pendant que l'autre travaille : engage davantage les obliques et égalise les deux côtés."],
-      ["Prise neutre (poignées verticales)", "Rapproche les coudes des côtes pour soulager immédiatement une épaule antérieure sensible."]
+      ["Un bras à la fois", "Une main tient en haut pendant que l'autre travaille : égalise les deux côtés."],
+      ["Épaule sensible", "Poignées verticales, paumes face à face, coudes près des côtes."]
     ],
     alt: ["chest_machine", "dc_halteres", "dc_barre"],
     altRaison: {
@@ -1153,14 +1153,14 @@ var NEW_SUB_EXOS = {
   },
   dm_machine: {
     id: "dm_machine", n: "Développé épaules, machine guidée", hv: "shoulder press machine guidée développé militaire épaules",
-    mat: "Machine", cat: "Pousser", ty: "poly", et: "en bas", uni: 0, ev: "C", hors3d: 1,
+    mat: "Machine", cat: "Pousser", ty: "poly", et: "en bas", uni: 0, ev: "C",
     cue: "Côtes basses, coudes avancés, pousser droit sans décoller le dos.",
     r: [
       ["Épaule avant", ["delt_ant"], "P", "Lève le bras au-dessus de la tête sur trajectoire guidée, sans coût d'équilibre."],
-      ["Épaule côté", ["delt_moy"], "S", "Participe activement à l'élévation, surtout en prise large pronation."],
+      ["Épaule côté", ["delt_moy"], "S", "Aident à monter, surtout mains larges."],
       ["Triceps", ["triceps_lat", "triceps_med", "triceps_long"], "S", "Étend le coude dans la moitié supérieure."],
       ["Haut du pectoral", ["pec_clav"], "S", "Aide au décollage en bas de course."],
-      ["Trapèze, dentelé", ["trap_sup", "trap_inf", "dentele_anterieur"], "T", "Font pivoter l'omoplate vers le haut pour dégager l'acromion."]
+      ["Trapèze, dentelé", ["trap_sup", "trap_inf", "dentele_anterieur"], "T", "Font tourner l'omoplate vers le haut pour laisser monter le bras."]
     ],
     regl: [
       "Siège réglé pour démarrer les poignées au niveau du menton ou des oreilles, jamais sous la ligne d'épaule.",
@@ -1177,7 +1177,7 @@ var NEW_SUB_EXOS = {
       "Laisser la charge tomber en bas sous les épaules : étirement excessif en rotation externe pinçant le tendon du sus-épineux."
     ],
     variantes: [
-      ["Prise neutre serrée", "Les coudes se placent un peu devant soi : souvent plus confortable pour l'épaule."],
+      ["Épaule sensible", "Paumes face à face, coudes un peu devant soi."],
       ["Drop set final sécurisé", "Le guidage mécanique permet d'alléger d'une broche sans risque de chute de charge au-dessus de la tête."]
     ],
     alt: ["dm_poulie", "dm_halteres", "elev_frontale"],
@@ -1190,7 +1190,7 @@ var NEW_SUB_EXOS = {
   },
   hack_squat: {
     id: "hack_squat", n: "Hack squat, machine", hv: "hack squat pendulum squat quadriceps machine guidée",
-    mat: "Machine", cat: "Jambes", ty: "poly", et: "en bas", uni: 0, ev: "B", hors3d: 1,
+    mat: "Machine", cat: "Jambes", ty: "poly", et: "en bas", uni: 0, ev: "B",
     cue: "Dos collé au rail, genoux loin devant dans l'axe des orteils.",
     r: [
       ["Quadriceps", ["vaste_lateral", "vaste_medial", "vaste_intermediaire"], "P", "Le chariot incliné libère le dos et maximise la flexion de genou sous charge."],
@@ -1213,7 +1213,7 @@ var NEW_SUB_EXOS = {
       "Rebondir sur les butées ou tendre les genoux d'un coup sec."
     ],
     variantes: [
-      ["Focus quadriceps maximal", "Pieds un peu plus bas (talons toujours à plat) et pause de 1 s en bas pour supprimer tout rebond."],
+      ["Plus de cuisses", "Pieds un peu plus bas, talons à plat, une seconde d'arrêt en bas."],
       ["Genoux sensibles", "Monter les pieds d'une dizaine de centimètres sur le plateau : le genou force moins, les fesses travaillent plus."]
     ],
     alt: ["presse", "squat", "leg_extension"],
@@ -1226,11 +1226,11 @@ var NEW_SUB_EXOS = {
   },
   rowing_tbar_appui: {
     id: "rowing_tbar_appui", n: "Rowing T-bar, appui poitrine", hv: "chest supported t-bar row tirage buste appuyé dos épaisseur",
-    mat: "Machine", cat: "Tirer", ty: "poly", et: "bras tendus", uni: 0, ev: "C", hors3d: 1,
+    mat: "Machine", cat: "Tirer", ty: "poly", et: "bras tendus", uni: 0, ev: "C",
     cue: "Sternum collé au coussin, tirer les coudes en arrière sans lever le buste.",
     r: [
       ["Milieu du dos : trapèze moyen, rhomboïdes", ["trap_moyen", "rhomboides"], "P", "Prise large coudes ouverts : serrent les omoplates sans fatiguer le bas du dos."],
-      ["Grand dorsal", ["grand_dorsal"], "P", "Prise neutre serrée coudes près des côtes : le grand dorsal prend le dessus."],
+      ["Grand dorsal", ["grand_dorsal"], "P", "Paumes face à face, coudes près des côtes : il prend le dessus."],
       ["Épaule arrière, grand rond", ["delt_post", "grand_rond"], "S", "Tirent le bras en arrière du buste."],
       ["Biceps, brachial", ["biceps_long", "biceps_court", "brachial"], "S", "Plient le coude."],
       ["Trapèze bas, avant-bras", ["trap_inf", "flechisseurs_doigts"], "T", "Abaissent les épaules et verrouillent la prise."]
@@ -1250,8 +1250,8 @@ var NEW_SUB_EXOS = {
       "Écraser un sternum sensible sur le coussin en bloquant la respiration : préférer le rowing assis à la poulie en cas de gêne costale."
     ],
     variantes: [
-      ["Épaisseur haut du dos", "Poignées larges pronation, coudes ouverts à 60° tirés vers l'arrière des épaules."],
-      ["Grand dorsal dominant", "Poignées neutres serrées, coudes rasant les côtes vers les hanches."]
+      ["Haut du dos", "Poignées larges, paumes vers le bas, coudes ouverts."],
+      ["Dos large", "Paumes face à face, coudes au ras des côtes."]
     ],
     alt: ["rowing_assis", "rowing_smith", "rowing_haltere"],
     altRaison: {
@@ -1263,10 +1263,10 @@ var NEW_SUB_EXOS = {
   },
   curl_barre_ez: {
     id: "curl_barre_ez", n: "Curl biceps, barre EZ", hv: "ez bar curl barre coudée biceps debout",
-    mat: "Barre EZ", cat: "Bras", ty: "iso", et: "à mi-course", uni: 0, ev: "C", hors3d: 1,
+    mat: "Barre EZ", cat: "Bras", ty: "iso", et: "à mi-course", uni: 0, ev: "C",
     cue: "Coudes vissés aux côtes, poignets verrouillés dans l'angle coudé.",
     r: [
-      ["Biceps", ["biceps_long", "biceps_court"], "P", "Fléchit le coude en semi-supination, réduisant nettement la torsion de l'avant-bras."],
+      ["Biceps", ["biceps_long", "biceps_court"], "P", "Plie le coude ; la barre coudée tord moins l'avant-bras."],
       ["Brachial", ["brachial"], "S", "Fortement engagé sous le biceps dans cette orientation intermédiaire."],
       ["Brachio-radial", ["brachio_radial"], "S", "Plus actif qu'avec une barre droite."],
       ["Avant-bras, transverse", ["flechisseurs_doigts", "flechisseur_radial_carpe", "flechisseur_ulnaire_carpe", "transverse"], "T", "Tiennent le poignet neutre et bloquent le balancement du buste."]
@@ -1299,12 +1299,12 @@ var NEW_SUB_EXOS = {
   },
   elev_lat_banc_incline: {
     id: "elev_lat_banc_incline", n: "Élévation latérale, banc incliné unilatéral", hv: "incline lateral raise haltère un bras épaule côté étiré",
-    mat: "Haltères", cat: "Pousser", ty: "iso", et: "en bas", uni: 1, ev: "C", hors3d: 1,
+    mat: "Haltères", cat: "Pousser", ty: "iso", et: "en bas", uni: 1, ev: "C",
     cue: "Flanc collé au dossier incliné, pousser l'haltère loin vers le mur.",
     r: [
       ["Épaule côté", ["delt_moy"], "P", "L'inclinaison du buste place le pic de résistance plus bas dans le trajet, là où le deltoïde est plus allongé."],
-      ["Sus-épineux", ["sus_epineux"], "S", "Initie l'abduction dès le départ contre la cuisse."],
-      ["Épaule arrière", ["delt_post"], "S", "Stabilise le bras dans le plan de l'omoplate."],
+      ["Sus-épineux", ["sus_epineux"], "S", "Lance le mouvement dès le départ."],
+      ["Épaule arrière", ["delt_post"], "S", "Garde l'épaule en place."],
       ["Trapèze bas, obliques", ["trap_inf", "oblique_externe"], "T", "Maintiennent l'épaule basse et le tronc aligné sur le banc."]
     ],
     regl: [
@@ -1322,8 +1322,8 @@ var NEW_SUB_EXOS = {
       "Monter le bras jusqu'au plafond : en haut, l'épaule ne travaille plus."
     ],
     variantes: [
-      ["Dossier plus incliné (45°)", "Augmente encore la tension en tout début de levée pour cibler la portion étirée."],
-      ["Finition partielle basse", "Quand l'horizontale ne passe plus, ajouter 3 à 4 demi-répétitions propres en bas de course."]
+      ["Dossier plus incliné", "Plus dur dès le départ du geste."],
+      ["Finir la série", "Quand l'horizontale ne passe plus, 3 ou 4 demi-répétitions propres en bas."]
     ],
     alt: ["elev_lat_poulie", "elev_lat_halteres"],
     altRaison: {
@@ -1334,7 +1334,7 @@ var NEW_SUB_EXOS = {
   },
   pull_over_poulie: {
     id: "pull_over_poulie", n: "Pull-over bras tendus, poulie haute corde", hv: "straight arm cable pulldown corde grand dorsal isolation",
-    mat: "Poulie", cat: "Tirer", ty: "iso", et: "bras levés", uni: 0, ev: "C", hors3d: 1,
+    mat: "Poulie", cat: "Tirer", ty: "iso", et: "bras levés", uni: 0, ev: "C",
     cue: "Coudes figés, balayer la corde en grand arc jusqu'aux poches.",
     r: [
       ["Grand dorsal", ["grand_dorsal"], "P", "Étend l'épaule bras quasi tendus sans intervention du biceps ; la corde permet d'écarter les mains de chaque côté des hanches."],
@@ -1371,10 +1371,10 @@ var NEW_SUB_EXOS = {
   },
   oiseau_banc_incline: {
     id: "oiseau_banc_incline", n: "Oiseau haltères, buste appuyé sur banc incliné", hv: "chest supported rear delt fly oiseau haltères arrière épaule",
-    mat: "Haltères", cat: "Tirer", ty: "iso", et: "en haut", uni: 0, ev: "C", hors3d: 1,
+    mat: "Haltères", cat: "Tirer", ty: "iso", et: "en haut", uni: 0, ev: "C",
     cue: "Poitrine collée au banc, balayer les haltères loin sur les côtés.",
     r: [
-      ["Épaule arrière", ["delt_post"], "P", "L'appui ventral à 30° supprime toute triche lombaire et isole l'abduction horizontale."],
+      ["Épaule arrière", ["delt_post"], "P", "Buste posé, plus de triche possible : il ouvre les bras seul."],
       ["Trapèze moyen, rhomboïdes", ["trap_moyen", "rhomboides"], "S", "Rapprochent les omoplates en fin d'ouverture."],
       ["Sous-épineux, petit rond", ["sous_epineux", "petit_rond"], "S", "Stabilisent l'arrière de l'épaule en rotation externe."],
       ["Trapèze bas", ["trap_inf"], "T", "Empêche les épaules de monter vers les oreilles."]
@@ -1394,8 +1394,8 @@ var NEW_SUB_EXOS = {
       "Lever la tête pour regarder le miroir : la nuque fatigue vite."
     ],
     variantes: [
-      ["Focus trapèze moyen & rhomboïdes", "Plier les coudes à 45° et serrer franchement les omoplates en haut."],
-      ["Coudes quasi tendus, balayage bas (45°)", "Alignement optimal des fibres du deltoïde postérieur avec rotation interne évitée."]
+      ["Milieu du dos", "Plier les coudes et serrer les omoplates en haut."],
+      ["Arrière d'épaule", "Coudes presque tendus, bras ouverts un peu vers le bas."]
     ],
     alt: ["oiseau_machine", "oiseau_poulie", "face_pull"],
     altRaison: {
@@ -1407,7 +1407,7 @@ var NEW_SUB_EXOS = {
   },
   fente_arriere_halteres: {
     id: "fente_arriere_halteres", n: "Fente arrière, haltères", hv: "reverse lunge dumbbell fente reculée jambes fessiers genoux",
-    mat: "Haltères", cat: "Jambes", ty: "poly", et: "en bas", uni: 1, ev: "B", hors3d: 1,
+    mat: "Haltères", cat: "Jambes", ty: "poly", et: "en bas", uni: 1, ev: "B",
     cue: "Reculer le pied loin derrière, pousser tout le poids dans le talon avant.",
     r: [
       ["Grand fessier", ["grand_fessier"], "P", "Le pas arrière garde le tibia avant plus vertical et place la hanche dans un étirement profond."],
@@ -1442,14 +1442,14 @@ var NEW_SUB_EXOS = {
     src: ["wolf2023", "willy2019", "kassiano2025"]
   },
   floor_press_halteres: {
-    id: "floor_press_halteres", n: "Floor press au sol, haltères", hv: "développé au sol haltères floor press épaule sensible pectoraux triceps",
-    mat: "Haltères", cat: "Pousser", ty: "poly", et: "à mi-course", uni: 0, ev: "C", hors3d: 1,
+    id: "floor_press_halteres", n: "Développé au sol, haltères", hv: "développé au sol haltères floor press épaule sensible pectoraux triceps",
+    mat: "Haltères", cat: "Pousser", ty: "poly", et: "à mi-course", uni: 0, ev: "C",
     cue: "Poser les triceps au sol sans rebond, pousser en gardant les omoplates ancrées.",
     r: [
       ["Milieu du pectoral", ["pec_stern"], "P", "Le sol bloque le recul des coudes dans le plan du buste : permet de pousser lourd sans étirer la capsule antérieure d'épaule."],
       ["Triceps", ["triceps_lat", "triceps_med", "triceps_long"], "P", "Fortement sollicité au redémarrage depuis l'arrêt complet au sol."],
       ["Épaule avant", ["delt_ant"], "S", "Travaille dans son couloir sûr sans surcharge en extension."],
-      ["Dentelé, coiffe", ["dentele_anterieur", "sus_epineux", "sous_epineux", "petit_rond", "sous_scapulaire"], "T", "Stabilisent l'épaule au sol."]
+      ["Dentelé, petits muscles de l'épaule", ["dentele_anterieur", "sus_epineux", "sous_epineux", "petit_rond", "sous_scapulaire"], "T", "Stabilisent l'épaule au sol."]
     ],
     regl: [
       "Assis au sol genoux pliés, poser les haltères debout sur les cuisses puis rouler sur le dos d'un bloc coudes collés aux côtes.",
@@ -1466,7 +1466,7 @@ var NEW_SUB_EXOS = {
       "Ouvrir les coudes à hauteur des épaules : l'épaule force malgré l'arrêt au sol."
     ],
     variantes: [
-      ["Prise neutre (paumes face à face)", "Encore plus douce pour l'épaule douloureuse et plus ciblée sur les triceps."],
+      ["Épaule sensible", "Paumes face à face : plus doux pour l'épaule, plus de triceps."],
       ["Un bras à la fois", "Engage fortement les obliques pour empêcher le bassin de rouler sur le tapis."]
     ],
     alt: ["dc_halteres", "chest_machine", "dc_barre"],
@@ -1479,7 +1479,7 @@ var NEW_SUB_EXOS = {
   },
   mollets_assis: {
     id: "mollets_assis", n: "Mollets assis, machine", hv: "seated calf raise soléaire achille mollets assis",
-    mat: "Machine", cat: "Jambes", ty: "iso", et: "talons bas", uni: 0, ev: "B", hors3d: 1,
+    mat: "Machine", cat: "Jambes", ty: "iso", et: "talons bas", uni: 0, ev: "B",
     cue: "Pause de 2 secondes talons bas, monter lentement sur le gros orteil.",
     r: [
       ["Soléaire", ["soleaire"], "P", "Genou plié à 90°, les jumeaux sont détendus : le soléaire encaisse seul la charge, essentiel pour le tendon d'Achille et la course."],
@@ -1501,8 +1501,8 @@ var NEW_SUB_EXOS = {
       "Laisser le buste se pencher et s'aider des mains sur les leviers : fausse la progression de charge."
     ],
     variantes: [
-      ["Unilatéral", "Utile pour corriger un mollet plus faible, par exemple après une entorse."],
-      ["Isométrie lourde mi-course (30 à 45 s)", "Utile en réathlétisation tendineuse pour calmer la douleur d'Achille avant de reprendre la dynamique."]
+      ["Une jambe à la fois", "Corrige un mollet plus faible, par exemple après une entorse."],
+      ["Tendon d'Achille sensible", "Tenir 30 à 45 secondes à mi-hauteur, sans bouger."]
     ],
     alt: ["mollets_presse", "mollets_debout"],
     altRaison: {
@@ -1513,7 +1513,7 @@ var NEW_SUB_EXOS = {
   },
   pallof_press: {
     id: "pallof_press", n: "Pallof press, poulie", hv: "pallof press gainage anti rotation poulie obliques transverse lombaires",
-    mat: "Poulie", cat: "Tronc", ty: "tenue", et: "bras tendus", uni: 1, ev: "B", hors3d: 1,
+    mat: "Poulie", cat: "Tronc", ty: "tenue", et: "bras tendus", uni: 1, ev: "B",
     cue: "Pousser la poignée droit devant le sternum sans laisser le buste tourner d'un millimètre.",
     r: [
       ["Obliques", ["oblique_externe", "oblique_interne"], "P", "Contrent le couple rotatif du câble latéral sans torsion vertébrale."],
@@ -1549,11 +1549,11 @@ var NEW_SUB_EXOS = {
   },
   marche_elastique_fessier: {
     id: "marche_elastique_fessier", n: "Marche latérale, élastique", hv: "monster walk crab walk bande élastique abduction debout moyen fessier essuie glace",
-    mat: "Élastique", cat: "Jambes", ty: "iso", et: "en fin de geste", uni: 1, ev: "B", hors3d: 1,
+    mat: "Élastique", cat: "Jambes", ty: "iso", et: "en fin de geste", uni: 1, ev: "B",
     cue: "Pieds strictement parallèles, petits pas rasants sans balancer les épaules.",
     r: [
-      ["Moyen fessier", ["moyen_fessier"], "P", "Travaille debout en appui pour tenir le bassin horizontal et prévenir le valgus du genou (essuie-glace, douleur rotulienne)."],
-      ["Petit fessier, piriforme", ["petit_fessier", "piriforme"], "S", "Co-stabilisent la tête fémorale en abduction."],
+      ["Moyen fessier", ["moyen_fessier"], "P", "Tient le bassin droit et empêche le genou de rentrer."],
+      ["Petit fessier, piriforme", ["petit_fessier", "piriforme"], "S", "Aident à garder la hanche stable."],
       ["Grand fessier, fibres hautes", ["grand_fessier"], "S", "Engagé en léger quart de squat hanches reculées."],
       ["Tenseur du fascia lata, fibulaires", ["tfl", "fibulaire_long"], "T", "Stabilisent la hanche et la cheville ; pieds parallèles limitent la sur-activation du TFL."]
     ],
@@ -1572,8 +1572,8 @@ var NEW_SUB_EXOS = {
       "Laisser le genou de la jambe d'appui s'effondrer vers l'intérieur à chaque pas : reproduit exactement le mécanisme de surcharge rotulienne."
     ],
     variantes: [
-      ["Abduction debout unipodale (poulie basse ou élastique)", "Appui stable sur une jambe, écarter l'autre jambe de 30° en arrière-côté : renforce à la fois le moyen fessier d'appui et le côté mobile."],
-      ["En échauffement course ou jambes", "2 séries de 12 pas par côté à bande moyenne pour réveiller la stabilité pelvienne sans fatiguer."]
+      ["Debout sur une jambe", "Écarter l'autre jambe en arrière et sur le côté, à la poulie ou à l'élastique."],
+      ["En échauffement", "2 séries de 12 pas par côté, élastique moyen, sans fatiguer."]
     ],
     alt: ["abduction", "fente_bulgare"],
     altRaison: {
@@ -2010,12 +2010,12 @@ var ALT_LINKS_TO_NEW = {
 
 var PREHAB_EXOS = {
   dead_bug: {
-    id: "dead_bug", n: "Dead bug, sur le dos", hv: "gainage profond abdos dead bug", cat: "Tronc", mat: "Poids du corps", ty: "tenue", et: "étiré", hors3d: 1, ev: "A",
+    id: "dead_bug", n: "Dead bug, sur le dos", hv: "gainage profond abdos dead bug", cat: "Tronc", mat: "Poids du corps", ty: "tenue", et: "étiré", ev: "A",
     cue: "Lombaires collées au sol, expirer lentement en allongeant bras et jambe opposés.",
     r: [
-      ["Transverse & grand droit", ["transverse", "droit_abdomen"], "P", "Verrouillent le bassin et empêchent le bas du dos de cambrer sous levier."],
-      ["Obliques & psoas", ["oblique_externe", "oblique_interne", "ilio_psoas"], "S", "Contrôlent l'allongement croisé des membres."],
-      ["Diaphragme & multifides", ["diaphragme", "multifides"], "T", "Coordonnent respiration et stabilité segmentaire lombaire."]
+      ["Transverse, grand droit", ["transverse", "droit_abdomen"], "P", "Verrouillent le bassin et empêchent le bas du dos de cambrer sous levier."],
+      ["Obliques, psoas", ["oblique_externe", "oblique_interne", "ilio_psoas"], "S", "Contrôlent l'allongement croisé des membres."],
+      ["Diaphragme, multifides", ["diaphragme", "multifides"], "T", "Coordonnent respiration et stabilité segmentaire lombaire."]
     ],
     regl: [
       "Allongé sur le dos, hanches et genoux pliés à 90°, bras tendus à la verticale vers le plafond.",
@@ -2042,12 +2042,12 @@ var PREHAB_EXOS = {
     src: ["mcgill2010", "hayden2021"]
   },
   bird_dog: {
-    id: "bird_dog", n: "Bird-dog, à quatre pattes", hv: "gainage croisé quadrupédie bird dog", cat: "Tronc", mat: "Poids du corps", ty: "tenue", et: "contracté", hors3d: 1, ev: "A",
+    id: "bird_dog", n: "Bird-dog, à quatre pattes", hv: "gainage croisé quadrupédie bird dog", cat: "Tronc", mat: "Poids du corps", ty: "tenue", et: "contracté", ev: "A",
     cue: "Mains sous épaules, pousser le talon loin derrière sans jamais creuser les lombaires.",
     r: [
-      ["Multifides, érecteurs & grand fessier", ["multifides", "erecteurs", "grand_fessier"], "P", "Stabilisent chaque vertèbre lombaire en endurance avec une compression discale minimale."],
-      ["Transverse, obliques & moyen fessier", ["transverse", "oblique_externe", "oblique_interne", "moyen_fessier"], "S", "Empêchent le bassin de basculer ou de vriller."],
-      ["Deltoïde postérieur & dentelé", ["delt_post", "trap_inf", "dentele_anterieur"], "T", "Maintiennent la ceinture scapulaire solide en appui."]
+      ["Multifides, érecteurs, grand fessier", ["multifides", "erecteurs", "grand_fessier"], "P", "Stabilisent chaque vertèbre lombaire en endurance avec une compression discale minimale."],
+      ["Transverse, obliques, moyen fessier", ["transverse", "oblique_externe", "oblique_interne", "moyen_fessier"], "S", "Empêchent le bassin de basculer ou de vriller."],
+      ["Deltoïde postérieur, dentelé", ["delt_post", "trap_inf", "dentele_anterieur"], "T", "Tiennent l'épaule solide en appui."]
     ],
     regl: [
       "À quatre pattes, mains exactement sous les épaules, genoux sous les hanches, nuque alignée regard au sol.",
@@ -2073,12 +2073,12 @@ var PREHAB_EXOS = {
     src: ["mcgill2010", "hayden2021"]
   },
   pont_fessier: {
-    id: "pont_fessier", n: "Pont fessier au sol", hv: "glute bridge pont fessiers", cat: "Jambes", mat: "Poids du corps", ty: "iso", et: "contracté", hors3d: 1, ev: "A",
+    id: "pont_fessier", n: "Pont fessier au sol", hv: "glute bridge pont fessiers", cat: "Jambes", mat: "Poids du corps", ty: "iso", et: "contracté", ev: "A",
     cue: "Pousser dans les talons, aligner genoux, hanches, épaules en serrant les fessiers 2 s.",
     r: [
       ["Grand fessier", ["grand_fessier"], "P", "Étend la hanche puissamment sans charge verticale sur la colonne vertébrale."],
-      ["Ischio-jambiers & moyen fessier", ["bf_long", "semi_tendineux", "semi_membraneux", "moyen_fessier"], "S", "Stabilisent l'axe des genoux et assistent l'extension de hanche."],
-      ["Transverse & érecteurs", ["transverse", "erecteurs", "grand_adducteur"], "T", "Empêchent les côtes de s'ouvrir en haut du mouvement."]
+      ["Ischio-jambiers, moyen fessier", ["bf_long", "semi_tendineux", "semi_membraneux", "moyen_fessier"], "S", "Stabilisent l'axe des genoux et assistent l'extension de hanche."],
+      ["Transverse, érecteurs", ["transverse", "erecteurs", "grand_adducteur"], "T", "Empêchent les côtes de s'ouvrir en haut du mouvement."]
     ],
     regl: [
       "Allongé sur le dos, genoux pliés à ~90°, pieds à plat largeur des hanches à distance d'une main des fesses.",
@@ -2093,7 +2093,7 @@ var PREHAB_EXOS = {
       "Laisser les genoux s'effondrer vers l'intérieur ou trop éloigner les pieds (crampe ischios)."
     ],
     variantes: [
-      ["Unipodal (sur une jambe)", "Double la demande sur le grand et le moyen fessier dès que 3×15 bilatéral est facile."]
+      ["Sur une jambe", "Bien plus dur : à tenter quand 3 séries de 15 sont faciles."]
     ],
     alt: ["hip_thrust", "marche_elastique_fessier"],
     altRaison: {
@@ -2103,12 +2103,12 @@ var PREHAB_EXOS = {
     src: ["hayden2021", "willy2019"]
   },
   rotation_externe_epaule: {
-    id: "rotation_externe_epaule", n: "Rotation d'épaule, élastique", hv: "rotation externe coiffe des rotateurs", cat: "Tirer", mat: "Élastique", ty: "iso", et: "contracté", hors3d: 1, ev: "A",
+    id: "rotation_externe_epaule", n: "Rotation d'épaule, élastique", hv: "rotation externe coiffe des rotateurs", cat: "Tirer", mat: "Élastique", ty: "iso", et: "contracté", ev: "A",
     cue: "Coude à 90° collé aux côtes, pivoter l'avant-bras dehors et freiner le retour 3 s.",
     r: [
-      ["Sous-épineux & petit rond", ["sous_epineux", "petit_rond"], "P", "Centrent la tête de l'humérus et protègent l'épaule des pincements et surcharges de poussée."],
-      ["Deltoïde postérieur & rhomboïdes", ["delt_post", "trap_moyen", "rhomboides"], "S", "Stabilisent l'omoplate en arrière."],
-      ["Sus-épineux & trapèze inférieur", ["sus_epineux", "trap_inf"], "T", "Maintiennent l'épaule abaissée loin de l'oreille."]
+      ["Sous-épineux, petit rond", ["sous_epineux", "petit_rond"], "P", "Gardent l'épaule bien en place et la protègent quand on pousse."],
+      ["Deltoïde postérieur, rhomboïdes", ["delt_post", "trap_moyen", "rhomboides"], "S", "Stabilisent l'omoplate en arrière."],
+      ["Sus-épineux, trapèze inférieur", ["sus_epineux", "trap_inf"], "T", "Maintiennent l'épaule abaissée loin de l'oreille."]
     ],
     regl: [
       "Debout de profil face à l'ancrage (hauteur coude), coude plié à 90° collé au flanc (une petite serviette coincée sous le bras aide).",
@@ -2123,8 +2123,8 @@ var PREHAB_EXOS = {
       "Monter l'épaule vers l'oreille ou plier le poignet : l'épaule et l'intérieur du coude forcent."
     ],
     variantes: [
-      ["Isométrique contre un mur", "Version phase 1 sans mouvement (pousser le dos de la main 30 s) en cas d'épaule très sensible."],
-      ["Coude levé à 90° (sportifs lancer/natation)", "Progression phase 3 reproduisant la position d'armé du bras."]
+      ["Épaule très sensible", "Sans bouger : pousser le dos de la main contre un mur, 30 secondes."],
+      ["Pour lancer ou nager", "Coude levé à hauteur d'épaule, quand la version basse est facile."]
     ],
     alt: ["face_pull", "oiseau_banc_incline"],
     altRaison: {
@@ -2134,12 +2134,12 @@ var PREHAB_EXOS = {
     src: ["has2023epaule", "cools2015", "andersson2017"]
   },
   gainage_lateral: {
-    id: "gainage_lateral", n: "Gainage latéral", hv: "side plank planche latérale copenhague", cat: "Tronc", mat: "Poids du corps", ty: "tenue", et: "régulier", hors3d: 1, ev: "A",
+    id: "gainage_lateral", n: "Gainage latéral", hv: "side plank planche latérale copenhague", cat: "Tronc", mat: "Poids du corps", ty: "tenue", et: "régulier", ev: "A",
     cue: "Coude sous l'épaule, hanches empilées en ligne droite, repousser activement le sol.",
     r: [
-      ["Obliques & carré des lombes", ["oblique_externe", "oblique_interne", "carre_lombes"], "P", "Empêchent la colonne lombaire de s'affaisser latéralement avec une charge discale très basse."],
-      ["Moyen fessier & transverse", ["moyen_fessier", "petit_fessier", "transverse"], "S", "Tiennent le bassin aligné sur un axe frontal."],
-      ["Dentelé antérieur & multifides", ["dentele_anterieur", "erecteurs", "multifides"], "T", "Stabilisent l'épaule d'appui et le rachis."]
+      ["Obliques, carré des lombes", ["oblique_externe", "oblique_interne", "carre_lombes"], "P", "Empêchent la colonne lombaire de s'affaisser latéralement avec une charge discale très basse."],
+      ["Moyen fessier, transverse", ["moyen_fessier", "petit_fessier", "transverse"], "S", "Tiennent le bassin aligné sur un axe frontal."],
+      ["Dentelé antérieur, multifides", ["dentele_anterieur", "erecteurs", "multifides"], "T", "Stabilisent l'épaule d'appui et le rachis."]
     ],
     regl: [
       "Sur le côté en appui sur l'avant-bras, coude strictement sous l'épaule, épaules et hanches empilées à la verticale.",
@@ -2165,12 +2165,12 @@ var PREHAB_EXOS = {
     src: ["mcgill2010", "haroy2019"]
   },
   isometrie_rotule: {
-    id: "isometrie_rotule", n: "Chaise contre un mur", hv: "isométrie rotulienne chaise murale wall sit genou", cat: "Jambes", mat: "Poids du corps", ty: "tenue", et: "régulier", hors3d: 1, ev: "A",
+    id: "isometrie_rotule", n: "Chaise contre un mur", hv: "isométrie rotulienne chaise murale wall sit genou", cat: "Jambes", mat: "Poids du corps", ty: "tenue", et: "régulier", ev: "A",
     cue: "Dos plaqué au mur, genoux à 45 à 60° alignés au 2e orteil, tenir 35 à 45 s.",
     r: [
       ["Quadriceps (4 chefs)", ["vaste_medial", "vaste_lateral", "vaste_intermediaire", "droit_femoral"], "P", "Mise en tension fixe qui calme la douleur du tendon rotulien et réactive le muscle sans frottement."],
       ["Fessiers", ["grand_fessier", "moyen_fessier"], "S", "Maintiennent l'alignement des genoux."],
-      ["Soléaire & transverse", ["soleaire", "transverse"], "T", "Ancrent les appuis et le buste contre le mur."]
+      ["Soléaire, transverse", ["soleaire", "transverse"], "T", "Ancrent les appuis et le buste contre le mur."]
     ],
     regl: [
       "Dos et bassin plaqués contre un mur lisse, pieds avancés à largeur de hanches.",
@@ -2185,7 +2185,7 @@ var PREHAB_EXOS = {
       "Laisser les genoux rentrer vers l'intérieur ou décoller les talons."
     ],
     variantes: [
-      ["Spanish squat avec sangle rigide derrière les genoux", "Permet un tibia strictement vertical pour charger encore plus le quadriceps sans irriter la rotule."]
+      ["Sangle derrière les genoux", "Une sangle fixe derrière les genoux garde les tibias droits : plus de cuisses, moins de rotule."]
     ],
     alt: ["fente_arriere_halteres", "leg_extension"],
     altRaison: {
@@ -2195,12 +2195,12 @@ var PREHAB_EXOS = {
     src: ["rio2015", "willy2019"]
   },
   retraction_cervicale: {
-    id: "retraction_cervicale", n: "Menton rentré (chin tuck)", hv: "rétraction cervicale nuque cou chin tuck", cat: "Tronc", mat: "Poids du corps", ty: "tenue", et: "contracté", hors3d: 1, ev: "A",
+    id: "retraction_cervicale", n: "Menton rentré (chin tuck)", hv: "rétraction cervicale nuque cou chin tuck", cat: "Tronc", mat: "Poids du corps", ty: "tenue", et: "contracté", ev: "A",
     cue: "Regard horizontal, reculer doucement le menton en arrière sans pencher la tête.",
     r: [
       ["Stabilisateurs profonds du cou", ["splenius", "scm"], "P", "Réalignent la tête au-dessus du thorax et soulagent la surcharge de la posture écran."],
-      ["Élévateur de la scapula & trapèze inf.", ["elevateur_scapula", "trap_inf"], "S", "Relâchent les tensions hautes et ouvrent la ceinture scapulaire."],
-      ["Trapèze moyen & rhomboïdes", ["trap_moyen", "trap_sup", "rhomboides"], "T", "Maintiennent les épaules basses et ancrées."]
+      ["Côté du cou, bas du trapèze", ["elevateur_scapula", "trap_inf"], "S", "Laissent descendre les épaules et détendent le haut du dos."],
+      ["Trapèze moyen, rhomboïdes", ["trap_moyen", "trap_sup", "rhomboides"], "T", "Maintiennent les épaules basses et ancrées."]
     ],
     regl: [
       "Debout dos et arrière du crâne contre un mur (ou assis bien droit), regard strictement horizontal.",
@@ -2225,12 +2225,12 @@ var PREHAB_EXOS = {
     src: ["blanpied2017"]
   },
   equilibre_cheville: {
-    id: "equilibre_cheville", n: "Équilibre sur un pied", hv: "équilibre unipodal proprioception cheville", cat: "Jambes", mat: "Poids du corps", ty: "tenue", et: "régulier", hors3d: 1, ev: "A",
+    id: "equilibre_cheville", n: "Équilibre sur un pied", hv: "équilibre unipodal proprioception cheville", cat: "Jambes", mat: "Poids du corps", ty: "tenue", et: "régulier", ev: "A",
     cue: "Pied nu, 3 points d'ancrage au sol, genou souple et bassin horizontal 30 à 45 s.",
     r: [
-      ["Fibulaires & tibial postérieur", ["fibulaire_long", "fibulaire_court", "tibial_posterieur"], "P", "Réagissent en millisecondes pour empêcher la cheville de se tordre en inversion."],
-      ["Tibial antérieur, soléaire & moyen fessier", ["tibial_anterieur", "soleaire", "moyen_fessier"], "S", "Tiennent la voûte plantaire et l'axe du genou."],
-      ["Gastrocnémiens & petit fessier", ["gastro_med", "gastro_lat", "petit_fessier"], "T", "Ajustent en continu le centre de gravité."]
+      ["Fibulaires, tibial postérieur", ["fibulaire_long", "fibulaire_court", "tibial_posterieur"], "P", "Réagissent en millisecondes pour empêcher la cheville de se tordre en inversion."],
+      ["Tibial antérieur, soléaire, moyen fessier", ["tibial_anterieur", "soleaire", "moyen_fessier"], "S", "Tiennent la voûte plantaire et l'axe du genou."],
+      ["Gastrocnémiens, petit fessier", ["gastro_med", "gastro_lat", "petit_fessier"], "T", "Ajustent en continu le centre de gravité."]
     ],
     regl: [
       "Pied nu sur sol plat ferme, répartir l'appui sur 3 points : talon, base du gros orteil, base du petit orteil.",
@@ -2360,10 +2360,10 @@ var REMPLACANTS = {
     regl: ["Siège : coussin ou poignées en haut de la poitrine, pas contre la gorge.", "Pieds posés sans tirer sur les boudins : sinon les hanches font le travail."],
     fais: ["Souffler en s'enroulant, tenir une demi-seconde.", "Revenir en 2 à 3 s, buste droit, sans se cambrer."],
     evite: ["Tirer sur la nuque ou sur les poignées.", "Se plier aux hanches, dos tout droit."],
-    variantes: [["Bas du dos sensible", "Réduire l'amplitude, ou choisir un exercice sans mouvement : planche, dead bug."]],
+    variantes: [["Bas du dos sensible", "Enrouler moins loin, ou choisir un exercice sans mouvement : planche, dead bug."]],
     alt: ["crunch_poulie", "releve_jambes", "dead_bug"], src: ["schoenfeld2017load", "wolf2023"]}
 };
-Object.keys(REMPLACANTS).forEach(function(id){ var e = REMPLACANTS[id]; e.id = id; e.hors3d = 1; e.ev = "C"; e.uni = e.uni || 0; e.altRaison = {}; NEW_SUB_EXOS[id] = e; });
+Object.keys(REMPLACANTS).forEach(function(id){ var e = REMPLACANTS[id]; e.id = id; e.ev = "C"; e.uni = e.uni || 0; e.altRaison = {}; NEW_SUB_EXOS[id] = e; });
 
 
 Object.keys(NEW_SUB_EXOS).forEach(function(id){

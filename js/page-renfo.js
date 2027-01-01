@@ -3,7 +3,10 @@
 "use strict";
 var A = window.ATLAS, U = A.U, mem = {ong: "zones", zones: 0, sports: 0, palier: 0};
 /* Les données écrivent <=, ->, 3×/sem. */
-function net(t){ return U.esc(String(t == null ? "" : t).replace(/<= ?/g, "≤ ").replace(/< (?=\d)/g, "moins de ").replace(/ ?-> ?/g, ", ").replace(/\/sem\b/g, " par semaine").replace(/ · /g, ", ").replace(/ ?— ?/g, ", ")); }
+function net(t){ return U.esc(String(t == null ? "" : t).replace(/<= ?/g, "≤ ").replace(/< (?=\d)/g, "moins de ").replace(/ ?-> ?/g, ", ").replace(/ ?× ?\/sem\b/g, " fois par semaine").replace(/^Continu\b/, "En continu").replace(/(\d)–(\d)/g, "$1 à $2").replace(/ · /g, ", ").replace(/ ?— ?/g, ", ")); }
+
+/* « 3 × 8 / côté (tenir 3 s) » → « 3 séries de 8 par côté, tenir 3 s » */
+function dose(t){ return t.replace(/–/g, " à ").replace(" × ", " séries de ").replace(" / ", " par ").replace(/ \((.*)\)$/, ", $1"); }
 
 A.PageRenfo = function(h, arg){
   var R = A.RENFO, L = {zones: R.fragilites, sports: R.sports};
@@ -19,7 +22,7 @@ A.PageRenfo = function(h, arg){
   function choisir(){ U.deplier(po.el, L[mem.ong].map(function(x, i){ return {t: x.court, v: i, actif: i === mem[mem.ong]}; }), function(c){ ecrire(c.v); }); }
   po.el.addEventListener("click", function(e){ if (!e.target.closest(".rg-fl") && (dx < 8 || !e.detail)) choisir(); }); po.el.addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target === po.el) choisir(); });
 
-  function exos(l){ return '<div class="pv-e">' + l.map(function(x){ var e = A.EXOS[x.id]; return e ? A.ligneExo(e, x.dose.replace(" / ", " par ")) : ""; }).join("") + "</div>"; }
+  function exos(l){ return '<div class="pv-e">' + l.map(function(x){ var e = A.EXOS[x.id]; return e ? A.ligneExo(e, dose(x.dose)) : ""; }).join("") + "</div>"; }
   function liste(t, l, c){ return "<h3>" + t + '</h3><ul class="' + c + '">' + l.map(function(x){ return "<li>" + net(x) + "</li>"; }).join("") + "</ul>"; }
   function plis(t, c){ return '<details class="plis pv-p"><summary>' + t + "</summary>" + c + "</details>"; }
   function zone(f){
@@ -32,7 +35,7 @@ A.PageRenfo = function(h, arg){
     return '<p class="pv-d">15 minutes, 2 fois par semaine, sans aller à l\'épuisement</p>' + exos(s.routine_15min) + plis("Quand la placer", "<p>" + net(s.quand_placer) + "</p>") + plis("Zones exposées, sources", '<ul class="trait">' + s.zones_exposees.map(function(x){ return "<li>" + net(x) + "</li>"; }).join("") + "</ul>" + U.preuve(s.ev) + U.sources(s.src));
   }
   function paliers(){
-    return '<ol class="pv-s">' + R.protocole.map(function(p, i){ return "<li><i>" + (i + 1) + "</i><div><b>" + net(p.titre.split(" & ")[0]) + "</b><small>" + net(p.duree) + "</small><p>" + net(p.quand) + "</p>" + plis("Comment, et quand changer", "<p>" + net(p.comment) + "</p><p>" + net(p.seuil) + "</p>") + "</div></li>"; }).join("") + "</ol>" + plis("Sources", U.preuve("A") + U.sources(["smith2017", "lauersen2018", "who2020", "battie2009", "hayden2021"]));
+    return '<ol class="pv-s">' + R.protocole.map(function(p, i){ return "<li><i>" + (i + 1) + "</i><div><b>" + net(p.titre) + "</b><small>" + net(p.duree) + "</small><p>" + net(p.quand) + "</p>" + plis("Comment, et quand changer", "<p>" + net(p.comment) + "</p><p>" + net(p.seuil) + "</p>") + "</div></li>"; }).join("") + "</ol>" + plis("Sources", U.preuve("A") + U.sources(["smith2017", "lauersen2018", "who2020", "battie2009", "hayden2021"]));
   }
   function rendre(trace){
     var o = mem.ong, x = L[o] && L[o][mem[o]]; U.$$("[data-o]", h).forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.o === o ? "true" : "false"); }); g.hidden = !x; if (x){ po.dire(x.court); po.v.style.fontSize = Math.min(32, (Math.min(innerWidth, 760) - 150) / U.large(x.court, 850, -.055)).toFixed(1) + "px"; }

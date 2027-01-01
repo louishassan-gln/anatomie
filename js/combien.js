@@ -10,13 +10,16 @@ var A = window.ATLAS, U = A.U, esc = U.esc;
 var BUTS = [["force", "Force", "soulever plus lourd"], ["volume", "Volume", "prendre du muscle"], ["sante", "Santé", "rester solide au quotidien"], ["resistance", "Résistance", "force-endurance : répéter longtemps"]];
 /* Répétitions lentes, sans charge à chercher : jamais lourd, jamais à fond. */
 var DOUX = {pallof_press: 1, dead_bug: 1, bird_dog: 1, retraction_cervicale: 1, rotation_externe_epaule: 1, marche_elastique_fessier: 1, pont_fessier: 1};
-/* genre → but → [mini, maxi, conseillé]. Une isolation ne descend jamais sous 8. */
+/* genre → but → [mini, maxi, conseillé]. Une isolation ne descend jamais sous 8. Tenues et gestes doux : le but n'y change rien, une seule plage. */
 var PLAGES = {
   poly: {force: [1, 5, 5], volume: [6, 15, 10], sante: [8, 15, 10], resistance: [16, 30, 20]},
   iso: {force: [8, 9, 8], volume: [10, 15, 12], sante: [10, 15, 12], resistance: [16, 30, 20]},
-  doux: {force: [8, 9, 8], volume: [10, 15, 10], sante: [8, 15, 10], resistance: [16, 25, 20]},
-  tenue: {force: [10, 20, 20], volume: [25, 40, 30], sante: [15, 40, 30], resistance: [45, 90, 60]}
+  tenue: [10, 60, 30]
 };
+["tenue", "doux"].forEach(function(g){ if (g === "doux") PLAGES.doux = [8, 20, 10]; var p = PLAGES[g]; PLAGES[g] = {force: p, volume: p, sante: p, resistance: p}; });
+/* Machines assistées : le chiffre affiché aide au lieu de charger. Poids du corps : pas de kilos à calculer. */
+var AIDE = {dips_assistes: 1, tractions_assistees: 1};
+function corps(e){ return !!e && /poids du corps|parall|lastique/i.test(e.mat); }
 var SUITE = ["force", "volume", "resistance"], mem = {};
 function fiche(x){ return typeof x === "string" ? A.EXOS[x] : x; }
 function genre(x){ var e = fiche(x); if (!e) return "poly"; if (DOUX[e.id]) return "doux"; return PLAGES[e.ty] ? e.ty : "poly"; }
@@ -24,12 +27,12 @@ function net(b){ return b === "renfo" ? "sante" : BUTS.some(function(q){ return 
 function duree(s){ return s < 60 ? s + " s" : Math.floor(s / 60) + " min" + (s % 60 ? " " + s % 60 : ""); }
 function calcul(but, reps, exo){
   but = net(but); var g = genre(exo), p = PLAGES[g][but], n = reps == null ? p[2] : Math.max(p[0], Math.min(p[1], reps)), s, r, k;
-  if (g === "tenue"){ s = 3; r = but === "resistance" ? 45 : 60; k = null; }
+  if (g === "tenue"){ s = 3; r = 60; k = null; }
   else if (but === "force"){ if (g === "poly"){ s = n <= 3 ? 5 : 4; r = n <= 3 ? 300 : 240; } else { s = 3; r = 120; } k = 2; }
   else if (but === "volume"){ s = g === "poly" && n <= 8 ? 4 : 3; r = g === "poly" ? 120 : 90; k = g === "iso" ? 1 : 2; }
   else if (but === "sante"){ s = 2; r = 90; k = 3; }
   else { s = 3; r = 60; k = 2; }
-  if (g === "doux"){ s = Math.min(s, 3); r = 60; k = 3; }
+  if (g === "doux"){ s = 3; r = 60; k = 3; }
   return {but: but, genre: g, reps: n, series: s, repos: duree(r), reposS: r, reserve: k, plage: [p[0], p[1]], unite: g === "tenue" ? "secondes" : "répétitions", charge: k == null || g === "doux" ? null : Math.round(100 / (1 + (n + k) / 30))};
 }
 /* Changer les répétitions : au-delà de la plage, le but suit. → [but, reps] */
@@ -46,11 +49,11 @@ function kg(x){ return String(Math.round(x * 10) / 10).replace(".", ",") + " kg"
 function monter(h, o){
   o = o || {}; var e = fiche(o.exo), g = genre(e), P = PLAGES[g], pas = g === "tenue" ? 5 : 1, but = net(U.P.profil), C, der = mem.der || (mem.der = {kg: 60, n: 8});
   function reps(b){ return mem[b + g] || P[b][2]; }
-  var bas = P.force[0], haut = P.resistance[1], N = (haut - bas) / pas, tr = "";
+  var bas = P.force[0], haut = P.resistance[1], N = (haut - bas) / pas, tr = "", simple = g === "tenue" || g === "doux", aide = !!(e && AIDE[e.id]);
   for (var i = 0; i <= N; i++) tr += "<i></i>";
-  var z = U.el('<div class="cb"><div class="cb-but"></div><p class="cb-lg"></p><div class="cb-rep"></div><div class="cb-sr"><p><b data-s></b><span data-sn>séries</span></p><p><b data-r></b><span>de repos</span></p></div><p class="cb-stop"></p><p class="cb-barre" hidden></p>' +
+  var z = U.el('<div class="cb"><div class="cb-but"></div><p class="cb-lg"></p><div class="cb-rep"></div><div class="cb-sr"><p><b data-s></b><span data-sn>séries</span></p><p><b data-r></b><span>de repos</span></p></div><p class="cb-stop"></p><p class="cb-av" hidden></p><p class="cb-barre" hidden></p>' +
     '<details class="plis cb-kg"><summary>Quelle charge ?</summary><div></div></details><details class="plis cb-pq"><summary>Pourquoi ces chiffres</summary><div></div></details></div>');
-  h.appendChild(z);
+  h.appendChild(z); if (simple){ z.classList.add("simple"); U.$(".cb-but", z).hidden = U.$(".cb-lg", z).hidden = true; }
   var pb = A.Curseur.poignee(U.$(".cb-but", z), {c: "mot", x: "but", nom: "But", px: 64, prec: "But précédent", suiv: "But suivant",
     lire: function(){ return BUTS.map(function(q){ return q[0]; }).indexOf(but); },
     ecrire: function(n){ n = (n % 4 + 4) % 4; if (BUTS[n][0] !== but) poser(BUTS[n][0], P[BUTS[n][0]][2]); }});
@@ -69,22 +72,34 @@ function monter(h, o){
     T.forEach(function(t, i){ var v = bas + i * pas; t.className = i === k ? "la" : v >= C.plage[0] && v <= C.plage[1] ? "dans" : ""; t.style.setProperty("--g", (.34 + .66 * Math.exp(-Math.pow((i - k) / (N * .06), 2))).toFixed(2)); });
     U.$("[data-s]", z).textContent = C.series; U.$("[data-r]", z).textContent = C.repos;
     U.$(".cb-stop", z).innerHTML = C.reserve == null ? "S'arrêter <b>dès que la position se déforme</b>." : "S'arrêter quand il reste <b>" + pl(C.reserve, "répétition") + " possible" + (C.reserve > 1 ? "s" : "") + "</b>.";
-    var bq = U.$(".cb-barre", z); bq.hidden = !(libre && but === "force"); bq.textContent = "Barre lourde : butées de sécurité réglées, ou quelqu'un derrière.";
+    var bq = U.$(".cb-barre", z); bq.hidden = !(libre && but === "force"); bq.textContent = "Butées réglées, ou quelqu'un derrière.";
+    var av = U.$(".cb-av", z), ta = avant(); av.hidden = !ta; av.innerHTML = ta ? "<b>" + ta[0] + "</b> " + ta[1] : "";
     charge(); pourquoi();
   }
+  /* Une ligne toujours visible : l'échauffement ; ou, au poids du corps, comment rendre la force possible. */
+  function avant(){
+    if (simple) return null;
+    if (corps(e)) return but === "force" && g === "poly" ? ["Plus de 5 faciles", ": ajouter du poids, ou une version plus dure."] : ["Avant", {tractions: "8 répétitions légères au tirage poitrine.", dips: "8 pompes faciles, mains sur un banc."}[e.id] || "5 répétitions faciles, sans forcer."];
+    if (aide) return but === "force" ? ["Plus de 5 faciles", ": enlever un cran d'aide."] : ["Avant", "8 répétitions avec beaucoup d'aide."];
+    return ["Avant", but === "force" && g === "poly" ? "8 répétitions à la moitié, 3 aux trois quarts, 1 presque à la charge." : g === "poly" ? "8 répétitions à la moitié de la charge, puis 3 aux trois quarts." : "8 répétitions légères."];
+  }
   /* La charge : une règle d'abord, une estimation ensuite, dite telle. */
-  var sortie = null, sansKg = g === "tenue" || g === "doux" || (e && /poids du corps|parall|lastique/i.test(e.mat));
+  var sortie = null, sansKg = simple || corps(e);
   if (sansKg) U.$(".cb-kg > summary", z).textContent = "Trop facile, trop dur ?";
-  if (sansKg) K.innerHTML = '<ul class="cb-l"><li><b>Trop facile</b><span>' + (g === "tenue" ? "tenir plus longtemps, puis lever un appui" : g === "doux" ? "ralentir le geste, puis un élastique ou un cran de plus" : "ralentir la descente, puis ajouter du poids") + "</span></li><li><b>Trop dur</b><span>" + (g === "tenue" ? "poser les genoux, ou tenir moins longtemps" : "réduire l'amplitude, ou se faire aider par un élastique ou une machine") + "</span></li></ul>";
+  if (sansKg) K.innerHTML = '<ul class="cb-l"><li><b>Trop facile</b><span>' + (e && e.id === "equilibre_cheville" ? "fermer les yeux, un mur à portée" : g === "tenue" ? "tenir plus longtemps, puis lever un appui" : g === "doux" ? "ralentir le geste, puis un élastique ou un cran de plus" : "ralentir la descente, puis ajouter du poids") + "</span></li><li><b>Trop dur</b><span>" + (e && e.id === "equilibre_cheville" ? "garder un doigt sur le mur" : e && e.id === "isometrie_rotule" ? "descendre moins bas" : g === "tenue" ? "poser les genoux, ou tenir moins longtemps" : "faire un geste plus court, ou se faire aider par un élastique ou une machine") + "</span></li></ul>";
+  else if (aide){
+    U.$(".cb-kg > summary", z).textContent = "Combien d'aide ?";
+    K.innerHTML = '<ul class="cb-l"><li><b>Le chiffre</b><span>c\'est l\'aide : plus il est haut, plus c\'est facile</span></li><li><b>Essayer</b><span data-es></span></li><li><b>Monter</b><span>2 répétitions de plus que prévu, deux séances de suite : enlever un cran d\'aide</span></li><li><b>Baisser</b><span>le geste se déforme : ajouter un cran d\'aide</span></li></ul>';
+    sortie = function(){ U.$("[data-es]", K).textContent = "l'aide qui laisse " + pl(C.reserve, "répétition") + " possible" + (C.reserve > 1 ? "s" : "") + " à la fin"; };
+  }
   else {
-    K.innerHTML = '<ul class="cb-l"><li><b>Essayer</b><span data-es></span></li><li><b>Monter</b><span>2 répétitions de plus que prévu, deux séances de suite : ajouter 2 à 10 %</span></li><li><b>Baisser</b><span>le geste se déforme ou la réserve est vide : enlever un cran</span></li><li><b>Avant</b><span data-ec></span></li></ul>' +
+    K.innerHTML = '<ul class="cb-l"><li><b>Essayer</b><span data-es></span></li><li><b>Monter</b><span>2 répétitions de plus que prévu, deux séances de suite : ajouter 2 à 10 %</span></li><li><b>Baisser</b><span>le geste se déforme ou la réserve est vide : enlever un cran</span></li></ul>' +
       '<p class="cb-es">Estimer. Dernière série faite sans pouvoir en ajouter une :</p><div class="cb-der"></div><p class="cb-out" aria-live="polite"></p>';
     var d = U.$(".cb-der", K), p1 = A.Curseur.poignee(d, {c: "petit", nom: "Charge", px: 9, prec: "Moins lourd", suiv: "Plus lourd", lire: function(){ return Math.round(der.kg / 2.5); }, ecrire: function(n){ der.kg = Math.max(1, Math.min(140, n)) * 2.5; charge(); }});
     var p2 = A.Curseur.poignee(d, {c: "petit", nom: "Répétitions faites", px: 16, prec: "Moins", suiv: "Plus", lire: function(){ return der.n; }, ecrire: function(n){ der.n = Math.max(1, Math.min(15, n)); charge(); }});
     sortie = function(){
       p1.dire(kg(der.kg)); p2.dire(pl(der.n, "répétition")); var max = der.n === 1 ? der.kg : der.kg * (1 + der.n / 30), c = max * C.charge / 100, a = c < 20 ? 1 : 2.5; c = Math.max(a, Math.floor(c / a) * a);
       U.$("[data-es]", K).textContent = "une charge qui laisse " + pl(C.reserve, "répétition") + " possible" + (C.reserve > 1 ? "s" : "") + " à la fin";
-      U.$("[data-ec]", K).textContent = "8 répétitions à la moitié de la charge, puis 3 aux trois quarts" + (but === "force" && g === "poly" ? ", puis 1 presque à la charge" : "");
       U.$(".cb-out", K).innerHTML = "Pour " + C.reps + " : environ <b>" + kg(c) + "</b><small>Estimation, à vérifier dès la première série.</small>";
     };
   }
@@ -97,7 +112,7 @@ function monter(h, o){
   };
   function pourquoi(){
     var t = PQ[but], s = g === "iso" && but === "force" ? "Une seule articulation porte tout : jamais moins de 8 répétitions ici. La force se travaille sur les grands mouvements." : g === "tenue" ? "La durée compte moins que la position : la série finit quand le corps s'affaisse." : g === "doux" ? "Ici, la précision du geste compte plus que l'effort." : t[0];
-    Q.innerHTML = "<p>" + esc(s) + "</p><p>Plage pour ce but : " + C.plage[0] + " à " + C.plage[1] + " " + C.unite + ". Un repère, pas une ordonnance.</p>" + liens(t[1]);
+    Q.innerHTML = "<p>" + esc(s) + "</p><p>" + (simple ? "Plage utile : " : "Plage pour ce but : ") + C.plage[0] + " à " + C.plage[1] + " " + C.unite + ". Un repère, pas une ordonnance.</p>" + liens(t[1]);
   }
   peindre();
   return {el: z, detruire: function(){ z.remove(); }, peindre: peindre};

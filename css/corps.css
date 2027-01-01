@@ -6,14 +6,14 @@ body.plein-ecran{overflow:hidden} body.plein-ecran #page{padding:0; height:100sv
 .c3-cv:focus-visible{outline:2px solid var(--rouge); outline-offset:-6px}
 /* Noms : un point, un trait fin, le nom au bord, jamais sur le dessin. */
 .c3-fil,.c3-noms{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0; transition:opacity .2s} .c3-lbl-on :is(.c3-fil,.c3-noms){opacity:1}
-.c3-fil path{fill:none; stroke:color-mix(in srgb,var(--encre) 46%,transparent); stroke-width:1; stroke-dasharray:1; animation:c-trait .5s cubic-bezier(.16,1,.3,1) both} .c3-fil circle{fill:var(--encre); stroke:var(--plan); stroke-width:1.6} .c3-fil .on path{stroke:var(--rouge)} .c3-fil .on circle{fill:var(--rouge)}
+.c3-fil path{fill:none; stroke:color-mix(in srgb,var(--encre) 46%,transparent); stroke-width:1; stroke-dasharray:1; animation:c-trait .24s cubic-bezier(.16,1,.3,1) both} .c3-fil circle{fill:var(--encre); stroke:var(--plan); stroke-width:1.6} .c3-fil .on path{stroke:var(--rouge)} .c3-fil .on circle{fill:var(--rouge)}
 @keyframes c-trait{from{stroke-dashoffset:1}}
-.c3-noms button{position:absolute; transform:translateY(-50%); padding:0; font-size:14px; line-height:17px; font-weight:650; letter-spacing:-.015em; color:var(--encre); white-space:nowrap; text-align:left; pointer-events:auto} .c3-noms button::before{content:""; position:absolute; inset:-9px -10px} .c3-noms .g{text-align:right} .c3-noms .on{color:var(--rouge)} @media(hover:hover){.c3-noms button:hover{color:var(--rouge)}}
+.c3-noms button{position:absolute; transform:translateY(-50%); padding:0; font-size:14px; line-height:17px; font-weight:650; letter-spacing:-.015em; color:var(--encre); white-space:nowrap; text-align:left; pointer-events:auto} .c3-noms button::before{content:""; position:absolute; inset:-14px -12px} .c3-noms .g{text-align:right} .c3-noms .on{color:var(--rouge)} @media(hover:hover){.c3-noms button:hover{color:var(--rouge)}}
 [data-mode=cacher] .c3-noms button:not(.vu) span{visibility:hidden} [data-mode=cacher] .c3-noms button:not(.vu)::after{content:""; position:absolute; left:0; right:0; top:50%; height:2px; background:color-mix(in srgb,var(--encre) 38%,transparent)}
 [data-mode=trouver] :is(.c3-noms button,.c3-fil g):not(.vu){visibility:hidden; pointer-events:none} .c3-noms .faux{color:var(--rouge)} .c3-fil .faux path{stroke:var(--rouge)}
 .c3-bulle{position:absolute; z-index:7; pointer-events:none; font-size:14px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; color:var(--encre)}
 .c3-etat{position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; font-size:16px; font-weight:600; color:var(--gris)} .c3-etat[hidden]{display:none} .c3-etat p{pointer-events:auto; text-align:center; max-width:30ch}
-@media(max-width:859px){.c3-noms button{font-size:13px; line-height:15px} .c3-noms .g{text-align:left} .c3-noms .d{text-align:right}}
+@media(max-width:859px){.c3-noms button{font-size:14px; line-height:16px} .c3-noms .g{text-align:left} .c3-noms .d{text-align:right}}
 .calme .c3-fil path{animation:none}
 .pl-images{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; max-width:1100px; margin:0 auto; padding:64px var(--m) 120px} .pl-images h2{grid-column:1/-1; margin:32px 0 0; font-size:clamp(26px,4vw,40px); font-weight:850; letter-spacing:-.055em} .pl-images figure{margin:0} .pl-images img{width:100%; height:auto}
 /* Jamais de fond tout à fait opaque au-dessus du dessin : Chrome rogne le calque qu'il croit caché, parfois du mauvais côté. */

@@ -14,8 +14,8 @@ var CH = [
   ["Placer", "Toucher une ligne éclaire l'endroit du corps.", .42],
   ["Combien", "Glisser le chiffre : séries et repos suivent.", .7],
   ["Mal", "Dire où, noter la gêne, suivre la consigne.", .6],
-  ["Autre", "Machine prise ? Un autre exercice, même muscle.", .74],
-  ["Planche", "Tourner le corps, toucher un muscle.", .78],
+  ["Autre", "Machine prise ? Un autre exercice. Dessous : quoi faire ensuite.", .74],
+  ["Corps", "Tourner le corps, toucher un muscle.", .78],
   ["À la salle", "Une question, une réponse, la série repart.", .8]
 ], N = CH.length, FIN = N - .2;
 
@@ -79,7 +79,7 @@ function combien(n){
   var s = o && o.series, r = o && o.repos; if (typeof s !== "number") s = but === "force" ? 5 : 3; if (typeof r === "number") r = r >= 60 ? (Math.round(r / 30) / 2 + "").replace(".5", "½").replace(/^0/, "") + " min" : r > 10 ? r + " s" : r + " min"; if (typeof r !== "string" || r.length > 8) r = but === "force" ? "4 min" : "2 min";
   return {but: {force: "Force", volume: "Volume", resistance: "Résistance"}[but], s: s, r: r};
 }
-var LIGNES = [["Siège", "Poignées à mi-poitrine"], ["Dos", "Collé au dossier"], ["Coudes", "Sous les mains"], ["Pousser", "Bras presque tendus"]];
+var LIGNES = [["Siège", "Poignées à mi-poitrine"], ["Dos", "Épaules collées au dossier"], ["Coudes", "Plus bas que les mains"], ["Pousser", "Bras presque tendus"]];
 /* Repères sur l'image du chest press (0 à 1) : centre, rayon. */
 var ANCRE = [[.46, .315, .2], [.375, .47, .17], [.6, .385, .1], [.55, .34, .3]];
 var QUEST = [["Comment se placer ?", "Poignées à mi-poitrine"], ["Combien de séries ?", "3 séries, 2 min de repos"], ["Mal à l'épaule ?", "Coudes plus bas, alléger"], ["Machine prise ?", "Haltères, même muscle"]];
@@ -113,7 +113,7 @@ function film(p, repos){
         var e = doux(ech * 1.5 - i * .25), y0 = i * RG, S1 = Math.min(RG * 1.02, 128), reste = 1 - part(p, 1.68, 1.76);
         x.save(); x.beginPath(); x.rect(0, y0 + 1, L, RG - 1); x.clip();
         for (var l = 0; l < 2; l++){ if (l ? e <= 0 : e >= 1) continue; var w = LISTES[l][1][i], yy = y0 + RG / 2 + (l ? 1 - e : -e) * RG, chef = l === 1 && i === 0;
-          dans(chef && gr <= 0 ? 1 : reste, function(){ if (!(chef && gr > 0)){ geste(w[2], .35, L - S1 - 10, yy - S1 / 2, S1); mot(w[0], 24, yy + 2, 20, E); } mot(w[1], 24, yy + 23, 15, G, 600); }); }
+          dans(chef && gr <= 0 ? 1 : reste, function(){ if (!(chef && gr > 0)){ geste(w[2], .35, L - S1 - 10, yy - S1 / 2, S1); mot(w[0], 24, yy + 2, 20, E); } dans(l ? part(e, .7, 1) : 1 - part(e, 0, .3), function(){ mot(w[1], 24, yy + 23, 15, G, 600); }); }); }
         x.restore(); if (i < 2) dans(reste, function(){ x.fillStyle = C; x.fillRect(24, y0 + RG, L - 48, 1); });
       }
       dans(1 - part(p, 1.68, 1.8), function(){ var y = M.bar - 22; x.fillStyle = C; x.fillRect(24, M.bar - 56, L - 48, 1); roule("Épaules", "Pectoraux", sel, L / 2, y, 23, E, 800, "center"); chev(34, y - 8, -1, R); chev(L - 34, y - 8, 1, R); });
@@ -209,16 +209,16 @@ var ANNEXES = {
     doigt(u, [[0, 420, H, 0], [.1, 348, M.bar + 28, 1], [.2, 348, M.bar + 28, 1], [.32, 330, H + 30, 0], [.54, 260, H + 30, 0], [.66, 290, y0 - 66, 1], [.76, 290, y0 - 66, 1], [.88, 250, H, 0]], [.15, .72], []); }},
   lecons: {d: 1, f: function(u){
     var T = ["Les grands groupes", "Charge et repos", "S'échauffer", "Le sommeil"], h = Math.min(92, H / 5), o = part(u, .3, .48), y1 = 58;
-    T.forEach(function(t, i){ var y = 30 + h * (i + .4); if (i === 1) return; dans(1 - part(u, .28, .36), function(){ mot(t, 24 - o * 50, y, 24, E); mot([4, 6, 4, 4][i] + " min", L - 24, y, 15, G, 600, "right"); x.fillStyle = C; x.fillRect(24, y + h * .4, L - 48, 1); }); });
-    var y = mele(30 + h * 1.4, y1, o); mot(T[1], 24, y, mele(24, 36, o), E); dans(1 - part(u, .28, .36), function(){ mot("6 min", L - 24, y, 15, G, 600, "right"); x.fillStyle = C; x.fillRect(24, y + h * .4, L - 48, 1); });
+    T.forEach(function(t, i){ var y = 30 + h * (i + .4); if (i === 1) return; dans(1 - part(u, .28, .36), function(){ mot(t, 24 - o * 50, y, 24, E); mot(["1:17", "1:14", "1:15", "1:01"][i], L - 24, y, 15, G, 600, "right"); x.fillStyle = C; x.fillRect(24, y + h * .4, L - 48, 1); }); });
+    var y = mele(30 + h * 1.4, y1, o); mot(T[1], 24, y, mele(24, 36, o), E); dans(1 - part(u, .28, .36), function(){ mot("1:14", L - 24, y, 15, G, 600, "right"); x.fillStyle = C; x.fillRect(24, y + h * .4, L - 48, 1); });
     dans(part(u, .4, .5), function(){ var ly = 112, lh = Math.min(38, (H - 210) / 7), a = b01((u - .58) / .36), LG = ["De léger à lourd,", "le muscle grossit autant", "si les séries sont dures.", "Entre deux séries,", "au moins une minute."]; LG.forEach(function(s, i){ var v = b01(a * 5 - i); mot(s, 24, ly + lh * i + (1 - o) * 20, 20, G, 700); if (v > 0){ x.save(); x.beginPath(); x.rect(0, ly + lh * i - 24, 24 + 330 * v, 34); x.clip(); mot(s, 24, ly + lh * i, 20, E, 700); x.restore(); } });
       var yb = H - 58; x.fillStyle = u > .55 ? R : E; if (u > .57){ x.fillRect(26, yb - 11, 6, 22); x.fillRect(38, yb - 11, 6, 22); } else { x.beginPath(); x.moveTo(26, yb - 12); x.lineTo(46, yb); x.lineTo(26, yb + 12); x.fill(); } x.fillStyle = C; x.fillRect(66, yb, L - 90, 1); x.fillStyle = R; x.fillRect(66, yb - 1, (L - 90) * a, 3); });
     doigt(u, [[0, 330, H, 0], [.18, 160, 30 + h * 1.4 - 6, 1], [.3, 160, 30 + h * 1.4 - 6, 1], [.48, 36, H - 58, 1], [.58, 36, H - 58, 1], [.72, 60, H + 30, 0]], [.25, .54], []); }},
   prevenir: {d: 1, f: function(u){
-    var h = H - 10, w = h * 640 / 1252, z = 1.75, Z = [["Épaule", .27, .2], ["Coude", .185, .345], ["Genou", .395, .69]], q = cle(u, [[.3, 0], [.42, 1], [.5, 1], [.62, 2]])[1], n = Math.min(1, Math.floor(q)), f = q - n, a = part(u, .16, .24), px = mele(Z[n][1], Z[n + 1][1], f), py = mele(Z[n][2], Z[n + 1][2], f), im = img("img/carte/face" + U.suf() + "-1.webp"), s = part(u, .74, .92), X = -w * .04;
-    dans(1 - s, function(){ if (im) x.drawImage(im, X, 4, w, h); var ax = X + w * px, ay = 4 + h * py; eclairer(ax, ay, 70, a, X - 4, 0, w + 8, H); anneau(ax, ay, 30, a); Z.forEach(function(k, i){ var on = b01(1 - Math.abs(q - i) * 2) * a, y = H * .3 + i * 58; mot(k[0], 234, y, 28, G); dans(Math.max(on, 1 - a), function(){ mot(k[0], 234, y, 28, E); }); x.fillStyle = R; x.fillRect(234, y + 10, 60 * on, 2.5); }); });
+    var h = (H - 10) * .9, w = h * 640 / 1252, z = 1.75, Z = [["Épaule", .27, .2], ["Coude", .185, .345], ["Genou", .395, .69]], q = cle(u, [[.3, 0], [.42, 1], [.5, 1], [.62, 2]])[1], n = Math.min(1, Math.floor(q)), f = q - n, a = part(u, .16, .24), px = mele(Z[n][1], Z[n + 1][1], f), py = mele(Z[n][2], Z[n + 1][2], f), im = img("img/carte/face" + U.suf() + "-1.webp"), s = part(u, .74, .92), X = -w * .04;
+    dans(1 - s, function(){ if (im) x.drawImage(im, X, 4, w, h); var ax = X + w * px, ay = 4 + h * py; eclairer(ax, ay, 70, a, X - 4, 0, w + 8, H); anneau(ax, ay, 30, a); Z.forEach(function(k, i){ var on = b01(1 - Math.abs(q - i) * 2) * a, y = H * .3 + i * 58; mot(k[0], 262, y, 25, G); dans(Math.max(on, 1 - a), function(){ mot(k[0], 262, y, 25, E); }); x.fillStyle = R; x.fillRect(262, y + 10, 60 * on, 2.5); }); });
     dans(s, function(){ var S = Math.min(L - 30, H * .74); geste("leg_curl_assis", rep((u - .8) * 4), (L - S) / 2, 0, S); mot("Leg curl assis", 24, S + 34, 28, E); mot("renforce l'arrière de la cuisse", 24, S + 60, 17, G, 600); });
-    doigt(u, [[0, 420, H, 0], [.14, 352, H * .3 - 8, 1], [.3, 352, H * .3 - 8, 1], [.42, 344, H * .3 + 50, 1], [.5, 344, H * .3 + 50, 1], [.62, 348, H * .3 + 108, 1], [.74, 348, H * .3 + 108, 1], [.86, 360, H, 0]], [.18, .7], [[.24, .62]]); }}
+    doigt(u, [[0, 420, H, 0], [.14, 366, H * .3 - 8, 1], [.3, 366, H * .3 - 8, 1], [.42, 362, H * .3 + 50, 1], [.5, 362, H * .3 + 50, 1], [.62, 364, H * .3 + 108, 1], [.74, 364, H * .3 + 108, 1], [.86, 366, H, 0]], [.18, .7], [[.24, .62]]); }}
 };
 
 /* ---------- Une toile : taille, échelle, image demandée ---------- */

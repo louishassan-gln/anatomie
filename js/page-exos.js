@@ -55,7 +55,7 @@ A.chercherExos = function(q, o){
     var c = consigne(e), tete = M(decouper(e)[0]).map(s1), n = M(e.n + " " + (c && c.court || "")), v = M((e.hv || "") + " " + e.mat + " " + (o.syn && o.syn[e.id] || "")), g = U.G[groupe1(e)], m = M(e.r[0][0] + " " + (g ? g.n : "")), s = 0;
     for (var i = 0; i < W.length; i++){ var x = k(n, W[i]), p = x === 0 ? 10 : x > 0 ? 8 : k(v, W[i]) >= 0 ? 6 : k(m, W[i]) >= 0 ? 3 : 0; if (!p) return null; s += p; }
     s = 44 + 2.4 * s / W.length; var t = tete.join(" "), sy = M(o.syn && o.syn[e.id]).join(" ");
-    if (c && c.court && M(c.court).map(s1).join(" ") === but) s += 36; else if (t === but) s += 30; else if (sy.indexOf(but) >= 0 && but.length > 1) s += 14; else if (t.indexOf(but) === 0) s += 6;
+    if (c && c.court && M(c.court).map(s1).join(" ") === but) s += 36; else if (t === but) s += 30; else if ((sy + " ").indexOf(but + " ") === 0) s += 34; else if (sy.indexOf(but) >= 0 && but.length > 1) s += 14; else if (t.indexOf(but) === 0) s += 6;
     return {e: e, s: s - n.length * .5 - (e.hors3d || e.endu ? 5 : 0) + (e.moi ? 1.5 : 0) + (U.estFav(e.id) ? 2 : 0)};
   }).filter(Boolean).sort(function(a, b){ return b.s - a.s; });
 };
@@ -64,7 +64,7 @@ A.chercherExos = function(q, o){
 var ioi = window.IntersectionObserver ? new IntersectionObserver(function(l){ l.forEach(function(q){ if (q.isIntersecting){ peindreG(q.target); ioi.unobserve(q.target); } }); }, {rootMargin: "400px 0px"}) : null;
 function peindreG(g){ if (g.dataset.b){ g.style.backgroundImage = "url(" + g.dataset.b + ")"; delete g.dataset.b; } }
 function images(r){ U.$$(".geste[data-b]", r).forEach(function(g){ if (ioi) ioi.observe(g); else peindreG(g); }); }
-function vignette(e){ return est2D(e) ? "" : '<i class="geste" data-b="img/gestes/' + e.id + U.suf() + '.webp" aria-hidden="true"></i>'; }
+function vignette(e){ return est2D(e) ? '<i class="lx-c" aria-hidden="true"></i>' : '<i class="geste" data-b="img/gestes/' + e.id + U.suf() + '.webp" aria-hidden="true"></i>'; }
 function ligne(e, sous){ var n = A.nomExo(e); return '<a class="lx" href="#exo-' + U.lien(e.id) + '" data-id="' + e.id + '"><span><b>' + esc(n[0]) + "</b><small>" + esc(sous || n[1]) + "</small></span>" + vignette(e) + "</a>"; }
 A.ligneExo = ligne; A.imagesExo = images;
 A.tuileExo = function(e){ return '<a class="tu" href="#exo-' + U.lien(e.id) + '">' + (est2D(e) ? "" : U.geste(e.id)) + "<b>" + esc(A.nomExo(e)[0]) + "</b></a>"; };
@@ -216,7 +216,7 @@ A.PageExo = function(h, arg){
     ({placer: placer, combien: combien, mal: mal, autre: autre})[n]();
     if (!U.calme() && d.animate) d.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 200, easing: "ease-out"});
     if (scrollY) scrollTo(0, 0); if (J && !joue && !U.calme()) jouer(true);
-    var a = "exo-" + U.lien(e.id) + (n === "placer" ? "" : "/" + n); A.dock("exo", {id: e.id, v: n, volet: function(x){ if (x === v) scrollTo({top: 0, behavior: U.calme() ? "auto" : "smooth"}); else volet(x); }}); document.title = e.n + (n === "placer" ? "" : ", " + VOLETS[n].toLowerCase()) + " · Atlas";
+    var a = "exo-" + U.lien(e.id) + (n === "placer" ? "" : "/" + n); A.dock("exo", {id: e.id, v: n, volet: function(x){ if (x === v) scrollTo({top: 0, behavior: U.calme() ? "auto" : "smooth"}); else volet(x); }}); document.title = A.nomExo(e)[0] + (n === "placer" ? "" : ", " + VOLETS[n].toLowerCase()) + " · Atlas";
     if (!sansTrace){ try { history.replaceState(null, "", "#" + a); } catch (x){} A.icih(a); U.dire(VOLETS[n]); }
   }
   function garde(){ var on = U.estFav(e.id); bk.textContent = on ? "Gardé" : "Garder"; bk.setAttribute("aria-pressed", on ? "true" : "false"); }

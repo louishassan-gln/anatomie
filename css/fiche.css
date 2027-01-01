@@ -1,11 +1,12 @@
 /* Navigation, recherche, sommaire, liste Exos, page Muscles et fiche d'exercice. Pas de carte : des mots, des filets d'un pixel, un trait rouge. */
 
 /* ---------- La barre du bas ----------
-   Cinq colonnes fixes : Combien et Mal ne bougent pas quand la barre passe de la page à la fiche. */
+   Cinq colonnes : Combien et Mal ne bougent pas quand la barre passe de la page à la fiche. */
 #dock{position:fixed; z-index:62; inset:0; pointer-events:none; -webkit-user-select:none; user-select:none}
-.dk-b{position:fixed; z-index:63; left:0; right:0; bottom:0; height:var(--dk); padding:0 max(6px,50vw - 310px) var(--sb); display:grid; grid-template-columns:58px 1fr 1.28fr .86fr 72px; align-items:stretch; background:var(--plan); border-top:1px solid var(--filet); pointer-events:auto; transition:transform .22s var(--doux)}
-.dk-b>*{grid-row:1; min-width:0; display:grid; place-items:center; transition:color .16s,opacity .16s} .dk-i{color:var(--encre)} .dk-i svg{width:25px; height:25px; stroke-width:2.6; transition:transform .2s var(--vif)} #dk-menu,#dk-retour{grid-column:1} #dk-chercher,.dk-a:nth-of-type(4){grid-column:5}
-.dk-a:nth-of-type(1){grid-column:2} .dk-a:nth-of-type(2){grid-column:3} .dk-a:nth-of-type(3){grid-column:4}
+.dk-b{position:fixed; z-index:63; left:0; right:0; bottom:0; height:var(--dk); padding:0 max(6px,50vw - 310px) var(--sb); display:flex; align-items:stretch; background:var(--plan); border-top:1px solid var(--filet); pointer-events:auto; transition:transform .22s var(--doux)}
+.dk-b>*{flex:1 0 30px; min-width:0; display:grid; place-items:center; transition:color .16s,opacity .16s} .dk-i{color:var(--encre)} .dk-i svg{width:25px; height:25px; stroke-width:2.6; transition:transform .2s var(--vif)}
+/* Chaque colonne part de la largeur de son mot, le reste est partagé à égalité : les vides entre les mots sont égaux, et Combien ne bouge pas. */
+.dk-b .dk-a:nth-of-type(1){flex-basis:3.2em} .dk-b .dk-a:nth-of-type(2){flex-basis:4.75em} .dk-b .dk-a:nth-of-type(3){flex-basis:1.9em} .dk-b .dk-a:nth-of-type(4){flex-basis:2.95em} .dk-b #dk-chercher{flex-basis:49px}
 .dk-a{font-size:16.5px; font-weight:750; letter-spacing:-.03em; color:var(--gris)} .dk-a b{position:relative; font-weight:inherit; padding:12px 0} .dk-a b::after{content:""; position:absolute; left:0; right:0; bottom:5px; height:2px; background:var(--rouge); transform:scaleX(0); transition:transform .22s var(--lent)} .dk-a[aria-current]{color:var(--encre)} .dk-a[aria-current] b::after{transform:none}
 .dk-b>*:active{color:var(--rouge)} #dk-retour:active svg{transform:translateX(-4px)} .dk-b>:focus-visible{outline-offset:-6px}
 @media(hover:hover){.dk-a:hover{color:var(--encre)} .dk-i:hover{color:var(--rouge)}}
@@ -62,7 +63,7 @@ body.menu-ouvert{overflow:hidden}
 .fx-e{border-top:1px solid var(--filet); padding-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:0 24px} .fx-e a{min-height:52px} .fx-e :is(small,b){display:block} .fx-e small{font-size:16px; color:var(--gris); letter-spacing:-.02em} .fx-e b{font-size:18px; line-height:1.15; font-weight:800; letter-spacing:-.042em} .fx-e a:active b{color:var(--rouge)} @media(hover:hover){.fx-e a:hover b{color:var(--rouge)}}
 
 @media(max-width:374px){.cs li>*{grid-template-columns:88px minmax(0,1fr); gap:0 8px} .cs em{letter-spacing:-.045em} .cs span{font-size:17px} .fx-n h1{font-size:26px} .ex-t{gap:0 18px}}
-@media(max-width:859px) and (max-height:720px){.fx-d{padding-top:9px} .fx-n p{margin-top:2px} .fx-v{margin-top:5px} .cs li>*{min-height:46px; padding:5px 0} .ex-g .poignee{min-height:50px} .ex-g .pn-v{font-size:28px} .ex{padding-bottom:108px} .fx-n p span{display:none} .fx-n p b{display:inline-block} .fx-n p b::first-letter{text-transform:uppercase} .fx-t{min-height:34px; font-size:20px} .fx-v .lx{min-height:52px; padding:5px 0} .fx-v .lx .geste{display:none} .fx-l{padding:7px 0} .fx-e{padding-top:5px} .fx-e a{min-height:48px}}
+@media(max-width:859px) and (max-height:720px){:root{--fig:clamp(168px,48svh - 138px,204px)} .fx-d{padding-top:9px} .fx-n p{margin-top:2px} .fx-v{margin-top:5px} .cs li>*{min-height:44px; padding:4px 0; line-height:1.16} .ex-g .poignee{min-height:50px} .ex-g .pn-v{font-size:28px} .ex{padding-bottom:108px} .fx-n p span{display:none} .fx-n p b{display:inline-block} .fx-n p b::first-letter{text-transform:uppercase} .fx-t{min-height:34px; font-size:20px} .fx-v .lx{min-height:52px; padding:5px 0} .fx-v .lx .geste{display:none} .fx-l{padding:7px 0} .fx-e{padding-top:5px} .fx-e a{min-height:48px}}
 
 /* ---------- Prévenir ---------- */
 .p-prev h1{font-size:40px; font-weight:850; letter-spacing:-.06em; line-height:1; padding-right:56px} .pv-o{margin:10px 0 6px} .pv-o.pv-o>button,.pv-n.pv-n>button{min-height:48px} .pv-g{border-top:1px solid var(--filet); border-bottom:1px solid var(--filet)} .pv-g .poignee{min-height:64px; grid-template-columns:44px minmax(0,1fr) 44px} .pv-g .poignee .rg-fl{min-width:44px} .pv-g .pn-v{cursor:pointer} .pv-n{justify-content:space-between; margin-top:6px} .pv-d{padding:4px 0 10px; font-size:16px; line-height:1.3; letter-spacing:-.02em; color:var(--gris)} .pv-e .lx{height:auto; min-height:76px; padding:6px 0} .pv-e .lx small{color:var(--encre); font-weight:600}
@@ -81,5 +82,9 @@ body.menu-ouvert{overflow:hidden}
   .p-prev{max-width:760px} .p-prev h1{font-size:56px}
   :root{--fig:calc(100svh - var(--dk))} .fx{display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); max-width:1480px; margin:0 auto; min-height:calc(100svh - var(--dk) - 40px)} .fx-g{height:var(--fig); align-self:start; margin-bottom:-40px} .fx-d{padding:76px var(--m) 0 40px; max-width:620px} .fx-n h1{font-size:44px} .fx-n p{font-size:19px; margin-top:8px} .fx-v{margin-top:20px} .fx-carte2d .carte{width:min(40%,30svh)} .fx-k{top:20px; left:calc(100% + 40px)} .fx-p{background:none} .cs li>*{grid-template-columns:120px minmax(0,1fr); min-height:56px} .cs em{font-size:18px} .cs span{font-size:20px} .fx-g .jp{bottom:12px}
 }
-/* Téléphone couché : deux colonnes aussi. */
-@media(max-width:959px) and (max-height:500px) and (orientation:landscape){.fx{display:grid; grid-template-columns:1fr 1fr} .fx-g{height:calc(100svh - var(--dk))} .fx-carte2d{height:100%} .pm{flex-direction:row} .pm-c .carte{width:min(40%,40svh)} .pm-l{flex:1} .mn-l{display:grid; grid-template-columns:1fr 1fr; gap:0 6vw} .mn-l span{display:none}}
+/* Téléphone couché : deux colonnes aussi, une barre plus basse, un titre sur une ligne. */
+@media(max-width:959px) and (max-height:500px) and (orientation:landscape){:root{--dk:calc(var(--sb) + 48px)} .dk-a b{padding:8px 0} .dk-a b::after{bottom:2px}
+  .fx{display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1fr)} .fx-g{height:calc(100svh - var(--dk)); align-self:start; margin-bottom:-40px} .fx-carte2d{height:100%} .fx-carte2d .carte{width:min(38%,38svh)} .fx-d{padding-top:8px} .fx-n h1{font-size:21px; padding-right:40px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} .fx-n p{display:none} .fx-v{margin-top:4px} .cs li>*{min-height:44px; padding:3px 0; line-height:1.15} .cs span{font-size:16.5px}
+  .pm{flex-direction:row} .pm-c .carte{width:min(40%,40svh)} .pm-l{flex:1} .mn-l{display:grid; grid-template-columns:1fr 1fr; gap:0 6vw} .mn-l span{display:none}}
+/* Une fiche sans dessin animé garde un chevron : la ligne se touche. */
+.lx-c{width:15px; height:15px; background:var(--rouge); -webkit-mask:var(--chev) center/contain no-repeat; mask:var(--chev) center/contain no-repeat; transform:rotate(-90deg)}

@@ -117,8 +117,10 @@ function etendre(g){
     ["m", "c", "g", "p", "k", "e"].forEach(function(k){ if (p[k + "R"] && !(k + "L" in (p === a ? g.A : Object.assign({}, g.A, g.B)))) p[k + "L"] = [-p[k + "R"][0], p[k + "R"][1], p[k + "R"][2]]; });
     if (p.aR && !p.aL) p.aL = [p.aR[0], -(p.aR[1] || 0)]; if (p.sR && !p.sL) p.sL = p.sR.slice(); ["v", "o", "j", "n", "t"].forEach(function(k){ if (p[k + "R"] != null && p[k + "L"] == null) p[k + "L"] = p[k + "R"]; }); if (p.hR && !p.hL) p.hL = p.hR.slice(); if (p.wR != null && p.wL == null) p.wL = p.wR;
   });
-  return {a: a, b: b};
+  return {a: a, b: b, m: g.M ? Object.assign({}, g.A, g.B, g.M, etape(g)) : null};
 }
+/* Étape M, à mi-parcours : les pieds y sont déjà à leur place de A, seul le corps descend ensuite. */
+function etape(g){ var o = {}; ["R", "L"].forEach(function(c){ ["p", "a", "k"].forEach(function(k){ if (g.A[k + c] && !g.M[k + c]) o[k + c] = g.A[k + c]; }); }); return o; }
 function melanger(e, t, f){ var o = {}; Object.keys(e.b).forEach(function(k){ var x = e.a[k], y = e.b[k]; if (x == null) x = y; if (typeof x === "number" && typeof y !== "number") x = [x, 0, 0]; o[k] = lerp(x, y, f ? f(k) : t); }); return o; }
 /* Interpolation d'une direction : l'angle avance régulièrement, la longueur aussi. */
 function polaire(a, b, t){ var la = len(a), lb = len(b), u = nrm(a), w = nrm(b), an = Math.acos(clamp(dot(u, w), -1, 1)), l = la + (lb - la) * t, s = Math.sin(an); if (s < .01) return lerp(a, b, t); var k = Math.sin((1 - t) * an) / s, m = Math.sin(t * an) / s; return [(u[0] * k + w[0] * m) * l, (u[1] * k + w[1] * m) * l, (u[2] * k + w[2] * m) * l]; }
@@ -128,11 +130,16 @@ function polaire(a, b, t){ var la = len(a), lb = len(b), u = nrm(a), w = nrm(b),
 var TP = [1.2, .45, 2.45, .5], CYCLE = 4.6;
 function mj(x){ x = clamp(x, 0, 1); return x * x * x * (10 - 15 * x + 6 * x * x); } /* départ et arrêt sans à-coup */
 function rep(s){ var c = ((s % CYCLE) + CYCLE) % CYCLE; if (c < TP[0]) return mj(Math.pow(c / TP[0], .88)); c -= TP[0]; if (c < TP[1]) return 1; c -= TP[1]; if (c < TP[2]) return 1 - mj(Math.pow(c / TP[2], .94)); return 0; }
+/* Tenue : garde {a: secondes} ou {b: secondes}, la position se garde au début ou à la fin du geste. */
+var TG = [1.5, 1.8, .7];
+function garde(G, s){ var g = G.garde, d = g.a || g.b, C = d + TG[0] + TG[1] + TG[2], c = ((s % C) + C) % C;
+  if (g.a){ if (c < d) return [0, "Tenir"]; c -= d; if (c < TG[0]) return [mj(c / TG[0]), "Remonter"]; c -= TG[0]; return c < TG[2] ? [1, ""] : [1 - mj((c - TG[2]) / TG[1]), "Descendre"]; }
+  if (c < TG[0]) return [mj(c / TG[0]), "Se placer"]; c -= TG[0]; if (c < d) return [1, "Tenir"]; c -= d; return c < TG[1] ? [1 - mj(c / TG[1]), "Revenir"] : [0, ""]; }
 function pas(G){ return G.cycle === 1 ? 1.15 : G.cycle; }
-function tempo(G, s){ if (G.cycle) return .5 - .5 * Math.cos(s * 2 * Math.PI / pas(G)); if (G.tenue === 1) return .5 - .5 * Math.cos(s * 2 * Math.PI / 4); return rep(s); }
-function phase(G, s){ if (G.cycle || G.tenue === 1) return ""; var c = s % CYCLE; return c < TP[0] ? "Effort" : c < TP[0] + TP[1] ? "Tenir" : c < TP[0] + TP[1] + TP[2] ? "Freiner" : "Étirer"; }
+function tempo(G, s){ if (G.garde) return garde(G, s)[0]; if (G.cycle) return .5 - .5 * Math.cos(s * 2 * Math.PI / pas(G)); if (G.tenue === 1) return .5 - .5 * Math.cos(s * 2 * Math.PI / 4); return rep(s); }
+function phase(G, s){ if (G.garde) return garde(G, s)[1]; if (G.cycle || G.tenue === 1) return ""; var c = s % CYCLE; return c < TP[0] ? "Effort" : c < TP[0] + TP[1] ? "Tenir" : c < TP[0] + TP[1] + TP[2] ? "Freiner" : "Étirer"; }
 /* Souffle : l'air sort pendant l'effort, rentre pendant le retour. 0 poumons vides, 1 pleins. */
-function souffle(G, s){ if (G.cycle) return .5; if (G.tenue === 1) return .5 - .5 * Math.cos(s * 2 * Math.PI / 4); var c = s % CYCLE, f = TP[0] + TP[1]; return c < f ? 1 - mj(c / f) : mj((c - f) / (CYCLE - f)); }
+function souffle(G, s){ if (G.cycle) return .5; if (G.tenue === 1 || G.garde) return .5 - .5 * Math.cos(s * 2 * Math.PI / 4); var c = s % CYCLE, f = TP[0] + TP[1]; return c < f ? 1 - mj(c / f) : mj((c - f) / (CYCLE - f)); }
 
 /* ---------- Volumes ---------- */
 function Atelier(){
@@ -267,7 +274,9 @@ function preparer(G, meta){
   /* Bras qui tourne autour de l'épaule (polaire) : les deux positions de main sont relues depuis l'épaule. */
   var Y = null; if (G.polaire){ var ya = rig.resoudre(e.a).pts, yb = rig.resoudre(e.b).pts; Y = {}; ["R", "L"].forEach(function(c){ if (e.a["m" + c] && !(c === "L" && G.uni)) Y[c] = [sub(ya[c].g, ya[c].epaule), sub(yb[c].g, yb[c].epaule)]; }); }
   function posture(t, f){
-    var s = G.foulee ? G.foulee(t, B) : melanger(e, t, f), tm = f ? f("m") : t;
+    var s, tm = f ? f("m") : t;
+    if (e.m && !G.foulee){ var x = 2 * t, h2 = t > .5; if (h2) x -= 1; x = x * x * (3 - 2 * x); s = melanger(h2 ? {a: e.m, b: e.b} : {a: e.a, b: e.m}, x); if (h2 && G.leve) Object.keys(G.leve).forEach(function(k){ s[k] = add(s[k], G.leve[k], 4 * x * (1 - x)); }); }
+    else s = G.foulee ? G.foulee(t, B) : melanger(e, t, f);
     if (Y) Object.keys(Y).forEach(function(c){ s["y" + c] = polaire(Y[c][0], Y[c][1], tm); });
     if (G.courbe) Object.keys(G.courbe).forEach(function(k){ s[k] = add(s[k], G.courbe[k], 4 * tm * (1 - tm)); });
     return arcs(s);
